@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.script }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [lint, typecheck, build]
+    steps:
+      - uses: actions/checkout@v7
+
+      # The app isn't in the repo yet: pass with a notice until package.json is added.
+      - name: Skip notice
+        if: hashFiles('package.json') == ''
+        run: echo "::notice::No package.json yet, so '${{ matrix.script }}' was skipped."
+
+      - uses: actions/setup-node@v7
+        if: hashFiles('package.json') != ''
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+        if: hashFiles('package.json') != ''
+
+      - run: npm run ${{ matrix.script }}
+        if: hashFiles('package.json') != ''
