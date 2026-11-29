@@ -28,7 +28,14 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          commits=$(git rev-list "$BASE..$HEAD")
+          # After a force-push the old tip no longer exists, so check the whole history.
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            range="$BASE..$HEAD"
+          else
+            echo "::notice::Base commit not found, so all commits are checked."
+            range="$HEAD"
+          fi
+          commits=$(git rev-list "$range")
           failed=0
           for commit in $commits; do
             if git log -1 --format='%an <%ae>%n%cn <%ce>%n%B' "$commit" |
