@@ -13,6 +13,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  no-claude-attribution:
+    name: no-claude-attribution
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Checks only the commits being added, so older history doesn't fail it.
+      - name: Reject commits that credit Claude
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          commits=$(git rev-list "$BASE..$HEAD")
+          failed=0
+          for commit in $commits; do
+            if git log -1 --format='%an <%ae>%n%cn <%ce>%n%B' "$commit" |
+              grep -qiE '@anthropic\.com|^claude <|^co-authored-by:.*claude|generated with \[claude code\]'; then
+              echo "::error::Commit $commit credits Claude. Remove it from the author, committer or message."
+              failed=1
+            fi
+          done
+          exit $failed
+
   check:
     name: ${{ matrix.script }}
     runs-on: ubuntu-latest
