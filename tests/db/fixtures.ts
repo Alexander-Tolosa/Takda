@@ -1,0 +1,39 @@
+import { randomUUID } from "node:crypto";
+import type { PGlite } from "@electric-sql/pglite";
+import { queryAs } from "./harness";
+
+export async function addBarangay(db: PGlite): Promise<string> {
+  const id = randomUUID();
+  await db.query("insert into barangays (id, name) values ($1, $2)", [id, `Test ${id}`]);
+  return id;
+}
+
+export async function addStaff(db: PGlite, responder: string, barangayId: string | null = null): Promise<string> {
+  const id = randomUUID();
+  await db.query("insert into auth.users (id) values ($1)", [id]);
+  await db.query("insert into profiles (id, responder, barangay_id) values ($1, $2, $3)", [id, responder, barangayId]);
+  return id;
+}
+
+// Files a report the way the app server will: with the service role.
+export async function fileReport(
+  db: PGlite,
+  barangayId: string,
+  options: { category?: string; beforePhoto?: string | null; duplicateOf?: string } = {},
+): Promise<string> {
+  const { category = "pothole", beforePhoto = "before.jpg", duplicateOf = null } = options;
+  const rows = await queryAs<{ id: string }>(
+    db,
+    "service_role",
+    `insert into reports (category, location, barangay_id, device_hash, before_photo, duplicate_of)
+     values ($1, extensions.st_geogfromtext('SRID=4326;POINT(122.56 10.72)'), $2, 'hash', $3, $4)
+     returning id`,
+    [category, barangayId, beforePhoto, duplicateOf],
+  );
+  return rows[0].id;
+}
+
+export async function readReport(db: PGlite, id: string) {
+  const { rows } = await db.query<Record<string, unknown>>("select * from reports where id = $1", [id]);
+  return rows[0];
+}
