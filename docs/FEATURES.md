@@ -1,0 +1,138 @@
+# Takda feature map
+
+Where each feature lives, so you know which file to open when something needs fixing.
+
+- **Built**: working and covered by tests.
+- **Skeleton**: the files exist but do nothing yet. Screens show "Not built yet", and most functions throw an error that names the feature. The AI functions return nothing, which is how the app behaves with AI off.
+- Every skeleton file starts with `FEATURE: <name> | OWNER: <person> | STATUS: skeleton`. Search for `FEATURE: stats` to find all files of one feature, and update the status when you build it.
+- `npm test` fails if this page links to a missing file or leaves out a tagged one.
+
+## Find the problem
+
+| What is wrong | Start here |
+| :--- | :--- |
+| A report cannot be filed | [Report filing](#report-filing-report-filing) |
+| The pin is in the wrong place | [Report filing](#report-filing-report-filing): longitude comes first |
+| A report went to the wrong responder | [Referral](#referral-between-responders-referral) |
+| The board does not show or update | [Public board](#public-board-public-board) |
+| A clock shows the wrong time | [Clock](#clock-live-clock) |
+| Staff cannot sign in | [Staff login](#staff-login-staff-login) |
+| Staff get "report not held by you" | [Database and status rules](#database-and-status-rules-database): check the profile's responder and barangay |
+| A report cannot be closed | [Database and status rules](#database-and-status-rules-database): both photos are required, and it must be Acknowledged |
+| A photo will not upload | [Photos](#photos-photos) |
+
+## Overview
+
+| Feature | Priority | Owner | Status | Team date |
+| :--- | :--- | :--- | :--- | :--- |
+| Database and status rules | Must | Alexander | Built, not yet applied to Supabase | Nov 28 |
+| Clock | Must | Alexander, Nizon | Rules built, screen skeleton | Dec 2 |
+| Report filing | Must | Nizon, Alexander | Skeleton | Nov 30 |
+| Photos | Must | Nizon, Alexander | Skeleton | |
+| Public board | Must | Nizon | Skeleton | Dec 2 |
+| Staff login | Must | Alexander | Skeleton | |
+| Staff dashboard | Must | Nizon | Skeleton | Dec 2 |
+| Duplicate merging | Must | Alexander | Skeleton | Dec 3 |
+| Spam limit | Must | Alexander | Skeleton | Dec 3 |
+| Neutral stats | Must | Nizon | Skeleton | Dec 5 |
+| Referral | Should | Nizon, Alexander | Database built, screen skeleton | Dec 3 |
+| Barangay filter | Should | Nizon | Skeleton | |
+| Hiligaynon labels | Should | Nizon, Herminio | Skeleton | Dec 6 |
+| Offline queue | Should | Nizon | Skeleton | |
+| AI suggestions and summary | Should | Alexander, Nizon | Skeleton | Dec 5, go or no-go Dec 6 |
+
+Feature freeze is Dec 7.
+
+## Database and status rules `database`
+
+Tables, access rules, forward-only status, photo proof, event history.
+
+- [Schema migration](../supabase/migrations/20261201000000_schema.sql). Change it with a new migration once it has been applied.
+- [Status rules](../src/lib/rules/status.ts), [default responder](../src/lib/rules/responder.ts)
+- [Input and row types](../src/lib/schemas/report.ts)
+- Tests: [security](../tests/db/security.test.ts), [status and referral](../tests/db/status.test.ts), [SQL and TypeScript match](../tests/db/parity.test.ts)
+- Test setup: [local database](../tests/db/harness.ts), [test data](../tests/db/fixtures.ts)
+
+## Clock `live-clock`
+
+The database calculates the age. The browser adds only the time since it fetched.
+
+- [Clock rules](../src/lib/rules/clock.ts), with [tests](../src/lib/rules/clock.test.ts)
+- `age_seconds` in the [schema migration](../supabase/migrations/20261201000000_schema.sql), with [tests](../tests/db/clock.test.ts)
+- [Clock component](../src/components/LiveClock.tsx)
+
+## Report filing `report-filing`
+
+A resident picks a category and barangay, drops a pin, adds a photo and a note.
+
+- Screen at `/report`: [page](../src/app/%28public%29/report/page.tsx), [form](../src/app/%28public%29/report/ReportForm.tsx), [map](../src/components/ReportMap.tsx)
+- Server: [action](../src/app/%28public%29/report/actions.ts), [insert](../src/lib/reports/fileReport.ts)
+
+## Photos `photos`
+
+- [Check and resize in the browser](../src/lib/photos/preparePhoto.ts)
+- [Upload on the server](../src/lib/photos/uploadPhoto.ts)
+- [Storage notes](../supabase/drafts/photo_storage.sql)
+
+## Public board `public-board`
+
+- Screen at `/`: [page](../src/app/%28public%29/page.tsx)
+- [Data](../src/lib/data/publicReports.ts)
+- Open: live updates need a design. The public cannot read the `reports` table, so a Realtime subscription to it delivers nothing.
+
+## Staff login `staff-login`
+
+- Screen at `/staff/login`: [page](../src/app/%28staff%29/staff/login/page.tsx)
+- Clients: [server](../src/lib/supabase/server.ts), [browser](../src/lib/supabase/browser.ts)
+- A login can act only if it has a row in the `profiles` table.
+
+## Staff dashboard `staff-dashboard`
+
+Acknowledge, and close with proof.
+
+- Screen at `/staff`: [page](../src/app/%28staff%29/staff/page.tsx)
+- [Data](../src/lib/data/staffReports.ts), [actions](../src/app/%28staff%29/staff/actions.ts)
+- Database functions `acknowledge_report` and `close_report` are built.
+
+## Referral between responders `referral`
+
+- [Action](../src/app/%28staff%29/staff/referActions.ts)
+- Database function `refer_report` is built. A referred report keeps its status and its clock.
+
+## Duplicate merging `duplicates`
+
+- [Notes for the migration](../supabase/drafts/duplicates.sql)
+
+## Spam limit `spam-limit`
+
+- [Device hash](../src/lib/reports/deviceHash.ts)
+- [Notes for the migration](../supabase/drafts/spam_limit.sql)
+
+## Neutral stats `stats`
+
+- Screen at `/stats`: [page](../src/app/%28public%29/stats/page.tsx)
+- [Data](../src/lib/data/stats.ts)
+
+## Barangay filter `barangay-filter`
+
+- [Component](../src/components/BarangayFilter.tsx)
+
+## Hiligaynon labels `language`
+
+- [Toggle](../src/components/LanguageToggle.tsx), [dictionary](../src/lib/i18n/dictionary.ts)
+
+## Offline queue `offline-queue`
+
+- [Queue](../src/lib/offline/reportQueue.ts)
+
+## AI suggestions and summary `ai`
+
+Off unless `AI_ENABLED` is true. The app must work fully without it.
+
+- [Urgency rules](../src/lib/rules/urgency.ts)
+- [Suggestion](../src/lib/ai/suggest.ts), [stats summary](../src/lib/ai/summarizeStats.ts)
+
+## Shared pieces
+
+- [Not-built error](../src/lib/notImplemented.ts), [placeholder screen](../src/components/Placeholder.tsx)
+- [App layout](../src/app/layout.tsx), [environment variables](../.env.example), [CI](../.github/workflows/ci.yml)
