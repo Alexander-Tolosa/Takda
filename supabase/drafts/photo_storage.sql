@@ -1,0 +1,4 @@
+-- FEATURE: photos | OWNER: Alexander | STATUS: skeleton
+-- Notes only. Files in drafts/ are never applied; write the real change as a new migration.
+-- Needed: a storage bucket for report photos, size and file type limits, and policies for
+-- who may upload and read.

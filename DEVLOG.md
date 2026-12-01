@@ -2,6 +2,12 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Tue, Dec 1
+
+- **Built:** schema, enums, row level security, the append-only event table, the server clock, forward-only status, photo proof and referrals, with database tests. Minimal Next.js scaffold, and `npm test` in CI. Not yet applied to a Supabase project. Skeleton files for every feature, mapped in docs/FEATURES.md.
+- **Broke:** on Windows, `npm test` fails if the terminal's path has a lowercase drive letter (`c:\`). Use `C:\`.
+- **Decided:** residents pick their barangay. The server files reports; staff change them only through database functions.
+
 ## Mon, Nov 30
 
 - **Built:** added CLAUDE.md and started this devlog.

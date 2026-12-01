@@ -1,0 +1,7 @@
+-- FEATURE: duplicates | OWNER: Alexander | STATUS: skeleton
+-- Notes only. Files in drafts/ are never applied; write the real change as a new migration.
+-- Rule: same category, open report, within 30 m (st_dwithin on geography) sets duplicate_of
+-- when the new report is inserted. duplicate_of cannot be changed afterwards.
+-- ST_MakePoint takes longitude first.
+-- Already built: the duplicate_of column and the 'merged' event.
+-- Open question: what happens to linked reports when the first one is acknowledged or fixed?

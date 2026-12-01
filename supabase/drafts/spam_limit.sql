@@ -1,0 +1,4 @@
+-- FEATURE: spam-limit | OWNER: Alexander | STATUS: skeleton
+-- Notes only. Files in drafts/ are never applied; write the real change as a new migration.
+-- Rule: at most 5 reports per device_hash per hour. Enforce it in the database,
+-- so that two requests arriving together cannot both slip through.
