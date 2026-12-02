@@ -11,8 +11,12 @@ colors:
   cobalt: "#1f4fd6"
   cobalt-deep: "#173da8"
   cobalt-tint: "#d3def8"
-  marigold: "#f0b000"
-  marigold-tint: "#fbe9b0"
+  ochre: "#c08a1a"
+  ochre-deep: "#7a5a10"
+  ochre-tint: "#f4e6c0"
+  slate: "#3d7383"
+  slate-deep: "#2d5866"
+  slate-tint: "#d6e3e6"
   moss: "#2f7d4f"
   moss-deep: "#256240"
   moss-tint: "#d2e6da"
@@ -94,18 +98,18 @@ components:
     padding: "0.5rem 0.75rem"
     height: "{spacing.touch}"
   stamp-received:
-    backgroundColor: "{colors.marigold}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.ochre-tint}"
+    textColor: "{colors.ochre-deep}"
     rounded: "{rounded.stamp}"
     padding: "0.125rem 0.5rem"
   stamp-acknowledged:
-    backgroundColor: "{colors.cobalt}"
-    textColor: "{colors.on-strong}"
+    backgroundColor: "{colors.slate-tint}"
+    textColor: "{colors.slate-deep}"
     rounded: "{rounded.stamp}"
     padding: "0.125rem 0.5rem"
   stamp-fixed:
-    backgroundColor: "{colors.moss}"
-    textColor: "{colors.on-strong}"
+    backgroundColor: "{colors.moss-tint}"
+    textColor: "{colors.moss-deep}"
     rounded: "{rounded.stamp}"
     padding: "0.125rem 0.5rem"
 ---
@@ -134,11 +138,12 @@ The system is built for phones in the hand of a resident and for a projector in 
 A sage-and-pine neutral base with one cool accent and three status colours, each used for one job only.
 
 ### Primary
-- **Clock Hand Cobalt** (#1f4fd6): the main action button, links, focus rings, the clock hand in the logo, and the Acknowledged stamp. Deep variant (#173da8) for hover. Tint (#d3def8) for quiet highlights.
+- **Clock Hand Cobalt** (#1f4fd6): the main action button, links, focus rings, and the clock hand in the logo. Never a status colour. Deep variant (#173da8) for hover. Tint (#d3def8) for quiet highlights.
 
 ### Secondary
-- **Marigold Due-Soon** (#f0b000): the Received stamp only. Tint (#fbe9b0) for soft notices.
-- **Moss Proof** (#2f7d4f): the Fixed stamp and confirmed states. Deep variant (#256240) where more contrast is needed. Tint (#d2e6da).
+- **Ochre Received** (#c08a1a): Received, as a map pin and a tab dot. The stamp is the tint (#f4e6c0) with deep ochre text (#7a5a10, 5.1:1).
+- **Slate Acknowledged** (#3d7383): Acknowledged, as a map pin and a tab dot. The stamp is the tint (#d6e3e6) with deep slate text (#2d5866, 5.9:1). Slate, not cobalt, so a status never looks like a button.
+- **Moss Proof** (#2f7d4f): Fixed (pin and dot; the stamp is the tint with moss-deep text) and confirmed states. Deep variant (#256240) where more contrast is needed. Tint (#d2e6da).
 - **Brick Alert** (#b3342b): errors, invalid fields, the destructive button, and the electrical-hazard warning. Tint (#f6dcd9). Never used to label an office or barangay as slow.
 
 ### Neutral
@@ -152,7 +157,7 @@ A sage-and-pine neutral base with one cool accent and three status colours, each
 ### Named Rules
 **The One Cobalt Rule.** Each screen has one cobalt button, the main action. Selected filters and views use ink instead, so cobalt stays the single "do this" signal.
 
-**The Status Is Fixed Rule.** Marigold, cobalt and moss mean Received, Acknowledged and Fixed everywhere and nowhere else. Never reuse them as decoration.
+**The Status Is Fixed Rule.** Ochre, slate and moss mean Received, Acknowledged and Fixed everywhere. Ochre and slate appear nowhere else; moss also marks confirmed states. Stamps are soft tints with deep text, so status sits inside the sage palette instead of shouting over it.
 
 **The Moss Is A Fill Rule.** Moss (#2f7d4f) is for fills with white text (5.0:1). As text on the wall it is only 4.2:1, below AA, so green text always uses moss-deep (6.0:1).
 
@@ -194,7 +199,7 @@ Flat by default. Depth is conveyed by tonal layering (paper on sage wall) and by
 
 ## Shapes
 
-Gently squared, never bubbly. Controls and fields use a 0.5rem radius, status stamps a tighter 0.25rem, and map pins are a rotated teardrop (fully rounded with one square corner). Controls and fields carry a 2 px ink border that goes cobalt or brick for a state. The brand mark is a plain ring with a cobalt hand.
+Gently squared, never bubbly. Controls and fields use a 0.5rem radius, status stamps a tighter 0.25rem, and map pins are a rotated teardrop (fully rounded with one square corner) that holds an upright white status icon, so a pin never relies on colour alone. Controls and fields carry a 2 px ink border that goes cobalt or brick for a state. The brand mark is a plain ring with a cobalt hand.
 
 ## Components
 
@@ -202,13 +207,16 @@ Gently squared, never bubbly. Controls and fields use a 0.5rem radius, status st
 - **Shape:** gently squared (0.5rem radius), 2 px border, at least 2.75rem tall.
 - **Primary:** cobalt fill, white text, bold. Hover deepens to #173da8.
 - **Quiet:** transparent with an ink border; hover fills with ink and paper text.
-- **Selected:** ink fill, paper text, used for the chosen filter or view.
+- **Selected:** ink fill, paper text, used for the chosen view.
+- **Toggle:** List and Map share one 2 px ink frame, split by an ink rule; the chosen half is filled ink.
+- **Status tabs:** filters are one underlined row: soft text, a status dot, the count. The chosen tab is ink text with a 3 px ink underline. On a narrow phone the row scrolls sideways instead of wrapping, and its end fades out so the hidden tabs read as "swipe for more".
+- **Fold-away sections:** every `<summary>` ends in a drawn chevron that turns when open; no browser triangle.
 - **Danger:** brick fill, white text.
 - **Press:** scale to 0.98 over 150 ms. Disabled drops to 50% opacity.
 
 ### Status Stamps
 - **Style:** small squared label (0.25rem radius), bold 0.875rem text, an icon plus the exact word.
-- **Received:** marigold fill, ink text, inbox icon. **Acknowledged:** cobalt fill, white text, eye icon. **Fixed:** moss fill, white text, badge-check icon.
+- **Received:** ochre tint, deep ochre text, inbox icon. **Acknowledged:** slate tint, deep slate text, eye icon. **Fixed:** moss tint, moss-deep text, badge-check icon.
 - Colour is never the only signal.
 
 ### Inputs / Fields
