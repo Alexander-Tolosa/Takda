@@ -1,0 +1,24 @@
+const EARTH_RADIUS_METERS = 6_371_000;
+
+export type Point = { lat: number; lng: number };
+
+const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
+
+// Haversine: accurate to well under a metre at the 30 m scale used for duplicate checks.
+export function distanceMeters(a: Point, b: Point): number {
+  const dLat = toRadians(b.lat - a.lat);
+  const dLng = toRadians(b.lng - a.lng);
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(toRadians(a.lat)) * Math.cos(toRadians(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * EARTH_RADIUS_METERS * Math.asin(Math.sqrt(h));
+}
+
+// Rough box around Iloilo City. Keep in step with ReportInput in src/lib/schemas/report.ts.
+export const ILOILO_BOX = { minLat: 10.62, maxLat: 10.8, minLng: 122.45, maxLng: 122.64 } as const;
+
+export function inIloilo({ lat, lng }: Point): boolean {
+  return lat >= ILOILO_BOX.minLat && lat <= ILOILO_BOX.maxLat && lng >= ILOILO_BOX.minLng && lng <= ILOILO_BOX.maxLng;
+}
+
+// Same limit as the database rule: reports this close, in the same category, are one problem.
+export const DUPLICATE_RADIUS_METERS = 30;

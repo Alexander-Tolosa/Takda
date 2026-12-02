@@ -65,24 +65,36 @@ The database calculates the age. The browser adds only the time since it fetched
 
 A resident picks a category and barangay, drops a pin, adds a photo and a note.
 
-- Screen at `/report`: [page](../src/app/%28public%29/report/page.tsx), [form](../src/app/%28public%29/report/ReportForm.tsx), [map](../src/components/ReportMap.tsx)
+- Screen at `/report`: [page](../src/app/%28public%29/report/page.tsx), [form](../src/app/%28public%29/report/ReportForm.tsx), [done](../src/app/%28public%29/report/done/page.tsx), [pin picker](../src/components/PinPicker.tsx), [electrical warning](../src/components/ElectricalWarning.tsx)
+- Map helper: [Leaflet setup](../src/components/map/leafletBase.ts), [Iloilo box](../src/lib/rules/geo.ts)
 - Server: [action](../src/app/%28public%29/report/actions.ts), [insert](../src/lib/reports/fileReport.ts)
 
 ## Photos `photos`
 
+- [Photo field](../src/components/PhotoField.tsx), [server check](../src/lib/schemas/photo.ts), [size rules](../src/lib/photos/fit.ts)
 - [Check and resize in the browser](../src/lib/photos/preparePhoto.ts)
 - [Upload on the server](../src/lib/photos/uploadPhoto.ts)
 - [Storage notes](../supabase/drafts/photo_storage.sql)
 
 ## Public board `public-board`
 
-- Screen at `/`: [page](../src/app/%28public%29/page.tsx)
+- Screen at `/`: [page](../src/app/%28public%29/page.tsx), [row](../src/components/ReportRow.tsx), [map](../src/components/ReportMap.tsx), [status stamp](../src/components/StatusStamp.tsx), [category icon](../src/components/CategoryIcon.tsx), [bottom nav](../src/components/BottomNav.tsx), [auto refresh](../src/components/AutoRefresh.tsx)
 - [Data](../src/lib/data/publicReports.ts)
-- Open: live updates need a design. The public cannot read the `reports` table, so a Realtime subscription to it delivers nothing.
+- Open: live updates need a design. The public cannot read the `reports` table, so a Realtime subscription to it delivers nothing. Until then the board re-reads itself every minute.
+
+## Report detail `report-detail`
+
+- Screen at `/reports/[id]`: [page](../src/app/%28public%29/reports/%5Bid%5D/page.tsx), [timeline](../src/components/Timeline.tsx), [photos](../src/components/ProofPhotos.tsx)
+
+## Demo data `demo-data`
+
+An in-memory stand-in for Supabase, so every screen works today. Not the source of truth; it resets on restart. Replace the calls to it with Supabase queries to go live.
+
+- [Store](../src/lib/demo/store.ts), [demo sign-in and device cookie](../src/lib/demo/session.ts)
 
 ## Staff login `staff-login`
 
-- Screen at `/staff/login`: [page](../src/app/%28staff%29/staff/login/page.tsx)
+- Screen at `/staff/login`: [page](../src/app/%28staff%29/staff/login/page.tsx), [form](../src/app/%28staff%29/staff/login/LoginForm.tsx)
 - Clients: [server](../src/lib/supabase/server.ts), [browser](../src/lib/supabase/browser.ts)
 - A login can act only if it has a row in the `profiles` table.
 
@@ -90,7 +102,7 @@ A resident picks a category and barangay, drops a pin, adds a photo and a note.
 
 Acknowledge, and close with proof.
 
-- Screen at `/staff`: [page](../src/app/%28staff%29/staff/page.tsx)
+- Screen at `/staff`: [page](../src/app/%28staff%29/staff/page.tsx), [report](../src/app/%28staff%29/staff/reports/%5Bid%5D/page.tsx), [close form](../src/app/%28staff%29/staff/reports/%5Bid%5D/CloseForm.tsx), [shared action helper](../src/app/%28staff%29/staff/act.ts), [submit button](../src/components/SubmitButton.tsx)
 - [Data](../src/lib/data/staffReports.ts), [actions](../src/app/%28staff%29/staff/actions.ts)
 - Database functions `acknowledge_report` and `close_report` are built.
 
@@ -119,7 +131,7 @@ Acknowledge, and close with proof.
 
 ## Hiligaynon labels `language`
 
-- [Toggle](../src/components/LanguageToggle.tsx), [dictionary](../src/lib/i18n/dictionary.ts)
+- [Toggle](../src/components/LanguageToggle.tsx), [dictionary](../src/lib/i18n/dictionary.ts), [server](../src/lib/i18n/server.ts), [client](../src/lib/i18n/client.tsx), [action](../src/app/languageActions.ts)
 
 ## Offline queue `offline-queue`
 
@@ -134,5 +146,6 @@ Off unless `AI_ENABLED` is true. The app must work fully without it.
 
 ## Shared pieces
 
-- [Not-built error](../src/lib/notImplemented.ts), [placeholder screen](../src/components/Placeholder.tsx)
+- [Not-built error](../src/lib/notImplemented.ts)
+- Design tokens: [globals.css](../src/app/globals.css)
 - [App layout](../src/app/layout.tsx), [environment variables](../.env.example), [CI](../.github/workflows/ci.yml)

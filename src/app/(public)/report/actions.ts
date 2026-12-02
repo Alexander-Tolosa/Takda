@@ -1,9 +1,57 @@
-// FEATURE: report-filing | OWNER: Nizon | STATUS: skeleton
+// FEATURE: report-filing | OWNER: Nizon | STATUS: built (demo data)
 "use server";
 
-// TODO: parse the input with ReportInput, check the photo, then call fileReport().
-import { notImplemented } from "@/lib/notImplemented";
+import { redirect } from "next/navigation";
+import { getDemoStore, StoreError } from "@/lib/demo/store";
+import { currentDeviceHash } from "@/lib/demo/session";
+import type { DictionaryKey } from "@/lib/i18n/dictionary";
+import { PhotoData } from "@/lib/schemas/photo";
+import { ReportInput } from "@/lib/schemas/report";
 
-export async function submitReport(): Promise<void> {
-  notImplemented("report-filing");
+export type FormField = "category" | "barangayId" | "pin" | "photo" | "note" | "form";
+export type ReportFormState = { errors: Partial<Record<FormField, DictionaryKey>> };
+
+const text = (formData: FormData, name: string) => {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
+};
+
+// Everything the browser sends is checked again here. The browser checks are only for convenience.
+export async function submitReport(_previous: ReportFormState, formData: FormData): Promise<ReportFormState> {
+  const errors: ReportFormState["errors"] = {};
+
+  const lat = Number.parseFloat(text(formData, "lat"));
+  const lng = Number.parseFloat(text(formData, "lng"));
+  const parsed = ReportInput.safeParse({
+    category: text(formData, "category"),
+    barangayId: text(formData, "barangayId"),
+    note: text(formData, "note"),
+    lat,
+    lng,
+  });
+  const photo = PhotoData.safeParse(text(formData, "photo"));
+
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      const field = issue.path[0];
+      if (field === "category") errors.category = "error.category";
+      else if (field === "barangayId") errors.barangayId = "error.barangay";
+      else if (field === "lat" || field === "lng") errors.pin = "error.pin";
+      else if (field === "note") errors.note = "error.note";
+    }
+  }
+  if (!photo.success) errors.photo = "error.photo";
+  if (!parsed.success || !photo.success || Object.keys(errors).length > 0) return { errors };
+
+  let outcome: { id: string; mergedInto: string | null };
+  try {
+    outcome = getDemoStore().file(parsed.data, await currentDeviceHash(), photo.data);
+  } catch (error) {
+    if (error instanceof StoreError && error.code === "rate_limited") return { errors: { form: "error.rate_limited" } };
+    // Anything else is a bug, not a user mistake: let Next.js show its error page and log it.
+    throw error;
+  }
+
+  // redirect() throws by design, so it must stay outside the try block.
+  redirect(`/report/done?id=${outcome.mergedInto ?? outcome.id}${outcome.mergedInto ? "&merged=1" : ""}`);
 }
