@@ -6,3 +6,6 @@ next-env.d.ts
 !.env.example
 .vercel/
 supabase/.temp/
+
+# Impeccable ships a 20 MB Windows binary; teammates install it themselves.
+.claude/skills/impeccable/scripts/bin/
