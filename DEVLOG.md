@@ -2,6 +2,13 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Wed, Dec 2
+
+- **Built:** all screens on branch `feat/ui`: board (list, map, barangay filter, status tabs), report detail, report form with pin picker and in-browser photo resize, stats, staff login, staff dashboard, close with proof, referral. Design tokens in `globals.css` (Fraunces and Plus Jakarta Sans), English dictionary, bottom nav on phones. Everything runs on an in-memory demo store (`src/lib/demo`) that follows the same rules as the migration.
+- **Broke:** React Strict Mode created the Leaflet map twice ("Map container is already initialized"). The map now checks for cancellation before creating. The stats table overflowed at 320 px.
+- **Design QA (impeccable critique, 27/40):** fixed pending states on staff actions, wrapped titles, board grouped into Still waiting and Fixed, barangay filter applies on change, proof photos labelled on the image, done page shows the clock and next steps, stats under one day shown in hours, 44 px map pins and zoom buttons, h1 on detail pages, calmer demo banner. The larger row clock collided with the stamp at 320 px; on phones the clock now sits on its own line.
+- **Decided:** the board re-reads itself every minute until live updates have a design. Hiligaynon stays empty until a native speaker checks it; missing labels show English. The demo store and cookie sign-in are stand-ins and must not reach production.
+
 ## Tue, Dec 1
 
 - **Built:** schema, enums, row level security, the append-only event table, the server clock, forward-only status, photo proof and referrals, with database tests. Minimal Next.js scaffold, and `npm test` in CI. Not yet applied to a Supabase project. Skeleton files for every feature, mapped in docs/FEATURES.md.

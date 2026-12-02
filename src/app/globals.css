@@ -1,0 +1,249 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Design tokens. Colours, fonts and spacing come from here, never from a component.
+   Palette: pale sage wall, pine ink, cobalt for the clock hand, marigold for "Received", moss for "Fixed".
+   Contrast on the wall/paper surfaces: ink 11.7+, soft 6.5+, cobalt 5.5+, deep-moss 6+, brick 5+ (all AA). */
+@theme {
+  --color-wall: #e7ece3;
+  --color-paper: #f7f8f3;
+  /* Text on the strong fills (cobalt, moss, brick, ink). Pure white keeps AA on all of them. */
+  --color-on-strong: #fff;
+  --color-ink: #12312b;
+  --color-soft: #41574f;
+  --color-rule: #c6d0c1;
+  --color-cobalt: #1f4fd6;
+  --color-cobalt-deep: #173da8;
+  --color-cobalt-tint: #d3def8;
+  --color-marigold: #f0b000;
+  --color-marigold-tint: #fbe9b0;
+  --color-moss: #2f7d4f;
+  --color-moss-deep: #256240;
+  --color-moss-tint: #d2e6da;
+  --color-brick: #b3342b;
+  --color-brick-tint: #f6dcd9;
+
+  --text-clock: clamp(2.5rem, 11vw, 5.5rem);
+
+  --shadow-lift: 0 1px 0 rgb(18 49 43 / 0.08), 0 8px 24px -12px rgb(18 49 43 / 0.25);
+}
+
+@theme inline {
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-jakarta), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-wall);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 100;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  a {
+    color: var(--color-cobalt);
+    text-underline-offset: 3px;
+  }
+  /* A visible focus ring on every control, for keyboard users. */
+  :focus-visible {
+    outline: 3px solid var(--color-cobalt);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  button,
+  [role="button"],
+  select,
+  summary,
+  label[for] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+}
+
+@layer components {
+  /* Every tappable control is at least 44 px tall. */
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    border: 2px solid var(--color-ink);
+    padding: 0.5rem 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn-primary {
+    background: var(--color-cobalt);
+    border-color: var(--color-cobalt);
+    color: var(--color-on-strong);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-cobalt-deep);
+    border-color: var(--color-cobalt-deep);
+  }
+  /* The chosen filter or view. Ink, not cobalt, so the one cobalt button on a screen stays the main action. */
+  .btn-selected {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-quiet {
+    background: transparent;
+    color: var(--color-ink);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-danger {
+    background: var(--color-brick);
+    border-color: var(--color-brick);
+    color: var(--color-on-strong);
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    border-radius: 0.5rem;
+    border: 2px solid var(--color-ink);
+    background: var(--color-paper);
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem; /* 16 px stops iOS from zooming into the field */
+    color: var(--color-ink);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-brick);
+  }
+  .label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+  }
+  .help {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--color-soft);
+  }
+  .error-text {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-brick);
+  }
+
+  /* A ledger row: a line on the wall, not a floating card. */
+  .ledger {
+    border-top: 2px solid var(--color-ink);
+  }
+  .ledger > * + * {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .stamp {
+    display: inline-flex;
+    min-height: 1.75rem;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .stamp-received {
+    background: var(--color-marigold);
+    color: var(--color-ink);
+  }
+  .stamp-acknowledged {
+    background: var(--color-cobalt);
+    color: var(--color-on-strong);
+  }
+  .stamp-fixed {
+    background: var(--color-moss);
+    color: var(--color-on-strong);
+  }
+
+  .clock-digits {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 100, "opsz" 144;
+    font-feature-settings: "tnum" 1;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Leaflet draws its own controls; keep its z-index below the header and bottom bar. */
+.leaflet-container {
+  font-family: var(--font-body);
+  z-index: 0;
+}
+/* The required OpenStreetMap credit stays, with links large enough to tap. */
+.leaflet-control-attribution a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+}
+
+/* Map controls and pins reach the 44 px touch size (the Leaflet defaults are 30 and 36). */
+.leaflet-touch .leaflet-bar a {
+  width: 2.75rem;
+  height: 2.75rem;
+  line-height: 2.75rem;
+}
+.takda-pin {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px 9999px 9999px 0;
+  transform: rotate(-45deg);
+  border: 3px solid var(--color-paper);
+  box-shadow: var(--shadow-lift);
+}
+.takda-pin > span {
+  transform: rotate(45deg);
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--color-on-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

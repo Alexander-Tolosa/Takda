@@ -1,5 +1,9 @@
-// FEATURE: spam-limit | OWNER: Alexander | STATUS: skeleton
-// Server only. Hash the device id with DEVICE_HASH_SALT. Never log or return the raw id or the hash.
-import { notImplemented } from "../notImplemented";
+// FEATURE: spam-limit | OWNER: Alexander | STATUS: built (demo data)
+// Server only. Never log or return the raw device id or the hash.
+import { createHmac } from "node:crypto";
 
-export const hashDeviceId: (deviceId: string) => string = () => notImplemented("spam-limit");
+// A keyed hash, so the stored value cannot be matched to a device without the salt.
+export function hashDeviceId(deviceId: string, salt: string): string {
+  if (salt === "") throw new Error("DEVICE_HASH_SALT is empty");
+  return createHmac("sha256", salt).update(deviceId).digest("hex");
+}
