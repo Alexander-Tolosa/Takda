@@ -9,7 +9,7 @@ export default async function Loading() {
       <p className="font-display text-2xl">{t("common.loading")}</p>
       <div className="mt-4 space-y-3" aria-hidden="true">
         {[0, 1, 2].map((row) => (
-          <div key={row} className="h-16 animate-pulse bg-rule" />
+          <div key={row} className="h-16 bg-rule motion-safe:animate-pulse" />
         ))}
       </div>
     </div>

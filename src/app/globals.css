@@ -238,12 +238,20 @@
   color: var(--color-on-strong);
 }
 
+/* Reduced motion removes movement, not feedback: colour changes on press and hover stay,
+   while scaling, pulsing and smooth scrolling stop. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
+  }
+  .btn {
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .btn:active {
+    transform: none;
   }
 }
