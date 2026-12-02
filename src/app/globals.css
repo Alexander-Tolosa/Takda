@@ -7,6 +7,8 @@
 @theme {
   --color-wall: #e7ece3;
   --color-paper: #f7f8f3;
+  /* Text on the strong fills (cobalt, moss, brick, ink). Pure white keeps AA on all of them. */
+  --color-on-strong: #fff;
   --color-ink: #12312b;
   --color-soft: #41574f;
   --color-rule: #c6d0c1;
@@ -101,7 +103,7 @@
   .btn-primary {
     background: var(--color-cobalt);
     border-color: var(--color-cobalt);
-    color: #fff;
+    color: var(--color-on-strong);
   }
   .btn-primary:hover:not(:disabled) {
     background: var(--color-cobalt-deep);
@@ -124,7 +126,7 @@
   .btn-danger {
     background: var(--color-brick);
     border-color: var(--color-brick);
-    color: #fff;
+    color: var(--color-on-strong);
   }
 
   .field {
@@ -183,11 +185,11 @@
   }
   .stamp-acknowledged {
     background: var(--color-cobalt);
-    color: #fff;
+    color: var(--color-on-strong);
   }
   .stamp-fixed {
     background: var(--color-moss);
-    color: #fff;
+    color: var(--color-on-strong);
   }
 
   .clock-digits {
@@ -207,8 +209,10 @@
 }
 /* The required OpenStreetMap credit stays, with links large enough to tap. */
 .leaflet-control-attribution a {
-  display: inline-block;
-  padding: 0.75rem 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
 }
 
 /* Map controls and pins reach the 44 px touch size (the Leaflet defaults are 30 and 36). */
@@ -231,7 +235,7 @@
   transform: rotate(45deg);
   font-size: 0.75rem;
   font-weight: 800;
-  color: #fff;
+  color: var(--color-on-strong);
 }
 
 @media (prefers-reduced-motion: reduce) {
