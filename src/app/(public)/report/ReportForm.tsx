@@ -1,7 +1,7 @@
 "use client";
 // FEATURE: report-filing | OWNER: Nizon | STATUS: built (demo data)
-import { useActionState, useState } from "react";
-import { Send } from "lucide-react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { MapPinned, Send } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ElectricalWarning } from "@/components/ElectricalWarning";
 import { PhotoField } from "@/components/PhotoField";
@@ -9,35 +9,75 @@ import { PinPicker, type Pin } from "@/components/PinPicker";
 import { useT } from "@/lib/i18n/client";
 import { defaultResponder } from "@/lib/rules/responder";
 import { ReportCategory } from "@/lib/schemas/report";
-import { submitReport, type ReportFormState } from "./actions";
+import { submitReport, type FormField, type ReportFormState } from "./actions";
 
 const NOTE_MAX = 280;
 const initial: ReportFormState = { errors: {} };
 
-export function ReportForm({ barangays }: { barangays: { id: string; name: string }[] }) {
+// Where each error message should send the resident.
+const TARGET: Record<FormField, string> = {
+  category: "f-category",
+  barangayId: "barangayId",
+  pin: "f-pin",
+  photo: "f-photo",
+  note: "note",
+  form: "f-category",
+};
+
+type Barangay = { id: string; name: string; lat: number; lng: number };
+
+export function ReportForm({ barangays }: { barangays: Barangay[] }) {
   const t = useT();
   const [state, action, pending] = useActionState(submitReport, initial);
+  // Everything the resident typed lives in state, so a failed send never empties the form.
   const [category, setCategory] = useState<string>("");
+  const [barangayId, setBarangayId] = useState("");
+  const [note, setNote] = useState("");
   const [pin, setPin] = useState<Pin | null>(null);
-  const [noteLength, setNoteLength] = useState(0);
-  const { errors } = state;
-  const errorList = Object.entries(errors);
+  // Errors the resident has already fixed, for this answer from the server only.
+  const [cleared, setCleared] = useState<{ answer: ReportFormState; fields: FormField[] }>({ answer: state, fields: [] });
+  const summary = useRef<HTMLDivElement>(null);
+
+  const fixed = cleared.answer === state ? cleared.fields : [];
+  const clear = (field: FormField) => setCleared({ answer: state, fields: [...fixed, field] });
+  const errors = Object.fromEntries(Object.entries(state.errors).filter(([field]) => !fixed.includes(field as FormField))) as ReportFormState["errors"];
+  const errorList = Object.entries(errors) as [FormField, NonNullable<ReportFormState["errors"][FormField]>][];
   const parsed = ReportCategory.safeParse(category);
+  const chosenBarangay = barangays.find((barangay) => barangay.id === barangayId);
+
+  // After a failed send, bring the summary into view and move focus to it for screen readers.
+  useEffect(() => {
+    if (Object.keys(state.errors).length > 0) summary.current?.focus();
+  }, [state]);
 
   return (
-    <form action={action} className="space-y-8" noValidate>
+    <form
+      // Submit by hand: a form `action` makes React reset every field after the answer, which
+      // would empty the barangay choice the resident just made when something else is wrong.
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => action(data));
+      }}
+      className="space-y-8"
+      noValidate
+    >
       {errorList.length > 0 ? (
-        <div role="alert" className="border-2 border-brick bg-brick-tint p-4">
+        <div ref={summary} tabIndex={-1} role="alert" className="border-2 border-brick bg-brick-tint p-4">
           <p className="font-bold">{t("report.errors.title")}</p>
           <ul className="mt-1 list-disc pl-5">
             {errorList.map(([field, key]) => (
-              <li key={field}>{t(key)}</li>
+              <li key={field}>
+                <a href={`#${TARGET[field]}`} className="text-ink">
+                  {t(key)}
+                </a>
+              </li>
             ))}
           </ul>
         </div>
       ) : null}
 
-      <fieldset className="space-y-3">
+      <fieldset id="f-category" tabIndex={-1} className="space-y-3">
         <legend className="font-display text-2xl font-semibold">1. {t("report.step1")}</legend>
         <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-invalid={Boolean(errors.category)}>
           {ReportCategory.options.map((value) => (
@@ -52,7 +92,10 @@ export function ReportForm({ barangays }: { barangays: { id: string; name: strin
                 name="category"
                 value={value}
                 checked={category === value}
-                onChange={() => setCategory(value)}
+                onChange={() => {
+                  setCategory(value);
+                  clear("category");
+                }}
                 className="sr-only"
               />
               <CategoryIcon category={value} size={26} />
@@ -76,7 +119,17 @@ export function ReportForm({ barangays }: { barangays: { id: string; name: strin
           <label htmlFor="barangayId" className="label">
             {t("report.barangay")} <span className="font-normal text-soft">({t("report.required")})</span>
           </label>
-          <select id="barangayId" name="barangayId" defaultValue="" className="field" aria-invalid={Boolean(errors.barangayId)}>
+          <select
+            id="barangayId"
+            name="barangayId"
+            value={barangayId}
+            onChange={(event) => {
+              setBarangayId(event.target.value);
+              clear("barangayId");
+            }}
+            className="field"
+            aria-invalid={Boolean(errors.barangayId)}
+          >
             <option value="" disabled>
               {t("report.barangay.choose")}
             </option>
@@ -88,16 +141,43 @@ export function ReportForm({ barangays }: { barangays: { id: string; name: strin
           </select>
           {errors.barangayId ? <p className="error-text">{t(errors.barangayId)}</p> : null}
         </div>
-        <p className="help">{t("report.map.help")}</p>
-        <PinPicker value={pin} onChange={setPin} invalid={Boolean(errors.pin)} />
+
+        <div id="f-pin" tabIndex={-1} className="space-y-3">
+          <p className="help">{t("report.map.help")}</p>
+          {chosenBarangay ? (
+            // A way to place the pin without a map tap, for keyboards, screen readers and a denied GPS.
+            <div>
+              <button
+                type="button"
+                className="btn btn-quiet w-full sm:w-auto"
+                onClick={() => {
+                  setPin({ lat: chosenBarangay.lat, lng: chosenBarangay.lng });
+                  clear("pin");
+                }}
+              >
+                <MapPinned aria-hidden="true" size={20} />
+                {t("report.map.centre")}
+              </button>
+              <p className="help">{t("report.map.centre.help")}</p>
+            </div>
+          ) : null}
+          <PinPicker
+            value={pin}
+            onChange={(next) => {
+              setPin(next);
+              clear("pin");
+            }}
+            invalid={Boolean(errors.pin)}
+          />
+        </div>
         <input type="hidden" name="lat" value={pin?.lat ?? ""} />
         <input type="hidden" name="lng" value={pin?.lng ?? ""} />
         {errors.pin ? <p className="error-text">{t(errors.pin)}</p> : null}
       </fieldset>
 
-      <fieldset className="space-y-3">
+      <fieldset id="f-photo" tabIndex={-1} className="space-y-3">
         <legend className="font-display text-2xl font-semibold">3. {t("report.step3")}</legend>
-        <PhotoField name="photo" label={t("report.photo.add")} error={errors.photo} />
+        <PhotoField name="photo" label={t("report.photo.add")} error={errors.photo} onPicked={() => clear("photo")} />
       </fieldset>
 
       <fieldset className="space-y-3">
@@ -113,13 +193,23 @@ export function ReportForm({ barangays }: { barangays: { id: string; name: strin
           className="field"
           aria-describedby="note-help"
           aria-invalid={Boolean(errors.note)}
-          onChange={(event) => setNoteLength(event.target.value.length)}
+          value={note}
+          onChange={(event) => {
+            setNote(event.target.value);
+            clear("note");
+          }}
         />
         <p id="note-help" className="help">
-          {t("report.note.help")} · {t("report.note.count", { n: noteLength })}
+          {t("report.note.help")} · {t("report.note.count", { n: note.length })}
         </p>
         {errors.note ? <p className="error-text">{t(errors.note)}</p> : null}
       </fieldset>
+
+      {errors.form ? (
+        <p role="alert" className="error-text">
+          {t(errors.form)}
+        </p>
+      ) : null}
 
       <button type="submit" disabled={pending} className="btn btn-primary w-full sm:w-auto">
         <Send aria-hidden="true" size={20} />

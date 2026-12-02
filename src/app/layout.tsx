@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { LanguageToggle } from "@/components/LanguageToggle";
+import { getStaff } from "@/lib/demo/session";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getT, messagesFor } from "@/lib/i18n/server";
 import "./globals.css";
@@ -20,6 +21,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { lang, t } = await getT();
+  const signedIn = (await getStaff()) !== null;
   return (
     <html lang={lang === "hil" ? "hil" : "en"} className={`${fraunces.variable} ${jakarta.variable}`}>
       <body>
@@ -41,7 +43,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <span className="font-display text-2xl font-semibold">{t("brand.name")}</span>
               </Link>
               <div className="flex items-center gap-3">
-                <BottomNav variant="inline" />
+                <BottomNav variant="inline" signedIn={signedIn} />
                 <LanguageToggle lang={lang} t={t} />
               </div>
             </div>
@@ -64,7 +66,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             </div>
           </footer>
 
-          <BottomNav variant="bar" />
+          <BottomNav variant="bar" signedIn={signedIn} />
         </I18nProvider>
       </body>
     </html>

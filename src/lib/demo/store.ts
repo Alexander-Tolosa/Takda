@@ -163,7 +163,7 @@ export function createDemoStore({ now = Date.now, seed = true }: { now?: () => n
   }
 
   const store = {
-    listBarangays: () => BARANGAYS.map(({ id, name }) => ({ id, name })),
+    listBarangays: () => BARANGAYS.map(({ id, name, lat, lng }) => ({ id, name, lat, lng })),
 
     listBoard({ barangayId, status }: { barangayId?: string; status?: ReportStatus }): BoardReport[] {
       const list = roots()
@@ -384,11 +384,13 @@ function seedDemoReports(rows: Map<string, Row>, events: EventRow[], now: () => 
 }
 
 declare global {
-  var __takdaDemoStore: DemoStore | undefined;
+  var __takdaDemoStoreV2: DemoStore | undefined;
 }
 
 // One store per server process. globalThis keeps it across hot reloads in development.
+// Bump the V number when the store's functions change shape, or a running dev server keeps
+// serving the old object and the new code calls methods that return the old data.
 export function getDemoStore(): DemoStore {
-  globalThis.__takdaDemoStore ??= createDemoStore();
-  return globalThis.__takdaDemoStore;
+  globalThis.__takdaDemoStoreV2 ??= createDemoStore();
+  return globalThis.__takdaDemoStoreV2;
 }

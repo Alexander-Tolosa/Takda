@@ -14,7 +14,7 @@ const ITEMS: { href: string; label: DictionaryKey; icon: LucideIcon; match: (pat
 ];
 
 // Phone: a bar fixed to the bottom, within thumb reach. Larger screens: the same links in the header.
-export function BottomNav({ variant }: { variant: "bar" | "inline" }) {
+export function BottomNav({ variant, signedIn = false }: { variant: "bar" | "inline"; signedIn?: boolean }) {
   const t = useT();
   const path = usePathname();
 
@@ -28,7 +28,7 @@ export function BottomNav({ variant }: { variant: "bar" | "inline" }) {
             aria-current={match(path) ? "page" : undefined}
             className={`flex min-h-11 items-center rounded-lg px-3 font-bold no-underline ${match(path) ? "bg-ink text-paper" : "text-ink hover:bg-paper"}`}
           >
-            {t(label)}
+            {t(label === "nav.staff" && signedIn ? "nav.staffArea" : label)}
           </Link>
         ))}
       </nav>
@@ -46,7 +46,7 @@ export function BottomNav({ variant }: { variant: "bar" | "inline" }) {
               className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-xs font-bold no-underline ${match(path) ? "bg-ink text-paper" : "text-ink"}`}
             >
               <Icon aria-hidden="true" size={22} />
-              <span className="max-w-full truncate">{t(label)}</span>
+              <span className="max-w-full truncate">{t(label === "nav.staff" && signedIn ? "nav.staffArea" : label)}</span>
             </Link>
           </li>
         ))}

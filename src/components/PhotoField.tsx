@@ -12,7 +12,9 @@ export function PhotoField({
   label,
   error,
   required = true,
+  onPicked,
 }: {
+  onPicked?: () => void;
   name: string;
   label: string;
   error?: DictionaryKey;
@@ -31,6 +33,7 @@ export function PhotoField({
     setProblem(null);
     try {
       setData(await preparePhoto(file));
+      onPicked?.();
     } catch (failure) {
       if (!(failure instanceof PhotoError)) throw failure;
       setProblem(failure.reason === "badType" ? "report.photo.badType" : failure.reason === "tooBig" ? "report.photo.tooBig" : "report.photo.failed");

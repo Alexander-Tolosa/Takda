@@ -45,6 +45,18 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
 
       {report.category === "electrical" && !fixed ? <ElectricalWarning /> : null}
 
+      {/* A fixed report leads with its proof: this is the moment the clock stopped. */}
+      {fixed && report.fixed_at ? (
+        <>
+          <p className="border-2 border-moss-deep bg-moss-tint px-3 py-2 font-semibold">
+            {t("detail.closed", {
+              date: new Intl.DateTimeFormat("en-PH", { dateStyle: "long", timeZone: "Asia/Manila" }).format(new Date(report.fixed_at)),
+            })}
+          </p>
+          <ProofPhotos report={report} t={t} />
+        </>
+      ) : null}
+
       {report.note ? (
         <section aria-labelledby="note">
           <h2 id="note" className="text-xl font-semibold">
@@ -55,7 +67,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
         </section>
       ) : null}
 
-      <ProofPhotos report={report} t={t} />
+      {!fixed ? <ProofPhotos report={report} t={t} /> : null}
 
       <section aria-labelledby="where" className="space-y-2">
         <h2 id="where" className="text-xl font-semibold">

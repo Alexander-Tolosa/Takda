@@ -19,7 +19,7 @@ export default async function ReportDonePage({ searchParams }: { searchParams: P
       {merged === "1" ? <p className="border-2 border-cobalt bg-cobalt-tint px-3 py-2">{t("done.merged")}</p> : null}
       {report ? (
         <div className="space-y-1">
-          <p className="text-sm font-bold uppercase tracking-wide text-soft">{t("done.clock")}</p>
+          <p className="text-sm font-bold uppercase tracking-wide text-soft">{merged === "1" ? t("done.joined") : t("done.clock")}</p>
           <LiveClock report={report} size="large" />
         </div>
       ) : null}

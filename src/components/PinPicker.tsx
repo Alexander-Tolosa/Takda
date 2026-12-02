@@ -2,13 +2,24 @@
 // FEATURE: report-filing | OWNER: Nizon | STATUS: built
 // Lets a resident drop one pin. Tapping the map or using the phone's location both end in onChange.
 import { useEffect, useRef, useState } from "react";
-import { LocateFixed } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, LocateFixed } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { inIloilo } from "@/lib/rules/geo";
 import { createMap } from "./map/leafletBase";
 import type * as Leaflet from "leaflet";
 
 export type Pin = { lat: number; lng: number };
+
+const NUDGE = 0.0002; // degrees, about 22 m
+
+function NudgeButton({ label, icon, onPress }: { label: string; icon: ReactNode; onPress: () => void }) {
+  return (
+    <button type="button" onClick={onPress} className="btn btn-quiet px-0" aria-label={label}>
+      {icon}
+    </button>
+  );
+}
 
 export function PinPicker({ value, onChange, invalid }: { value: Pin | null; onChange: (pin: Pin) => void; invalid: boolean }) {
   const t = useT();
@@ -103,6 +114,17 @@ export function PinPicker({ value, onChange, invalid }: { value: Pin | null; onC
       <p className="help" aria-live="polite">
         {value ? t("report.map.pin", { lat: value.lat.toFixed(5), lng: value.lng.toFixed(5) }) : t("report.map.none")}
       </p>
+      {value ? (
+        // A keyboard and screen-reader path to adjust the pin: each press moves it about 20 m.
+        <div role="group" aria-label={t("report.map.nudge")} className="mt-2 grid w-48 grid-cols-3 gap-1">
+          <span />
+          <NudgeButton label={t("report.map.north")} icon={<ArrowUp aria-hidden="true" size={20} />} onPress={() => accept({ lat: value.lat + NUDGE, lng: value.lng })} />
+          <span />
+          <NudgeButton label={t("report.map.west")} icon={<ArrowLeft aria-hidden="true" size={20} />} onPress={() => accept({ lat: value.lat, lng: value.lng - NUDGE })} />
+          <NudgeButton label={t("report.map.south")} icon={<ArrowDown aria-hidden="true" size={20} />} onPress={() => accept({ lat: value.lat - NUDGE, lng: value.lng })} />
+          <NudgeButton label={t("report.map.east")} icon={<ArrowRight aria-hidden="true" size={20} />} onPress={() => accept({ lat: value.lat, lng: value.lng + NUDGE })} />
+        </div>
+      ) : null}
       {message ? (
         <p role="alert" className="error-text">
           {message}

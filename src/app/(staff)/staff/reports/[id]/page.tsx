@@ -6,6 +6,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { ElectricalWarning } from "@/components/ElectricalWarning";
 import { LiveClock } from "@/components/LiveClock";
 import { ProofPhotos } from "@/components/ProofPhotos";
+import { ReportMap } from "@/components/ReportMap";
 import { SubmitButton } from "@/components/SubmitButton";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { Timeline } from "@/components/Timeline";
@@ -86,6 +87,20 @@ export default async function StaffReportPage({
 
       {report.category === "electrical" && !fixed ? <ElectricalWarning /> : null}
 
+      {/* On site, staff need to see where it is and what the resident sent before they act. */}
+      {!fixed ? (
+        <>
+          <section aria-labelledby="where" className="space-y-2">
+            <h2 id="where" className="text-xl font-semibold">{t("detail.location")}</h2>
+            <ReportMap
+              height="h-56"
+              pins={[{ id: report.id, lat: report.lat, lng: report.lng, status: report.status, title: t(`category.${report.category}`), href: `/staff/reports/${report.id}` }]}
+            />
+          </section>
+          <ProofPhotos report={report} t={t} />
+        </>
+      ) : null}
+
       {fixed || !holds ? (
         <p className="border-2 border-ink bg-paper p-3">{t("staff.readonly")}</p>
       ) : (
@@ -135,7 +150,7 @@ export default async function StaffReportPage({
         </section>
       )}
 
-      <ProofPhotos report={report} t={t} />
+      {fixed ? <ProofPhotos report={report} t={t} /> : null}
 
       <section aria-labelledby="timeline" className="space-y-2">
         <h2 id="timeline" className="text-xl font-semibold">{t("detail.timeline")}</h2>

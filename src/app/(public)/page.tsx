@@ -106,9 +106,16 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
       {reports.length === 0 ? (
         <div className="border-2 border-dashed border-ink p-8 text-center">
           <p className="text-lg">{t("board.empty")}</p>
-          <Link href="/report" className="btn btn-primary mt-4">
-            {t("board.emptyAction")}
-          </Link>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {barangayId || status ? (
+              <Link href="/" className="btn btn-quiet">
+                {t("board.clear")}
+              </Link>
+            ) : null}
+            <Link href="/report" className="btn btn-primary">
+              {t("board.emptyAction")}
+            </Link>
+          </div>
         </div>
       ) : view === "map" ? (
         <ReportMap pins={pins} />
