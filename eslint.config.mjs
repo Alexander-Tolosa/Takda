@@ -5,5 +5,6 @@ import { defineConfig, globalIgnores } from "eslint/config";
 export default defineConfig([
   ...nextVitals,
   ...nextTypescript,
-  globalIgnores([".next/**", "next-env.d.ts"]),
+  // .claude/ holds vendored agent skills (minified third-party scripts), not Takda code.
+  globalIgnores([".next/**", "next-env.d.ts", ".claude/**"]),
 ]);

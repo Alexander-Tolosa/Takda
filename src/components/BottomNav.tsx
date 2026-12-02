@@ -46,7 +46,8 @@ export function BottomNav({ variant, signedIn = false }: { variant: "bar" | "inl
               className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-xs font-bold no-underline ${match(path) ? "bg-ink text-paper" : "text-ink"}`}
             >
               <Icon aria-hidden="true" size={22} />
-              <span className="max-w-full truncate">{t(label === "nav.staff" && signedIn ? "nav.staffArea" : label)}</span>
+              {/* Labels wrap to two lines instead of being cut off: Hiligaynon labels run longer. */}
+              <span className="max-w-full text-center leading-tight [overflow-wrap:anywhere]">{t(label === "nav.staff" && signedIn ? "nav.staffArea" : label)}</span>
             </Link>
           </li>
         ))}

@@ -2,8 +2,10 @@
 @import "leaflet/dist/leaflet.css";
 
 /* Design tokens. Colours, fonts and spacing come from here, never from a component.
-   Palette: pale sage wall, pine ink, cobalt for the clock hand, marigold for "Received", moss for "Fixed".
-   Contrast on the wall/paper surfaces: ink 11.7+, soft 6.5+, cobalt 5.5+, deep-moss 6+, brick 5+ (all AA). */
+   Palette: pale sage wall, pine ink, cobalt for the clock hand and the main action.
+   Status: ochre "Received", slate "Acknowledged", moss "Fixed", shown as soft tints with deep text.
+   Contrast on the wall/paper surfaces: ink 11.7+, soft 6.5+, cobalt 5.5+, deep-moss 6+, brick 5+ (all AA).
+   Stamp text on its tint: ochre-deep 5.1, slate-deep 5.9, moss-deep 5.5 (all AA). */
 @theme {
   --color-wall: #e7ece3;
   --color-paper: #f7f8f3;
@@ -15,8 +17,16 @@
   --color-cobalt: #1f4fd6;
   --color-cobalt-deep: #173da8;
   --color-cobalt-tint: #d3def8;
-  --color-marigold: #f0b000;
-  --color-marigold-tint: #fbe9b0;
+  --color-ochre: #c08a1a;
+  --color-ochre-deep: #7a5a10;
+  --color-ochre-tint: #f4e6c0;
+  --color-slate: #3d7383;
+  --color-slate-deep: #2d5866;
+  --color-slate-tint: #d6e3e6;
+  /* Transitional: marigold is retired in favour of ochre. These aliases keep screens that still
+     use bg-marigold / bg-marigold-tint on the new palette until their owners switch classes. */
+  --color-marigold: var(--color-ochre);
+  --color-marigold-tint: var(--color-ochre-tint);
   --color-moss: #2f7d4f;
   --color-moss-deep: #256240;
   --color-moss-tint: #d2e6da;
@@ -46,6 +56,12 @@
     line-height: 1.6;
     overflow-x: clip;
   }
+  /* No single word left alone on the last line of a paragraph. */
+  p,
+  li,
+  figcaption {
+    text-wrap: pretty;
+  }
   h1,
   h2,
   h3 {
@@ -72,6 +88,30 @@
   label[for] {
     cursor: pointer;
     touch-action: manipulation;
+  }
+
+  /* Every fold-away section shows it opens: a drawn chevron at the end of its summary that
+     turns when open. It replaces the browser triangle, which disappears once a summary is a flex row. */
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-inline-start: auto;
+    margin-inline-end: 0.375rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform 150ms ease-out;
+  }
+  details[open] > summary::after {
+    transform: translateY(25%) rotate(-135deg);
   }
 }
 
@@ -140,6 +180,11 @@
     font-size: 1rem; /* 16 px stops iOS from zooming into the field */
     color: var(--color-ink);
   }
+  /* The photo picker is a label for a visually hidden file input; show the input's keyboard focus on it. */
+  .photo-pick:has(+ input:focus-visible) {
+    outline: 3px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
   .field[aria-invalid="true"] {
     border-color: var(--color-brick);
   }
@@ -168,6 +213,32 @@
     border-top: 1px solid var(--color-rule);
   }
 
+  /* "Just filed": a sheet of paper pinned to the wall above the main ledger. */
+  .just-filed {
+    border: 2px solid var(--color-ink);
+    background: var(--color-paper);
+    padding: 1rem 1rem 0.25rem;
+  }
+  .just-filed .ledger > * + * {
+    border-top-color: var(--color-rule);
+  }
+
+  /* A report filed a moment ago fades from the clock-hand tint to paper once. Movement-free,
+     and switched off under reduced motion, so the row is always readable at rest. */
+  @media (prefers-reduced-motion: no-preference) {
+    .row-arrive {
+      animation: row-arrive 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+  }
+  @keyframes row-arrive {
+    from {
+      background-color: var(--color-cobalt-tint);
+    }
+    to {
+      background-color: var(--color-paper);
+    }
+  }
+
   .stamp {
     display: inline-flex;
     min-height: 1.75rem;
@@ -179,17 +250,90 @@
     font-weight: 700;
     white-space: nowrap;
   }
+  /* Soft stamps: a pale tint with deep text, so status sits in the sage palette instead of
+     shouting over it. Acknowledged is slate, not cobalt, so it never reads as a button. */
   .stamp-received {
-    background: var(--color-marigold);
-    color: var(--color-ink);
+    background: var(--color-ochre-tint);
+    color: var(--color-ochre-deep);
   }
   .stamp-acknowledged {
-    background: var(--color-cobalt);
-    color: var(--color-on-strong);
+    background: var(--color-slate-tint);
+    color: var(--color-slate-deep);
   }
   .stamp-fixed {
-    background: var(--color-moss);
-    color: var(--color-on-strong);
+    background: var(--color-moss-tint);
+    color: var(--color-moss-deep);
+  }
+
+  /* Status filter tabs: one underlined row instead of a row of boxes. Scrolls sideways on a
+     narrow phone rather than wrapping, so the underline stays on one line. */
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-rule);
+    scrollbar-width: none;
+  }
+  /* On a phone the row runs past the edge: fade its end so the hidden tabs read as "swipe for
+     more", and pad the end so the last tab scrolls clear of the fade. */
+  @media (max-width: 40rem) {
+    .tabs {
+      padding-inline-end: 2rem;
+      mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+    }
+  }
+  .tab {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: -1px;
+    border-bottom: 3px solid transparent;
+    padding: 0 0.75rem;
+    font-weight: 600;
+    color: var(--color-soft);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 150ms ease-out, border-color 150ms ease-out;
+  }
+  .tab:hover {
+    color: var(--color-ink);
+    border-bottom-color: var(--color-rule);
+  }
+  /* The row scrolls, so an outside ring would be clipped: draw it inside the tab. */
+  .tab:focus-visible {
+    outline-offset: -3px;
+  }
+  .tab[aria-current="true"] {
+    color: var(--color-ink);
+    font-weight: 700;
+    border-bottom-color: var(--color-ink);
+  }
+  .tab-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    flex: none;
+    border-radius: 9999px;
+  }
+
+  /* Two views as one joined switch. */
+  /* No overflow clipping, so the keyboard focus ring shows in full; the ends round themselves. */
+  .toggle {
+    display: inline-flex;
+    border: 2px solid var(--color-ink);
+    border-radius: 0.5rem;
+  }
+  .toggle .btn {
+    border: 0;
+    border-radius: 0;
+  }
+  .toggle li:first-child .btn {
+    border-radius: 0.375rem 0 0 0.375rem;
+  }
+  .toggle li:last-child .btn {
+    border-radius: 0 0.375rem 0.375rem 0;
+  }
+  .toggle li + li .btn {
+    border-left: 2px solid var(--color-ink);
   }
 
   .clock-digits {
@@ -200,6 +344,13 @@
     line-height: 1;
     letter-spacing: -0.02em;
   }
+}
+
+/* Rows on the "Just filed" sheet are already paper, so hover and focus darken to the wall instead.
+   Unlayered on purpose: it must beat the row's paper hover utility. */
+.just-filed .ledger a:hover,
+.just-filed .ledger a:focus-visible {
+  background-color: var(--color-wall);
 }
 
 /* Leaflet draws its own controls; keep its z-index below the header and bottom bar. */
@@ -232,18 +383,36 @@
   box-shadow: var(--shadow-lift);
 }
 .takda-pin > span {
+  display: grid;
+  place-items: center;
   transform: rotate(45deg);
   font-size: 0.75rem;
   font-weight: 800;
   color: var(--color-on-strong);
 }
+/* Ready for a status icon inside each pin, so status is never colour alone (DESIGN.md).
+   White on ochre 3.0:1, slate 5.3:1, moss 5.0:1: all meet the 3:1 floor for graphics. */
+.takda-pin > span > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  stroke: currentColor;
+  stroke-width: 2.25;
+}
 
+/* Reduced motion removes movement, not feedback: colour changes on press and hover stay,
+   while scaling, pulsing and smooth scrolling stop. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
+  }
+  .btn {
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .btn:active {
+    transform: none;
   }
 }
