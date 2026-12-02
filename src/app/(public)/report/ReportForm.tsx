@@ -82,7 +82,7 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
       ) : null}
 
       <fieldset id="f-category" tabIndex={-1} className="space-y-3">
-        <legend className="font-display text-2xl font-semibold">1. {t("report.step1")}</legend>
+        <legend className="font-display text-2xl font-semibold"><span className="block font-body text-sm font-bold text-soft">{t("report.stepOf", { n: 1 })}</span>{t("report.step1")}</legend>
         <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-invalid={Boolean(errors.category)}>
           {ReportCategory.options.map((value) => (
             <label
@@ -118,7 +118,7 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="font-display text-2xl font-semibold">2. {t("report.step2")}</legend>
+        <legend className="font-display text-2xl font-semibold"><span className="block font-body text-sm font-bold text-soft">{t("report.stepOf", { n: 2 })}</span>{t("report.step2")}</legend>
         <div>
           <label htmlFor="barangayId" className="label">
             {t("report.barangay")} <span className="font-normal text-soft">({t("report.required")})</span>
@@ -180,12 +180,12 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
       </fieldset>
 
       <fieldset id="f-photo" tabIndex={-1} className="space-y-3">
-        <legend className="font-display text-2xl font-semibold">3. {t("report.step3")}</legend>
+        <legend className="font-display text-2xl font-semibold"><span className="block font-body text-sm font-bold text-soft">{t("report.stepOf", { n: 3 })}</span>{t("report.step3")}</legend>
         <PhotoField name="photo" label={t("report.photo.add")} error={errors.photo} onPicked={() => clear("photo")} />
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="font-display text-2xl font-semibold">4. {t("report.step4")}</legend>
+        <legend className="font-display text-2xl font-semibold"><span className="block font-body text-sm font-bold text-soft">{t("report.stepOf", { n: 4 })}</span>{t("report.step4")}</legend>
         <label htmlFor="note" className="label">
           {t("report.note.label")}
         </label>

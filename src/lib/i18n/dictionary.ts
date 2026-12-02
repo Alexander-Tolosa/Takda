@@ -100,6 +100,7 @@ const en = {
 
   "report.title": "File a report",
   "report.lede": "It takes about 30 seconds. You do not need an account.",
+  "report.stepOf": "Step {n} of 4",
   "report.step1": "What is wrong?",
   "report.step2": "Where is it?",
   "report.step3": "Add a photo",
