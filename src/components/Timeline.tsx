@@ -19,7 +19,7 @@ export function Timeline({ events, t, lang }: { events: PublicReportEvent[]; t: 
               : t(`event.${event.kind}`)}
           </p>
           {/* Public notes are citizen/staff text: rendered as plain text only, never as HTML. */}
-          {event.public_note ? <p className="mt-1 border-l-4 border-cobalt pl-3">{event.public_note}</p> : null}
+          {event.public_note ? <p className="mt-1 border-2 border-cobalt bg-cobalt-tint px-3 py-1">{event.public_note}</p> : null}
           <p className="text-sm text-soft">
             <time dateTime={event.created_at}>{format.format(new Date(event.created_at))}</time>
           </p>

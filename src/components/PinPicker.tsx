@@ -104,13 +104,11 @@ export function PinPicker({ value, onChange, invalid }: { value: Pin | null; onC
         <LocateFixed aria-hidden="true" size={20} />
         {locating ? t("report.map.locating") : t("report.map.locate")}
       </button>
-      <div
-        ref={ref}
-        role="application"
-        aria-label={t("report.map.help")}
-        aria-invalid={invalid}
-        className={`h-72 w-full border-2 bg-paper sm:h-96 ${invalid ? "border-brick" : "border-ink"}`}
-      />
+      {/* The border lives on a wrapper: Leaflet adds its own classes to the inner element, and a
+          className that changes here would make React wipe them (the map then loses its styles). */}
+      <div className={`border-2 bg-paper ${invalid ? "border-brick" : "border-ink"}`}>
+        <div ref={ref} role="application" aria-label={t("report.map.help")} className="h-72 w-full sm:h-96" />
+      </div>
       <p className="help" aria-live="polite">
         {value ? t("report.map.pin", { lat: value.lat.toFixed(5), lng: value.lng.toFixed(5) }) : t("report.map.none")}
       </p>

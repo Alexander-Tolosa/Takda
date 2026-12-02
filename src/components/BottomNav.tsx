@@ -36,7 +36,7 @@ export function BottomNav({ variant, signedIn = false }: { variant: "bar" | "inl
   }
 
   return (
-    <nav aria-label={t("nav.main")} className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-paper pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label={t("nav.quick")} className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-ink bg-paper pb-[env(safe-area-inset-bottom)] md:hidden">
       <ul className="mx-auto grid max-w-xl grid-cols-4">
         {ITEMS.map(({ href, label, icon: Icon, match }) => (
           <li key={href}>

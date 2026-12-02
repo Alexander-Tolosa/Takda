@@ -36,13 +36,13 @@ export default async function StaffDashboardPage({ searchParams }: { searchParam
       <nav aria-label={t("board.counts")}>
         <ul className="flex flex-wrap gap-2">
           <li>
-            <Link href="/staff" aria-current={!status ? "true" : undefined} className={`btn ${!status ? "btn-primary" : "btn-quiet"}`}>
+            <Link href="/staff" aria-current={!status ? "true" : undefined} className={`btn ${!status ? "btn-selected" : "btn-quiet"}`}>
               {t("common.all")}
             </Link>
           </li>
           {ReportStatus.options.map((value) => (
             <li key={value}>
-              <Link href={`/staff?status=${value}`} aria-current={status === value ? "true" : undefined} className={`btn ${status === value ? "btn-primary" : "btn-quiet"}`}>
+              <Link href={`/staff?status=${value}`} aria-current={status === value ? "true" : undefined} className={`btn ${status === value ? "btn-selected" : "btn-quiet"}`}>
                 {t(STATUS_LABEL_KEY[value])}
               </Link>
             </li>

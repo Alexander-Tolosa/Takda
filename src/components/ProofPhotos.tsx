@@ -20,7 +20,7 @@ function Photo({ src, label }: { src: string; label: string }) {
 // A missing photo is one calm line, not an empty box, so proof is the thing that takes up room.
 function Missing({ label, text }: { label: string; text: string }) {
   return (
-    <p className="border-l-4 border-ink bg-paper px-3 py-2">
+    <p className="border-2 border-ink bg-paper px-3 py-2">
       <span className="font-bold">{label}: </span>
       {text}
     </p>

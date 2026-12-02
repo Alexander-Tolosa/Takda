@@ -78,7 +78,7 @@ A resident picks a category and barangay, drops a pin, adds a photo and a note.
 
 ## Public board `public-board`
 
-- Screen at `/`: [page](../src/app/%28public%29/page.tsx), [row](../src/components/ReportRow.tsx), [map](../src/components/ReportMap.tsx), [status stamp](../src/components/StatusStamp.tsx), [category icon](../src/components/CategoryIcon.tsx), [bottom nav](../src/components/BottomNav.tsx), [auto refresh](../src/components/AutoRefresh.tsx)
+- Screen at `/`: [page](../src/app/%28public%29/page.tsx), [row](../src/components/ReportRow.tsx), [map](../src/components/ReportMap.tsx), [status stamp](../src/components/StatusStamp.tsx), [category icon](../src/components/CategoryIcon.tsx), [bottom nav](../src/components/BottomNav.tsx), [not found](../src/app/not-found.tsx), [loading](../src/app/loading.tsx), [auto refresh](../src/components/AutoRefresh.tsx)
 - [Data](../src/lib/data/publicReports.ts)
 - Open: live updates need a design. The public cannot read the `reports` table, so a Realtime subscription to it delivers nothing. Until then the board re-reads itself every minute.
 

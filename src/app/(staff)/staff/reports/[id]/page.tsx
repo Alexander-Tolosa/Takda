@@ -87,20 +87,6 @@ export default async function StaffReportPage({
 
       {report.category === "electrical" && !fixed ? <ElectricalWarning /> : null}
 
-      {/* On site, staff need to see where it is and what the resident sent before they act. */}
-      {!fixed ? (
-        <>
-          <section aria-labelledby="where" className="space-y-2">
-            <h2 id="where" className="text-xl font-semibold">{t("detail.location")}</h2>
-            <ReportMap
-              height="h-56"
-              pins={[{ id: report.id, lat: report.lat, lng: report.lng, status: report.status, title: t(`category.${report.category}`), href: `/staff/reports/${report.id}` }]}
-            />
-          </section>
-          <ProofPhotos report={report} t={t} />
-        </>
-      ) : null}
-
       {fixed || !holds ? (
         <p className="border-2 border-ink bg-paper p-3">{t("staff.readonly")}</p>
       ) : (
@@ -123,9 +109,12 @@ export default async function StaffReportPage({
             </div>
           )}
 
-          <form action={referReport} className="space-y-3 border-t-2 border-ink pt-6">
+          {/* Passing a report on is the less common step, so it stays folded away. */}
+          <details className="border-t-2 border-ink pt-4">
+            <summary className="flex min-h-11 items-center text-xl font-semibold">{t("action.referDetails")}</summary>
+          <form action={referReport} className="space-y-3 pt-3">
             <input type="hidden" name="id" value={id} />
-            <h3 className="text-xl font-semibold">{t("action.refer.title")}</h3>
+            <h3 className="sr-only">{t("action.refer.title")}</h3>
             <div>
               <label htmlFor="to" className="label">{t("action.refer.to")}</label>
               <select id="to" name="to" className="field" defaultValue="">
@@ -147,10 +136,21 @@ export default async function StaffReportPage({
               {t("action.refer.submit")}
             </SubmitButton>
           </form>
+          </details>
         </section>
       )}
 
-      {fixed ? <ProofPhotos report={report} t={t} /> : null}
+      {/* The next step comes first on a phone; where it is and what the resident sent follow it. */}
+      {!fixed ? (
+        <section aria-labelledby="where" className="space-y-2">
+          <h2 id="where" className="text-xl font-semibold">{t("detail.location")}</h2>
+          <ReportMap
+            height="h-56"
+            pins={[{ id: report.id, lat: report.lat, lng: report.lng, status: report.status, title: t(`category.${report.category}`), href: `/staff/reports/${report.id}` }]}
+          />
+        </section>
+      ) : null}
+      <ProofPhotos report={report} t={t} />
 
       <section aria-labelledby="timeline" className="space-y-2">
         <h2 id="timeline" className="text-xl font-semibold">{t("detail.timeline")}</h2>

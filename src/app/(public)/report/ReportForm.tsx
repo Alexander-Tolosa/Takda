@@ -41,7 +41,11 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
   const fixed = cleared.answer === state ? cleared.fields : [];
   const clear = (field: FormField) => setCleared({ answer: state, fields: [...fixed, field] });
   const errors = Object.fromEntries(Object.entries(state.errors).filter(([field]) => !fixed.includes(field as FormField))) as ReportFormState["errors"];
-  const errorList = Object.entries(errors) as [FormField, NonNullable<ReportFormState["errors"][FormField]>][];
+  // List the messages in the order the fields appear on the page.
+  const ORDER: FormField[] = ["category", "barangayId", "pin", "photo", "note", "form"];
+  const errorList = (Object.entries(errors) as [FormField, NonNullable<ReportFormState["errors"][FormField]>][]).sort(
+    ([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b),
+  );
   const parsed = ReportCategory.safeParse(category);
   const chosenBarangay = barangays.find((barangay) => barangay.id === barangayId);
 
@@ -68,7 +72,7 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
           <ul className="mt-1 list-disc pl-5">
             {errorList.map(([field, key]) => (
               <li key={field}>
-                <a href={`#${TARGET[field]}`} className="text-ink">
+                <a href={`#${TARGET[field]}`} className="inline-flex min-h-11 items-center text-ink">
                   {t(key)}
                 </a>
               </li>

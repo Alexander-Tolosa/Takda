@@ -30,7 +30,7 @@ export function CloseForm({ id, needsBefore }: { id: string; needsBefore: boolea
           </button>
         </div>
       ) : (
-        <button type="button" className="btn btn-primary" onClick={() => setConfirming(true)}>
+        <button type="button" className="btn btn-primary w-full sm:w-auto" onClick={() => setConfirming(true)}>
           {t("action.close.button")}
         </button>
       )}

@@ -68,13 +68,13 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
         <nav aria-label={t("board.view")}>
           <ul className="flex gap-2">
             <li>
-              <Link href={link({ view: "list" })} aria-current={view === "list" ? "true" : undefined} className={`btn ${view === "list" ? "btn-primary" : "btn-quiet"}`}>
+              <Link href={link({ view: "list" })} aria-current={view === "list" ? "true" : undefined} className={`btn ${view === "list" ? "btn-selected" : "btn-quiet"}`}>
                 <List aria-hidden="true" size={18} />
                 {t("board.view.list")}
               </Link>
             </li>
             <li>
-              <Link href={link({ view: "map" })} aria-current={view === "map" ? "true" : undefined} className={`btn ${view === "map" ? "btn-primary" : "btn-quiet"}`}>
+              <Link href={link({ view: "map" })} aria-current={view === "map" ? "true" : undefined} className={`btn ${view === "map" ? "btn-selected" : "btn-quiet"}`}>
                 <MapIcon aria-hidden="true" size={18} />
                 {t("board.view.map")}
               </Link>
@@ -87,13 +87,13 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
         <nav aria-label={t("board.counts")}>
           <ul className="flex flex-wrap gap-2">
             <li>
-              <Link href={link({ status: undefined })} aria-current={!status ? "true" : undefined} className={`btn ${!status ? "btn-primary" : "btn-quiet"}`}>
+              <Link href={link({ status: undefined })} aria-current={!status ? "true" : undefined} className={`btn ${!status ? "btn-selected" : "btn-quiet"}`}>
                 {t("common.all")}
               </Link>
             </li>
             {STATUSES.map((value) => (
               <li key={value}>
-                <Link href={link({ status: value })} aria-current={status === value ? "true" : undefined} className={`btn ${status === value ? "btn-primary" : "btn-quiet"}`}>
+                <Link href={link({ status: value })} aria-current={status === value ? "true" : undefined} className={`btn ${status === value ? "btn-selected" : "btn-quiet"}`}>
                   {t(STATUS_LABEL_KEY[value])}
                   <span className="clock-digits text-lg">{counts[value]}</span>
                 </Link>

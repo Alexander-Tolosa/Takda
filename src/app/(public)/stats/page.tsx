@@ -50,14 +50,18 @@ export default async function StatsPage() {
                     </div>
                   </div>
                 </td>
-                <td className="py-3 text-right">{row.count}</td>
+                <td className="py-3 text-right">
+                  {row.count}
+                  {/* A median of one or two reports says little, so say so in plain words. */}
+                  {row.count < 3 ? <span className="block text-xs text-soft">{t("stats.few", { n: row.count })}</span> : null}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
 
-      <p className="max-w-2xl border-l-4 border-ink bg-paper px-3 py-2">{t("stats.note")}</p>
+      <p className="max-w-2xl border-2 border-ink bg-paper px-3 py-2">{t("stats.note")}</p>
     </div>
   );
 }

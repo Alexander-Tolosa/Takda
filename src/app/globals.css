@@ -107,6 +107,12 @@
     background: var(--color-cobalt-deep);
     border-color: var(--color-cobalt-deep);
   }
+  /* The chosen filter or view. Ink, not cobalt, so the one cobalt button on a screen stays the main action. */
+  .btn-selected {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
   .btn-quiet {
     background: transparent;
     color: var(--color-ink);
@@ -199,6 +205,12 @@
   font-family: var(--font-body);
   z-index: 0;
 }
+/* The required OpenStreetMap credit stays, with links large enough to tap. */
+.leaflet-control-attribution a {
+  display: inline-block;
+  padding: 0.75rem 0.25rem;
+}
+
 /* Map controls and pins reach the 44 px touch size (the Leaflet defaults are 30 and 36). */
 .leaflet-touch .leaflet-bar a {
   width: 2.75rem;

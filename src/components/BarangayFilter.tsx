@@ -15,7 +15,7 @@ export function BarangayFilter({
 }) {
   const t = useT();
   return (
-    <form method="get" className="flex min-w-0 flex-1 flex-wrap items-end gap-2">
+    <form method="get" className="flex flex-1 basis-60 flex-wrap items-end gap-2">
       {Object.entries(keep).map(([name, value]) =>
         value ? <input key={name} type="hidden" name={name} value={value} /> : null,
       )}
