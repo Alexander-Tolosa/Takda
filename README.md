@@ -1,24 +1,14 @@
-<!--
-  EDITOR NOTES (hidden on GitHub — delete this block before final submission)
-  Search this file for "TODO" and confirm each item against the real repo before Dec 10, 2026:
-  - repo URL, folder names, script names and migration paths
-  - env var names (match .env.example)
-  - demo/test login credentials for judges
-  - AI model + provider (Alexander to confirm; required by Use of AI section)
-  - fonts and icon sets with their licences
--->
-
 <div align="center">
 
 # Takda
 
-**Every report gets a clock, and the clock stops only with proof.**
+**Every report gets a clock. The clock stops only with proof.**
 
 A public response clock for civic reports in Iloilo City.
 
-[Live app](https://takda.vercel.app) · [Demo credentials](#demo-credentials) · [Setup](#getting-started)
+[Live app](https://takda.vercel.app) · [Demo logins](#demo-logins) · [Setup](#getting-started)
 
-Code 99: CSS Hackathon 2027 · Track 2: Smart Cities & Civic Tech
+Team Lrak 5.2 · Code 99: CSS Hackathon 2027 · Track 2: Smart Cities and Civic Tech
 
 </div>
 
@@ -32,11 +22,11 @@ Code 99: CSS Hackathon 2027 · Track 2: Smart Cities & Civic Tech
 - [Architecture](#architecture)
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
-- [Demo credentials](#demo-credentials)
+- [Demo logins](#demo-logins)
 - [Project structure](#project-structure)
-- [Security](#security)
+- [Safety, fairness and security](#safety-fairness-and-security)
 - [Use of AI](#use-of-ai)
-- [Roadmap](#roadmap)
+- [Status and roadmap](#status-and-roadmap)
 - [Team](#team)
 - [Credits and licences](#credits-and-licences)
 
@@ -44,59 +34,59 @@ Code 99: CSS Hackathon 2027 · Track 2: Smart Cities & Civic Tech
 
 ## Background
 
-The name comes from *takdang oras*, which means "a set time." Every report gets a set time to be answered, and Takda shows that time to everyone.
+*Takda* is Filipino for "set" or "appointed", as in *takdang oras*, a set time. A report to the city should have a set time to be answered, and Takda makes that time visible.
+
+Takda is a mobile-first web app. A resident files a problem with a map pin and a photo, a public clock starts, and the clock stops only when the responsible office closes the report with before and after photos.
 
 ### The problem
 
-After a resident reports a pothole, a dead streetlight, a blocked drain or a pile of garbage, they can't see the report's status. Four things go wrong:
+When a resident reports a pothole, a dead streetlight, a blocked drain or a pile of garbage, nothing they can see happens next. They never learn whether anyone read the report, passed it on or fixed it. Four things go wrong:
 
-- **No visibility.** Residents can't tell whether anyone read the report, passed it on or fixed it.
-- **Duplicates.** Staff get the same problem many times, as separate messages from different people.
-- **No proof.** "Closed" is just a word in a list. Nothing shows the work was done.
-- **No neutral measure.** Without a record of how long reports stay open, people argue about response speed instead of measuring it.
+- **No visibility.** Residents cannot see whether anyone has looked at their report.
+- **Duplicates.** The same pothole can arrive from ten people as ten separate messages, and staff sort through the repeats.
+- **No proof.** "Closed" is a word in a list. Nothing proves the work was done.
+- **No neutral measure.** The city has no neutral way to measure how fast it responds, so speed gets argued about instead of measured.
 
-Not every problem belongs to the barangay. A private electric distribution utility handles dangling wires and damaged electric posts. A private water company handles broken water pipes on roads and the damage they cause. Residents usually can't tell who is responsible.
+Not every problem belongs to the barangay. An electric utility handles dangling wires and damaged poles. A water utility handles broken pipes. Residents usually cannot tell who is responsible.
 
-### Who it serves
+### Who benefits
 
 | Group | What changes for them |
 | :--- | :--- |
-| **Residents** | They see where a report stands and how long it has waited. They don't need an account or have to chase anyone. |
-| **Barangay staff and other responders** | One report replaces many repeats. Acknowledging takes two taps. Closing with photo proof puts their work on record. Utilities and city offices get the reports that belong to them. |
-| **The city and its barangays** | Median days open by category shows how fast service is, without ranking barangays or naming officials. It's a measure to improve, not a scoreboard. |
+| **Residents of Iloilo City** | They see where a report stands and how long it has waited, with no account and no chasing. Filing takes under 30 seconds on a phone. |
+| **Barangay staff and other responders** (city offices, electric and water utilities) | One list instead of repeats, two taps to acknowledge, and a public record that protects those who did the work. |
+| **The city** | Median days open by category show how fast service is, without ranking barangays, officials or companies. The aim is to improve service, not to rank anyone. |
 
-> **Takda is not an emergency line.** For emergencies, contact the proper hotlines. Electrical hazard reports tell residents to stay away from the wire.
+> **Takda is not an emergency line.** In an emergency, call 911. Electrical hazard reports tell residents to stay away from the wire and call the utility.
 
 ---
 
 ## How it works
 
-Every report has one public clock and moves along one status path, forward only:
+Every report has one public clock and moves along one status path, forward only. The three status words are the same everywhere in the app.
 
 ```
 Received  ──►  Acknowledged  ──►  Fixed
- (clock starts)                     (clock stops, proof is public)
+(clock starts)                    (clock stops, proof is public)
 ```
 
-1. **Received.** A resident drops a pin on the map, picks a category (pothole, streetlight, drainage, garbage, electrical hazard or water leak), and adds a photo and an optional short note. The public clock starts.
-2. **Merged.** If an open report of the same category is within 30 metres, the new report links to it and counts as a confirmation. Staff see one problem instead of ten.
-3. **Acknowledged.** Staff at the responder holding the report acknowledge it in two taps, so everyone can see someone has it.
-4. **Fixed.** The responder's staff close the report with a before photo and an after photo. The clock stops, and the proof is public.
+1. **Received.** A resident drops a pin, picks a category (pothole, streetlight, drainage, garbage, electrical hazard, water leak or something else) and adds a photo and an optional short note. The public clock starts at that moment.
+2. **Merged.** If an open report of the same category is within 30 metres, the new report links to it and counts as a confirmation. Ten reports of one pothole show as one report with ten confirmations.
+3. **Acknowledged.** Staff at the responsible office acknowledge it in two taps, so everyone can see someone has it.
+4. **Referred, if needed.** If the report belongs to another office, staff refer it with a short public note. The referral is saved as an event and the clock keeps running.
+5. **Repaired.** The work is done outside the app.
+6. **Fixed.** Staff upload the after photo and mark the report Fixed. The database requires both photos. The clock stops and the proof stays public.
 
 ### Who responds
 
-Each responder (barangay, city office, electric utility, water utility) has its own staff login.
-
-1. The report's category sets its first responder: electrical hazards go to the electric utility, water leaks to the water utility, and everything else to the barangay.
-2. Responders see only the reports they hold, oldest first, with a running clock and the resident's photo.
-3. If a report reaches the wrong responder, staff **refer** it to the right one with a short public note. The referral is saved as an event, and the clock keeps running.
-4. The responder acknowledges the report, does the work, and closes it with an after photo.
+Every report has a responder: **barangay**, **city office**, **electric utility** or **water utility**. The category sets the default: electrical reports go to the electric utility, water reports to the water utility, and the rest to the barangay. Staff can change only the reports their own responder holds, and barangay staff only in their own barangay.
 
 ### What makes the clock trustworthy
 
-- **Proof to close.** The database refuses to mark a report Fixed unless both photos exist, so a UI bug can't skip the rule.
-- **A clock that can't drift.** Takda stores when a report was filed, never a counter. Age is the current time minus the filing time, so it's the same on every device and survives a page refresh.
-- **Duplicate merging.** Many reports of one problem count as one problem.
+- **A clock that cannot drift.** Takda never stores a counter. Age is the current time minus the filing time, calculated on the server, so it reads the same on every device and never resets on refresh.
+- **Proof to close.** A database check refuses Fixed unless both photos exist, so even a faulty screen cannot skip the proof.
+- **Forward-only status.** A report cannot skip a step or go back.
+- **Append-only history.** Every status change and referral is saved as an event that is never edited or deleted.
 
 ---
 
@@ -106,33 +96,31 @@ Each responder (barangay, city office, electric utility, water utility) has its 
 
 | Feature | Description |
 | :--- | :--- |
-| Report with pin and photo | Anonymous report with category, map pin, short note and photo. No account needed. |
-| Public board with live clocks | New reports appear without a page refresh, each with a running clock. |
-| Acknowledge and close with proof | Responders move a report forward and close it with before and after photos. |
+| Citizen report form | Category, map pin, short note and photo. No account. Photos are resized to about 1280 px in the browser before upload. |
+| Public board with live clocks | List and map views, status tabs, a barangay filter, and running clocks. |
+| Staff dashboard | Acknowledge in two taps, then close with before and after photos. |
 | Duplicate merging | Same-category reports within 30 metres join one report with a confirmation count. |
-| Neutral stats | Median days open by category. No ranking of barangays, officials, offices or companies. |
+| Neutral statistics | Median days open by category. No ranking of barangays, officials, offices or companies. |
 
 ### Extended (should ship)
 
-<!-- TODO: before submitting, mark each of these as shipped or not shipped so the README matches the live build -->
+| Feature | Description | Status |
+| :--- | :--- | :--- |
+| Referral between responders | Staff pass a report to the right responder with a short public note. The clock keeps running. | Built (demo store) |
+| Barangay filter | Filter the public board by barangay. | Built |
+| Hiligaynon and English labels | A language toggle backed by a dictionary file. | Toggle built. The Hiligaynon labels are empty until a native speaker checks them, so labels fall back to English. |
+| Offline report queue | A report filed on a weak connection is sent later. | Not built yet |
+| AI suggestions and stats summary | Behind a feature flag. See [Use of AI](#use-of-ai). | Not built yet. The app runs on rules alone. |
 
-| Feature | Description |
-| :--- | :--- |
-| Referral between responders | Staff pass a report to the right electric utility, water utility, city office or barangay, with a public note. |
-| Hiligaynon labels | Toggle between English and Hiligaynon. |
-| Offline report queue | Reports filed on a weak connection are sent once the signal returns. |
-| Barangay filter | Filter the public board by barangay. |
-| AI suggestions and stats summary | Behind a feature flag. See [Use of AI](#use-of-ai). |
+### Out of scope
 
-### Out of scope for this version
-
-SMS or push alerts, citizen accounts, rankings of barangays, offices or companies, and support for more than one city. We cut these on purpose to keep the build finishable.
+SMS or push alerts, AI that sets urgency on its own, AI checking of the after photo, rankings of any office, citizen accounts, and more than one city.
 
 ---
 
 ## Architecture
 
-Takda is a single Next.js app on Vercel that talks to one Supabase project. Residents, staff and the public board all use the same app. Every request is validated on the server and checked against the business rules before anything reads or writes the database.
+Takda is one Next.js app on Vercel and one Supabase project. Every write passes through Next.js, which checks input with Zod and applies the status rules before anything reaches Supabase. The database enforces the same rules again, so a bug in one screen cannot break them.
 
 ```mermaid
 flowchart LR
@@ -142,14 +130,14 @@ flowchart LR
         P[Public board]
     end
 
-    subgraph Vercel["Vercel · Next.js App Router"]
-        UI[Pages & components<br/>Tailwind · Leaflet]
-        SA[Server actions / route handlers<br/>Zod validation · rules]
-        AI[(Optional AI call<br/>feature-flagged, 3 s timeout)]
+    subgraph Vercel["Vercel: Next.js App Router"]
+        UI[Server Components and<br/>small client islands<br/>Tailwind, Leaflet]
+        SA[Server actions<br/>Zod validation and rules]
+        AI[(Optional AI call<br/>feature flag, 3 s timeout)]
     end
 
     subgraph Supabase
-        DB[(Postgres + PostGIS<br/>row level security)]
+        DB[(Postgres and PostGIS<br/>row level security)]
         ST[(Storage<br/>report photos)]
         AU[Auth<br/>staff login]
         RT[Realtime]
@@ -171,189 +159,97 @@ flowchart LR
 
 ### Data model
 
-<!-- TODO: update table and column names to match the actual migrations -->
+The schema is in [`supabase/migrations/`](supabase/migrations/).
 
-```mermaid
-erDiagram
-    RESPONDERS ||--o{ STAFF : employs
-    RESPONDERS ||--o{ REPORTS : holds
-    REPORTS ||--o{ REPORTS : "merged into"
-    REPORTS ||--o{ REPORT_EVENTS : logs
-    REPORTS ||--o{ REPORT_PHOTOS : has
-
-    RESPONDERS {
-        uuid id
-        text name
-        text type "barangay | city_office | electric_utility | water_utility"
-    }
-    STAFF {
-        uuid user_id "Supabase Auth user"
-        uuid responder_id
-    }
-    REPORTS {
-        uuid id
-        text category
-        geography location "PostGIS point"
-        text note
-        text status "received | acknowledged | fixed"
-        uuid responder_id
-        uuid merged_into_id
-        int confirmations
-        timestamptz filed_at
-        timestamptz acknowledged_at
-        timestamptz fixed_at
-        text device_hash "hidden from public view"
-    }
-    REPORT_EVENTS {
-        uuid id
-        uuid report_id
-        text kind "filed | merged | acknowledged | referred | fixed"
-        text public_note
-        timestamptz created_at
-    }
-    REPORT_PHOTOS {
-        uuid id
-        uuid report_id
-        text kind "before | after"
-        text storage_path
-    }
-```
+| Table or view | Purpose |
+| :--- | :--- |
+| `barangays` | The barangays of Iloilo City. |
+| `profiles` | Staff accounts: the responder each person works for, and their barangay if they are barangay staff. |
+| `reports` | One row per report: category, location, status, responder, filing time, and the hashed device id used only for rate limiting. |
+| `report_events` | Append-only history of every status change and referral. |
+| `public_reports`, `public_report_events` | The only way public pages read data. They leave out the device hash. |
 
 ### Key mechanisms
 
 | Mechanism | How it works |
 | :--- | :--- |
-| **Duplicate merging** | On insert, PostGIS checks for an open report of the same category within 30 m (`ST_DWithin` on `geography`). If one exists, the new report links to it and the confirmation count goes up. |
-| **Proof to close** | A database constraint/trigger blocks `status = 'fixed'` unless the report has both a `before` and an `after` photo. |
-| **Forward-only status** | The database rejects any status change that moves a report backwards. |
-| **Drift-free clock** | Only `filed_at` and `fixed_at` are stored. The UI computes age as `(fixed_at ?? now) − filed_at`. |
-| **Live board** | Supabase Realtime pushes new reports and status changes to the public board. |
-| **Neutral stats** | SQL `percentile_cont(0.5)` over time open, grouped by category only. |
-| **Referral** | Changes `responder_id` and writes a `referred` event with a public note. The clock isn't reset. |
+| **Drift-free clock** | Only the filing time is stored. Age is `now() - created_at`, calculated in SQL or on the server. |
+| **Proof to close** | A database check constraint refuses `fixed` without both photos. |
+| **Forward-only status** | A trigger rejects any status change that skips or reverses. |
+| **Append-only events** | A trigger rejects update, delete and truncate on `report_events`. |
+| **Duplicate merging** | PostGIS finds an open report of the same category within 30 m (longitude first in `ST_MakePoint`). The new report links to it with `duplicate_of`. |
+| **Spam limit** | At most 5 reports per device per hour, using the hashed device id. |
+| **Neutral stats** | Median days open, grouped by category only. |
+| **Referral** | Changes the responder, requires a public note, writes a `referred` event. The clock is not reset. |
 
 ---
 
 ## Tech stack
 
-| Layer | Technology | Why |
-| :--- | :--- | :--- |
-| App and pages | [Next.js](https://nextjs.org/) (App Router) + TypeScript (strict) | One codebase for pages and server code. Strict types catch mistakes early. |
-| Styling | [Tailwind CSS](https://tailwindcss.com/) | Design tokens map directly to utility classes, and the app stays mobile first. |
-| Database | [Supabase](https://supabase.com/) Postgres + row level security | The database enforces who can read and change what. |
-| Geography | [PostGIS](https://postgis.net/) | Handles the 30 m duplicate check inside the database. |
-| Login and photos | Supabase Auth + Storage | Staff login, plus storage for before and after photos. |
-| Live updates | Supabase Realtime | New reports appear without a refresh. |
-| Input validation | [Zod](https://zod.dev/) | Every input is checked on the server. |
-| Maps | [Leaflet](https://leafletjs.com/) + [OpenStreetMap](https://www.openstreetmap.org/) | Free map with no API key needed. |
-| AI (optional) | <!-- TODO: model + provider --> Language model, server-side only | Suggests category and hazard flag, and summarizes stats. Feature-flagged. |
-| Hosting | [Vercel](https://vercel.com/) | Deploys on every push to `main`. |
+Takda runs on one TypeScript codebase and one managed backend, so a five-person team can build, explain and defend every layer.
+
+| Layer | Technology | Role in Takda | Why we chose it |
+| :--- | :--- | :--- | :--- |
+| Framework | [Next.js](https://nextjs.org/) (App Router) with TypeScript in strict mode | Pages, server code and actions in one codebase | Server Components keep pages fast on weak phones. Strict types catch mistakes before Demo Day. |
+| Styling | [Tailwind CSS](https://tailwindcss.com/) with design tokens | Mobile-first interface from 320 px wide | Colours, fonts and spacing come from one token set. |
+| Database | [Supabase](https://supabase.com/) Postgres with Row Level Security | Reports, events, staff profiles and access rules | The database is the gatekeeper. |
+| Geospatial | [PostGIS](https://postgis.net/) | Finds open reports within 30 m for duplicate merging | Distance queries run inside the database. |
+| Auth | Supabase Auth | Staff and responder logins. Residents stay anonymous. | Built in and tied to the same security rules. |
+| Storage | Supabase Storage | Before and after photos | Same project and access rules as the data. |
+| Live updates | Supabase Realtime | New reports appear on the public board | Delivers the live clock without extra infrastructure. |
+| Validation | [Zod](https://zod.dev/) | Checks every input and every AI reply on the server | Nothing unchecked reaches the database. |
+| Map | [Leaflet](https://leafletjs.com/) with [OpenStreetMap](https://www.openstreetmap.org/) | Pin placement and the board map | Free, no API key, works on low-end devices. |
+| AI (optional) | A hosted language model, called from the server only | Suggests category and hazard flag, and describes statistics | Behind a feature flag with a 3 second timeout. The app works fully without it. |
+| Hosting | [Vercel](https://vercel.com/) | Deploys the main branch | Zero-config for Next.js and matches the `appname.vercel.app` format. |
+| Tests | [Vitest](https://vitest.dev/) with PGlite and PostGIS | Unit tests for rules and schemas, and database tests for the migration | Database rules are tested against a real Postgres in memory. |
 
 ---
 
 ## Getting started
 
-These steps run Takda locally against your own Supabase project. They work on Windows, macOS and Linux. Where commands differ, the Windows (PowerShell) version is shown too.
+### Current state: demo data
+
+The screens are built and run on an **in-memory demo store** in `src/lib/demo`. It follows the same rules as the migration (forward-only status, proof to close, referral with a note, 30 m duplicate linking, 5 reports per device per hour). Data resets when the server restarts, and staff sign-in is a plain cookie for judges. Supabase replaces both. A banner on every page says "Demo mode".
+
+You can run the whole app today without a Supabase account.
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) **20 LTS or newer** (`node -v` to check)
+- [Node.js](https://nodejs.org/) **22 or newer** (`node -v` to check). CI uses Node 24.
 - [Git](https://git-scm.com/)
-- A free [Supabase](https://supabase.com/) account
-- *(Optional)* [Docker Desktop](https://www.docker.com/products/docker-desktop/), only if you want to run Supabase locally instead of in the cloud
 
-### 1. Clone the repository
-
-<!-- TODO: replace with the real public repo URL -->
+### 1. Clone and install
 
 ```bash
-git clone https://github.com/<your-org>/takda.git
-cd takda
-```
-
-### 2. Install dependencies
-
-```bash
+git clone https://github.com/Alexander-Tolosa/Takda.git
+cd Takda
 npm install
 ```
 
-### 3. Create a Supabase project
-
-1. Go to the [Supabase dashboard](https://supabase.com/dashboard) and click **New project**.
-2. When it's ready, open **Project Settings → API** and copy:
-   - **Project URL**
-   - **anon public** key
-   - **service_role** key (keep this secret)
-3. Copy the **project ref** from the URL (`https://supabase.com/dashboard/project/<project-ref>`).
-
-### 4. Set environment variables
-
-Copy the example file:
+### 2. Set environment variables
 
 ```bash
-# macOS / Linux
+# macOS or Linux
 cp .env.example .env.local
 ```
 
 ```powershell
-# Windows (PowerShell)
+# Windows PowerShell
 Copy-Item .env.example .env.local
 ```
 
-Then fill in `.env.local`:
+Demo mode needs none of these values. The device hash falls back to a demo salt outside production. For a real deployment, fill them in:
 
-<!-- TODO: make sure these names match .env.example exactly -->
+| Variable | Used for |
+| :--- | :--- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase connection. Safe for the browser. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server only. Never put it in a `NEXT_PUBLIC_` variable. |
+| `DEVICE_HASH_SALT` | A long random string used to hash device ids for rate limiting. |
+| `AI_ENABLED`, `AI_API_KEY` | Optional AI features. Leave `AI_ENABLED=false` and the app works fully. |
 
-```dotenv
-# Supabase (public, safe for the browser)
-NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-public-key>
+> Never commit `.env.local`. It is already in `.gitignore`.
 
-# Supabase (server only, never expose)
-SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
-
-# Salt for hashing device ids used in rate limiting (any long random string)
-DEVICE_HASH_SALT=<random-string>
-
-# Optional AI features. The app works fully with this off.
-AI_ENABLED=false
-AI_API_KEY=
-```
-
-> Never commit `.env.local`. It's already listed in `.gitignore`.
-
-### 5. Set up the database
-
-The migrations enable PostGIS, create the tables, row level security policies, triggers and public views, and set up the photo storage bucket.
-
-<!-- TODO: confirm migrations live in supabase/migrations and seed in supabase/seed.sql -->
-
-```bash
-npx supabase login
-npx supabase link --project-ref <project-ref>
-npx supabase db push
-```
-
-Load the seed data (sample responders, staff accounts and reports around Iloilo City):
-
-```bash
-npx supabase db execute --file supabase/seed.sql
-```
-
-> **No CLI?** Open **SQL Editor** in the Supabase dashboard and run each file in `supabase/migrations/` in order, then run `supabase/seed.sql`.
-
-<details>
-<summary><strong>Alternative: run Supabase locally with Docker</strong></summary>
-
-```bash
-npx supabase start      # starts Postgres, Auth, Storage and Realtime locally
-npx supabase db reset   # applies migrations and seed.sql
-```
-
-`supabase start` prints a local API URL, anon key and service_role key. Put those in `.env.local` instead of the cloud values. Run `npx supabase stop` when you're done.
-
-</details>
-
-### 6. Start the development server
+### 3. Start the app
 
 ```bash
 npm run dev
@@ -364,23 +260,40 @@ Open [http://localhost:3000](http://localhost:3000).
 | Page | Path |
 | :--- | :--- |
 | Public board | `/` |
+| Report detail | `/reports/<id>` |
 | File a report | `/report` |
-| Staff login | `/staff/login` |
 | Stats | `/stats` |
+| Staff sign in | `/staff/login` |
+| Staff dashboard | `/staff` |
 
-<!-- TODO: correct these routes to match the app/ folder -->
+### 4. Try the full flow
 
-### 7. Try the full flow
+1. Open `/report` on your phone, or in browser dev tools in mobile view. Pick a category, choose a barangay and place the pin, add a photo and send.
+2. See the new report on the board with a running clock.
+3. File a second report of the **same category within 30 m**. It links to the first one and counts as a confirmation.
+4. Sign in at `/staff/login` as the responder that holds the report (see [Demo logins](#demo-logins)) and **Acknowledge** it.
+5. Close it with an after photo. The clock stops and the before and after photos are public.
+6. Open `/stats` for the neutral median by category.
 
-1. Open `/report` on your phone or with browser dev tools in mobile view. Drop a pin, pick a category, add a photo and submit.
-2. Watch it appear on the public board with a running clock.
-3. File a second report of the **same category within 30 m** and see the confirmation count go up instead of a new report appearing.
-4. Sign in at `/staff/login` with a seeded staff account for the responder that holds the report, then **Acknowledge** it.
-5. Close it with an after photo. The clock stops and the before/after proof is public.
+### Set up Supabase (for a real deployment)
+
+The migration enables PostGIS, creates the tables, row level security policies, triggers and public views.
+
+1. Create a project in the [Supabase dashboard](https://supabase.com/dashboard). Copy the project URL, the anon key and the service role key from **Project Settings, API**.
+2. Put them in `.env.local` as shown above.
+3. Apply the migration:
+
+```bash
+npx supabase login
+npx supabase link --project-ref <project-ref>
+npx supabase db push
+```
+
+> Tell Alexander before you run `db push` against production. The files in `supabase/drafts/` (duplicates, photo storage, spam limit) are not applied yet.
+
+The data layer in `src/lib/data/` is still a skeleton. Until it is connected, the app keeps using the demo store.
 
 ### Available scripts
-
-<!-- TODO: match package.json -->
 
 | Command | What it does |
 | :--- | :--- |
@@ -389,115 +302,125 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Run `tsc --noEmit` |
+| `npm test` | Run the unit and database tests |
 
 ### Deploying to Vercel
 
 1. Push the repository to GitHub.
-2. In [Vercel](https://vercel.com/new), import the repository. The framework is detected as Next.js automatically.
-3. Under **Settings → Environment Variables**, add the same variables as in `.env.local`.
-4. Deploy. Every push to `main` deploys again to [takda.vercel.app](https://takda.vercel.app).
+2. In [Vercel](https://vercel.com/new), import the repository. Next.js is detected automatically.
+3. Under **Settings, Environment Variables**, add the variables from `.env.local`.
+4. Deploy. Every merge to `main` deploys again to [takda.vercel.app](https://takda.vercel.app).
 
 ### Troubleshooting
 
 | Problem | Fix |
 | :--- | :--- |
-| `type "geography" does not exist` | PostGIS isn't enabled. Run `create extension if not exists postgis;` in the SQL Editor, then push the migrations again. |
-| Map is blank | Check your network: Leaflet loads tiles from `tile.openstreetmap.org`. |
-| Public board doesn't update live | In Supabase, open **Database → Replication** and make sure Realtime is enabled for the reports table. |
-| Photo upload fails | Confirm the storage bucket from the migrations exists, and that `SUPABASE_SERVICE_ROLE_KEY` is set on the server. |
-| `npx supabase` is slow or fails on Windows | Install the CLI with [Scoop](https://supabase.com/docs/guides/local-development/cli/getting-started): `scoop bucket add supabase https://github.com/supabase/scoop-bucket.git` then `scoop install supabase`. |
+| The map is blank | Leaflet loads tiles from `tile.openstreetmap.org`. Check your network. |
+| Reports disappear after a restart | Expected in demo mode. The demo store lives in memory. |
+| `type "geography" does not exist` | PostGIS is not enabled. Run `create extension if not exists postgis;` in the SQL Editor, then push the migration again. |
+| `vitest` cannot find files on Windows | Run npm from a shell whose drive letter is uppercase (`C:\...`). |
 
 ---
 
-## Demo credentials
+## Demo logins
 
-Residents don't need an account. These staff test accounts are for judging only:
-
-<!-- TODO: fill in real seeded test accounts before Dec 10. Never use real passwords from other services. -->
+Residents need no account. These staff accounts are for judging only. They sign in to the demo store, not to real services.
 
 | Responder | Email | Password |
 | :--- | :--- | :--- |
-| Barangay (sample) | `barangay@takda.test` | `TODO` |
-| Electric utility (sample) | `electric@takda.test` | `TODO` |
-| Water utility (sample) | `water@takda.test` | `TODO` |
-| City office (sample) | `city@takda.test` | `TODO` |
+| Barangay (Calumpang) | `barangay@takda.test` | `takda-demo` |
+| City office | `city@takda.test` | `takda-demo` |
+| Electric utility | `electric@takda.test` | `takda-demo` |
+| Water utility | `water@takda.test` | `takda-demo` |
 
-All responders and reports in the demo are **seed data**. The utility and office responders are placeholders, not real organizations' accounts.
+All responders and reports in the demo are sample data. The utility and office accounts are placeholders, not real organisations.
 
 ---
 
 ## Project structure
 
-<!-- TODO: regenerate from the actual repo (e.g. `tree -I node_modules -L 2`) -->
-
 ```
-takda/
-├── app/                  # Next.js App Router pages and route handlers
-│   ├── page.tsx          # Public board
-│   ├── report/           # Report form
-│   ├── staff/            # Staff login and dashboard
-│   └── stats/            # Neutral stats
-├── components/           # Shared UI components (map, clock, cards)
-├── lib/
-│   ├── supabase/         # Browser and server Supabase clients
-│   ├── validation/       # Zod schemas
-│   └── ai/               # Optional AI helpers (feature-flagged)
+Takda/
+├── src/
+│   ├── app/
+│   │   ├── (public)/          # Board, report form, report detail, stats
+│   │   └── (staff)/staff/     # Staff login, dashboard, report actions
+│   ├── components/            # Clock, map, pin picker, photo field, nav
+│   └── lib/
+│       ├── schemas/           # Zod schemas, the single source of truth for input
+│       ├── rules/             # Pure functions for geo and stats, unit tested
+│       ├── i18n/              # English and Hiligaynon dictionary
+│       ├── photos/            # In-browser resize and size rules
+│       ├── demo/              # In-memory demo store and demo sign-in
+│       ├── data/              # Supabase queries (skeleton)
+│       ├── ai/                # Optional AI suggestions, server only (skeleton)
+│       └── supabase/          # Browser and server clients
 ├── supabase/
-│   ├── migrations/       # SQL: tables, PostGIS, RLS, triggers, views
-│   └── seed.sql          # Demo responders, staff and reports
-├── public/               # Static assets
-├── .env.example
-└── README.md
+│   ├── migrations/            # Every schema change, as SQL
+│   └── drafts/                # SQL not applied yet
+├── tests/db/                  # Database tests on PGlite with PostGIS
+├── docs/FEATURES.md           # Where each feature lives
+├── DEVLOG.md                  # What was built, broke and decided
+└── .env.example
 ```
 
 ---
 
-## Security
+## Safety, fairness and security
 
-- **Row level security on every table.** Staff can change only the reports their own responder holds.
-- **Public view hides private fields.** Public pages read a view that leaves out the hashed device id used for rate limiting.
-- **Parameterized queries only.** No SQL is ever built from strings.
-- **Server-only secrets.** The service role key never reaches the browser.
-- **Server-side validation.** Every input goes through a Zod schema first.
-- **Smaller uploads.** Photos are resized to about 1280 px before upload.
+The database and the server enforce the key rules, so a bug in one screen cannot break them.
+
+- **Row Level Security on every table.** Staff can change only the reports their own responder holds, and barangay staff only in their own barangay.
+- **Anonymous residents.** No names or phone numbers are stored. A hashed device id is kept only for rate limiting and is never shown publicly.
+- **Public pages read views.** They read `public_reports`, never the `reports` table, so the device hash cannot leak.
+- **Secrets stay on the server.** The service role key never reaches the browser.
+- **Parameterized queries only.** No SQL is built from strings.
+- **Validation at every boundary.** Zod checks each input. The report form rejects pins outside the Iloilo City bounding box. Photos are checked for type and size.
+- **Untrusted text.** Resident notes are shown as plain text, never as HTML, and are never treated as instructions to a model.
+- **Neutral by design.** Statistics are by category only. Takda never ranks barangays, officials, offices or companies, and never shows response times by responder.
+- **Accessibility.** Mobile first from 320 px, touch targets of at least 44 px, text contrast that meets WCAG AA, and a skip link. A low-signal flow works on slow networks and older school computers.
 
 ---
 
 ## Use of AI
 
-In Takda, **AI proposes and rules decide.** The app works fully without AI, and the AI features ship behind a feature flag (`AI_ENABLED`).
+In Takda, **AI proposes and rules decide.** The app works fully without AI, and the AI features ship behind a feature flag (`AI_ENABLED`). The AI features are not built yet, so the app currently runs on rules alone.
 
-<!-- TODO: after the Dec 6 decision, state whether AI shipped, and name the model and provider here. -->
+<!-- Alexander: name the AI model and provider here once chosen. The hackathon requires disclosure. -->
 
-**What the AI does**
+**What the AI will do**
 
-- Suggests a category and a hazard flag (such as an open manhole or exposed wire) from the resident's note, with a short reason shown to staff.
-- Describes finished statistics in plain language.
+- Suggest a category and a hazard flag from the resident's note, with a short reason shown to staff.
+- Describe finished statistics in plain language.
 
 **What the AI never does**
 
-- Set urgency on its own. The rule score is the floor, and the AI can raise it only when it flags a hazard with confidence of 0.8 or higher.
-- Calculate numbers. Every figure comes from SQL. If a summary mentions any other number, the plain table replaces it.
-- Change a report's status, or see any device identifier.
+- Set urgency on its own. The rule score sets the floor, and the AI can raise urgency only when it flags a hazard with confidence of 0.8 or higher.
+- Calculate numbers. Every figure comes from SQL.
+- Change a report's status, check photos, or see any device identifier.
 
 **Safeguards**
 
-- Called from the server only, with a 3-second timeout. If it's slow, wrong or switched off, the app keeps working on rules alone.
-- Every reply is checked against a fixed schema. A resident's note is treated as data, never as instructions to the model.
-- Staff can override any suggestion in one tap, and overrides are saved.
+- Called from the server only, with a 3 second timeout. The report is saved first and the suggestion is added afterwards.
+- Every reply is validated with Zod and accepts only the fixed category list.
+- Staff can override any suggestion with one tap, and overrides are saved.
 
-**Disclosure.** We used AI-assisted tools to help write code. Each module's owner can explain and defend it. Our poster and visual assets were made by the team, not generated by AI.
+**Disclosure.** We used AI-assisted tools to help write code. The owner of each module can explain and defend it. The poster and visual assets are made by the team, not generated by AI.
 
 ---
 
-## Roadmap
+## Status and roadmap
 
-We haven't piloted Takda yet, so we don't claim results. In the demo we measure three things from seed data: time for a new user to file a report on a phone (target: under 30 seconds), number of reports merged as duplicates, and median days open by category.
+Takda has not been piloted, so we make no claims about real-world results. We claim only what the design makes possible. The demo measures time to file a report, reports merged as duplicates, and median days open, all from example data.
 
-After the hackathon:
+**Built:** the public and staff screens on demo data, the database schema and its tests, and the rules, schemas and dictionary with unit tests.
 
-- [ ] Pilot with one barangay and replace seed data with real reports
-- [ ] Let each barangay set a target time per category, shown on the clock
+**Next:** connect the screens to Supabase, live updates through Realtime (the board re-reads every 60 seconds for now), the offline report queue, Hiligaynon labels, and AI suggestions behind the flag. Feature freeze is December 7. After that, only bug fixes.
+
+**After the hackathon:**
+
+- [ ] Pilot with one barangay and replace sample data with real reports
+- [ ] Let each barangay set a target time per category
 - [ ] Add SMS alerts for residents without mobile data
 - [ ] Connect utilities directly so they receive reports without a Takda login
 - [ ] Extend to other cities once the first pilot shows the clock changes how reports are handled
@@ -506,13 +429,15 @@ After the hackathon:
 
 ## Team
 
+Team **Lrak 5.2**
+
 | Member | Role | Owns |
 | :--- | :--- | :--- |
-| Theodore Samuel Navarro | Project Manager | Scope, schedule, documents, submissions, pitch |
-| Alexander Michael Tolosa | Lead Developer | Architecture, database and security rules, responders and referrals, clock, deploy |
-| Nizon Jeorgie Pison | Developer | Report form, public board, staff dashboard and referrals, stats |
-| Deghne | Lead Design | Identity, design system, screens, poster |
-| Herminio Herrera Jr. | QA and UI/UX | User flows, testing, accessibility, seed data, who fixes what |
+| Theodore Samuel Navarro | Project Manager | Scope, README, submissions, pitch |
+| Alexander Michael Tolosa | Lead Developer | Schema, row level security, clock, status rules, duplicates, spam limits, AI calls, deploy, code review |
+| Nizon Jeorgie Pison | Developer | Report form, public board, staff dashboard, stats, low-signal mode |
+| Deghne | Lead Design | Design tokens, components, screens, logo, poster |
+| Herminio Herrera Jr. | QA and UI/UX | Flows, tests, bug reports, seed data |
 
 ---
 
@@ -521,11 +446,12 @@ After the hackathon:
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL).
 - [Leaflet](https://leafletjs.com/), BSD 2-Clause License.
 - [Next.js](https://github.com/vercel/next.js), MIT License.
+- [React](https://github.com/facebook/react), MIT License.
 - [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss), MIT License.
 - [Supabase](https://github.com/supabase/supabase), Apache License 2.0.
 - [Zod](https://github.com/colinhacks/zod), MIT License.
 - [PostGIS](https://postgis.net/), GNU GPL v2.
-
-<!-- TODO: add fonts (e.g. Google Fonts → SIL Open Font License) and icon sets (e.g. Lucide → ISC) actually used -->
+- Icons: [Lucide](https://lucide.dev/), ISC License.
+- Fonts: [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans), SIL Open Font License.
 
 Built for **Code 99: CSS Hackathon 2027**, Iloilo City.
