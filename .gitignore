@@ -9,3 +9,7 @@ supabase/.temp/
 
 # Impeccable ships a 20 MB Windows binary; teammates install it themselves.
 .claude/skills/impeccable/scripts/bin/
+
+# Local design-critique snapshots and scratch notes, not shared.
+.impeccable/critique/
+.impeccable/doc.txt
