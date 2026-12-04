@@ -4,33 +4,97 @@
   "title": "Design System: Takda",
   "extensions": {
     "colorMeta": {
-      "wall": { "role": "neutral", "displayName": "Sage Wall", "canonical": "#e7ece3" },
-      "paper": { "role": "neutral", "displayName": "Pinned Paper", "canonical": "#f7f8f3" },
-      "ink": { "role": "neutral", "displayName": "Pine Ink", "canonical": "#12312b" },
-      "soft": { "role": "neutral", "displayName": "Soft Pine", "canonical": "#41574f" },
-      "rule": { "role": "neutral", "displayName": "Rule Sage", "canonical": "#c6d0c1" },
-      "cobalt": { "role": "primary", "displayName": "Clock Hand Cobalt", "canonical": "#1f4fd6" },
-      "ochre": { "role": "secondary", "displayName": "Ochre Received", "canonical": "#c08a1a" },
-      "slate": { "role": "secondary", "displayName": "Slate Acknowledged", "canonical": "#3d7383" },
-      "moss": { "role": "secondary", "displayName": "Moss Proof", "canonical": "#2f7d4f" },
-      "brick": { "role": "secondary", "displayName": "Brick Alert", "canonical": "#b3342b" }
+      "wall": {
+        "role": "neutral",
+        "displayName": "Sea-glass Wall",
+        "canonical": "#e8f1f0"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "White Card",
+        "canonical": "#ffffff"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Deep Ink",
+        "canonical": "#0b2e33"
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "#3c5c60"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#c6dad8"
+      },
+      "ochre": {
+        "role": "secondary",
+        "displayName": "Amber Received",
+        "canonical": "#b07a00"
+      },
+      "slate": {
+        "role": "secondary",
+        "displayName": "Slate Acknowledged",
+        "canonical": "#1d7380"
+      },
+      "brick": {
+        "role": "secondary",
+        "displayName": "Brick Alert",
+        "canonical": "#b3342b"
+      },
+      "river": {
+        "role": "primary",
+        "displayName": "River Teal",
+        "canonical": "#0d4a52"
+      }
     },
     "typographyMeta": {
-      "clock": { "displayName": "Clock", "purpose": "The live age of a report, with tabular figures." },
-      "headline": { "displayName": "Headline", "purpose": "Page and section titles." },
-      "body": { "displayName": "Body", "purpose": "Reading text and form input." },
-      "small": { "displayName": "Small", "purpose": "Helper text, error text, stamps and secondary row details." },
-      "label": { "displayName": "Label", "purpose": "Small uppercase captions." }
+      "clock": {
+        "displayName": "Clock",
+        "purpose": "The live age of a report, with tabular figures."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page and section titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text and form input."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Helper text, error text, stamps and secondary row details."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Small uppercase captions."
+      }
     },
     "shadows": [
-      { "name": "lift", "value": "0 1px 0 rgb(18 49 43 / 0.08), 0 8px 24px -12px rgb(18 49 43 / 0.25)", "purpose": "Map pins only." }
+      {
+        "name": "lift",
+        "value": "0 1px 0 rgb(11 46 51 / 0.06), 0 10px 20px -16px rgb(11 46 51 / 0.45)",
+        "purpose": "Cards and map pins."
+      }
     ],
     "motion": [
-      { "name": "state-change", "value": "150ms ease-out", "purpose": "Button color and press transitions." }
+      {
+        "name": "state-change",
+        "value": "150ms ease-out",
+        "purpose": "Button color and press transitions."
+      }
     ],
     "breakpoints": [
-      { "name": "sm", "value": "640px" },
-      { "name": "md", "value": "768px" }
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      }
     ]
   },
   "components": [
@@ -40,7 +104,7 @@
       "refersTo": "button-primary",
       "description": "The one main action on a screen.",
       "html": "<button class=\"ds-btn-primary\">Send report</button>",
-      "css": ".ds-btn-primary{min-height:2.75rem;padding:.5rem 1rem;border-radius:.5rem;border:2px solid #1f4fd6;background:#1f4fd6;color:#fff;font-weight:700;cursor:pointer;transition:background-color 150ms ease-out}.ds-btn-primary:hover{background:#173da8;border-color:#173da8}.ds-btn-primary:focus-visible{outline:3px solid #1f4fd6;outline-offset:2px}"
+      "css": ".ds-btn-primary{min-height:2.75rem;padding:.5rem 1rem;border-radius:1rem;border:2px solid #0d4a52;background:#0d4a52;color:#fff;font-weight:700;cursor:pointer;transition:background-color 150ms ease-out}.ds-btn-primary:hover{background:#083940;border-color:#083940}.ds-btn-primary:focus-visible{outline:3px solid #0d4a52;outline-offset:2px}"
     },
     {
       "name": "Quiet Button",
@@ -48,7 +112,7 @@
       "refersTo": "button-quiet",
       "description": "Secondary actions and filters.",
       "html": "<button class=\"ds-btn-quiet\">Filter</button>",
-      "css": ".ds-btn-quiet{min-height:2.75rem;padding:.5rem 1rem;border-radius:.5rem;border:2px solid #12312b;background:transparent;color:#12312b;font-weight:700;cursor:pointer}.ds-btn-quiet:hover{background:#12312b;color:#f7f8f3}.ds-btn-quiet:focus-visible{outline:3px solid #1f4fd6;outline-offset:2px}"
+      "css": ".ds-btn-quiet{min-height:2.75rem;padding:.5rem 1rem;border-radius:1rem;border:2px solid #0b2e33;background:transparent;color:#0b2e33;font-weight:700;cursor:pointer}.ds-btn-quiet:hover{background:#0b2e33;color:#ffffff}.ds-btn-quiet:focus-visible{outline:3px solid #0d4a52;outline-offset:2px}"
     },
     {
       "name": "Text Field",
@@ -56,7 +120,7 @@
       "refersTo": "field",
       "description": "Text input at 16 px so iOS does not zoom.",
       "html": "<input class=\"ds-field\" placeholder=\"Describe the problem\">",
-      "css": ".ds-field{display:block;width:100%;min-height:2.75rem;padding:.5rem .75rem;border-radius:.5rem;border:2px solid #12312b;background:#f7f8f3;color:#12312b;font-size:1rem}.ds-field:focus-visible{outline:3px solid #1f4fd6;outline-offset:2px}"
+      "css": ".ds-field{display:block;width:100%;min-height:2.75rem;padding:.5rem .75rem;border-radius:1rem;border:2px solid #0b2e33;background:#ffffff;color:#0b2e33;font-size:1rem}.ds-field:focus-visible{outline:3px solid #0d4a52;outline-offset:2px}"
     },
     {
       "name": "Received Stamp",
@@ -64,7 +128,7 @@
       "refersTo": "stamp-received",
       "description": "A report has been received.",
       "html": "<span class=\"ds-stamp ds-stamp-received\">Received</span>",
-      "css": ".ds-stamp{display:inline-flex;min-height:1.75rem;align-items:center;padding:.125rem .5rem;border-radius:.25rem;font-size:.875rem;font-weight:700}.ds-stamp-received{background:#f4e6c0;color:#7a5a10}"
+      "css": ".ds-stamp{display:inline-flex;min-height:1.75rem;align-items:center;padding:.125rem .75rem;border-radius:9999px;font-size:.875rem;font-weight:700}.ds-stamp-received{background:#fdecc0;color:#5a4100}"
     },
     {
       "name": "Acknowledged Stamp",
@@ -72,7 +136,7 @@
       "refersTo": "stamp-acknowledged",
       "description": "Staff have seen the report.",
       "html": "<span class=\"ds-stamp ds-stamp-ack\">Acknowledged</span>",
-      "css": ".ds-stamp{display:inline-flex;min-height:1.75rem;align-items:center;padding:.125rem .5rem;border-radius:.25rem;font-size:.875rem;font-weight:700}.ds-stamp-ack{background:#d6e3e6;color:#2d5866}"
+      "css": ".ds-stamp{display:inline-flex;min-height:1.75rem;align-items:center;padding:.125rem .75rem;border-radius:9999px;font-size:.875rem;font-weight:700}.ds-stamp-ack{background:#d3ecef;color:#0d4a52}"
     },
     {
       "name": "Fixed Stamp",
@@ -80,7 +144,7 @@
       "refersTo": "stamp-fixed",
       "description": "The report is closed with photo proof.",
       "html": "<span class=\"ds-stamp ds-stamp-fixed\">Fixed</span>",
-      "css": ".ds-stamp{display:inline-flex;min-height:1.75rem;align-items:center;padding:.125rem .5rem;border-radius:.25rem;font-size:.875rem;font-weight:700}.ds-stamp-fixed{background:#d2e6da;color:#256240}"
+      "css": ".ds-stamp{display:inline-flex;min-height:1.75rem;align-items:center;padding:.125rem .75rem;border-radius:9999px;font-size:.875rem;font-weight:700}.ds-stamp-fixed{background:#0d4a52;color:#ffffff}"
     }
   ],
   "narrative": {
@@ -88,18 +152,42 @@
     "overview": "Takda looks like the notice board in a barangay hall: pale sage paint, paper pinned flat to it, ruled lines, and a stamp on every notice. The system is calm and civic. Nothing competes with the one thing that matters, the live clock counting how long a report has waited.",
     "keyCharacteristics": [
       "Flat surfaces, ruled with 2 px ink lines; shadows appear only on map pins.",
-      "One loud element per screen: the clock in Fraunces at display size.",
+      "One loud element per screen: the clock in Bricolage Grotesque at display size.",
       "Three status stamps with fixed colours and icons: Received, Acknowledged, Fixed.",
       "Every tappable control is at least 44 px (2.75rem) tall.",
       "Neutral by design: it never ranks barangays or officials, and never uses red for \"worst\"."
     ],
     "rules": [
-      { "name": "The One Cobalt Rule", "body": "Each screen has one cobalt button, the main action. Selected filters and views use ink instead.", "section": "colors" },
-      { "name": "The Status Is Fixed Rule", "body": "Ochre, slate and moss mean Received, Acknowledged and Fixed everywhere. Stamps are soft tints with deep text.", "section": "colors" },
-      { "name": "The Moss Is A Fill Rule", "body": "Moss is for fills with white text. Green text always uses moss-deep, because moss on the wall is below AA.", "section": "colors" },
-      { "name": "The Not-A-Scoreboard Rule", "body": "Red never labels a barangay, office or company. Brick is for errors and hazards only.", "section": "colors" },
-      { "name": "The Tabular Clock Rule", "body": "Clock digits always use tabular figures, so the clock never shakes as it ticks.", "section": "typography" },
-      { "name": "The Flat-By-Default Rule", "body": "Surfaces are flat at rest. Do not add card shadows to ledger rows.", "section": "elevation" }
+      {
+        "name": "The One Cobalt Rule",
+        "body": "Each screen has one cobalt button, the main action. Selected filters and views use ink instead.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status Is Fixed Rule",
+        "body": "Amber, slate and teal mean Received, Acknowledged and Fixed everywhere. Received and Acknowledged are soft tints; Fixed is the one solid stamp.",
+        "section": "colors"
+      },
+      {
+        "name": "The Moss Is A Fill Rule",
+        "body": "Moss is for fills with white text. Green text always uses moss-deep, because moss on the wall is below AA.",
+        "section": "colors"
+      },
+      {
+        "name": "The Not-A-Scoreboard Rule",
+        "body": "Red never labels a barangay, office or company. Brick is for errors and hazards only.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Clock Rule",
+        "body": "Clock digits always use tabular figures, so the clock never shakes as it ticks.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Surfaces are flat at rest. Do not add card shadows to ledger rows.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do take every colour, font and spacing from the tokens in src/app/globals.css; never hard-code them.",

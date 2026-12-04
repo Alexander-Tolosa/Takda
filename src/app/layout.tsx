@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BottomNav } from "@/components/BottomNav";
@@ -10,20 +10,20 @@ import { getT, messagesFor } from "@/lib/i18n/server";
 import "./globals.css";
 
 // Both fonts are open source (SIL OFL) and credited in the footer and the README.
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["SOFT", "opsz"], display: "swap" });
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", axes: ["opsz"], display: "swap" });
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Takda", template: "%s · Takda" },
   description: "A public response clock for civic reports in Iloilo City.",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#12312b" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0b2e33" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { lang, t } = await getT();
   const signedIn = (await getStaff()) !== null;
   return (
-    <html lang={lang === "hil" ? "hil" : "en"} className={`${fraunces.variable} ${jakarta.variable}`}>
+    <html lang={lang === "hil" ? "hil" : "en"} className={`${bricolage.variable} ${figtree.variable}`}>
       <body>
         <I18nProvider lang={lang} messages={messagesFor(lang)}>
           <a
