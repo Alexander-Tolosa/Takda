@@ -1,19 +1,27 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
 import Link from "next/link";
 import { LogOut } from "lucide-react";
+import { ReferForm } from "@/components/ReferForm";
 import { ReportRow } from "@/components/ReportRow";
 import { STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { getDemoStore } from "@/lib/demo/store";
 import { requireStaff } from "@/lib/demo/session";
 import { getT } from "@/lib/i18n/server";
 import { ReportStatus } from "@/lib/schemas/report";
+import { flashMessage } from "./act";
 import { logout } from "./actions";
 
-export default async function StaffDashboardPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default async function StaffDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string; flash?: string }>;
+}) {
   const staff = await requireStaff();
   const { t } = await getT();
-  const parsed = ReportStatus.safeParse((await searchParams).status);
+  const params = await searchParams;
+  const parsed = ReportStatus.safeParse(params.status);
   const status = parsed.success ? parsed.data : undefined;
+  const flash = flashMessage(params.flash);
   const reports = getDemoStore().listHeld(staff, status);
 
   return (
@@ -32,6 +40,15 @@ export default async function StaffDashboardPage({ searchParams }: { searchParam
           </button>
         </form>
       </header>
+
+      {flash ? (
+        <p
+          role={flash.isError ? "alert" : "status"}
+          className={`border-2 p-3 font-semibold ${flash.isError ? "border-brick bg-brick-tint" : "border-moss-deep bg-moss-tint"}`}
+        >
+          {t(flash.key)}
+        </p>
+      ) : null}
 
       <nav aria-label={t("board.counts")}>
         <ul className="flex flex-wrap gap-2">
@@ -55,7 +72,19 @@ export default async function StaffDashboardPage({ searchParams }: { searchParam
       ) : (
         <ul className="ledger">
           {reports.map((report) => (
-            <ReportRow key={`${report.id}:${report.age_seconds}`} report={report} t={t} href={`/staff/reports/${report.id}`} />
+            <ReportRow key={`${report.id}:${report.age_seconds}`} report={report} t={t} href={`/staff/reports/${report.id}`}>
+              {/* Passing a report on is the less common step, so it stays folded under the row. */}
+              {report.status !== "fixed" ? (
+                <details className="px-1 pb-4 sm:px-3">
+                  <summary className="flex min-h-11 cursor-pointer items-center font-bold">
+                    {t("action.referDetails")}
+                  </summary>
+                  <div className="pt-3">
+                    <ReferForm id={report.id} responder={report.responder} back="dashboard" t={t} />
+                  </div>
+                </details>
+              ) : null}
+            </ReportRow>
           ))}
         </ul>
       )}

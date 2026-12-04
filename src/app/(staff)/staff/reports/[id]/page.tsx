@@ -1,22 +1,21 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Eye, Forward } from "lucide-react";
+import { ArrowLeft, Eye } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ElectricalWarning } from "@/components/ElectricalWarning";
 import { LiveClock } from "@/components/LiveClock";
 import { ProofPhotos } from "@/components/ProofPhotos";
+import { ReferForm } from "@/components/ReferForm";
 import { ReportMap } from "@/components/ReportMap";
 import { SubmitButton } from "@/components/SubmitButton";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { Timeline } from "@/components/Timeline";
 import { getDemoStore } from "@/lib/demo/store";
 import { requireStaff } from "@/lib/demo/session";
-import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
-import { Responder } from "@/lib/schemas/report";
 import { acknowledgeReport } from "../../actions";
-import { referReport } from "../../referActions";
+import { flashMessage } from "../../act";
 import { CloseForm } from "./CloseForm";
 
 export default async function StaffReportPage({
@@ -41,21 +40,7 @@ export default async function StaffReportPage({
 
   const events = store.getEvents(id);
   const fixed = report.status === "fixed";
-  // The address carries only a short code; the words come from the dictionary.
-  const MESSAGES: Record<string, DictionaryKey> = {
-    acknowledged: "flash.acknowledged",
-    fixed: "flash.fixed",
-    referred: "flash.referred",
-    "error.not_found": "error.not_found",
-    "error.not_held": "error.not_held",
-    "error.bad_transition": "error.bad_transition",
-    "error.photo_required": "error.photo_required",
-    "error.note_required": "error.note_required",
-    "error.same_responder": "error.same_responder",
-    "error.fixed": "error.fixed",
-  };
-  const flashText = flash ? t(MESSAGES[flash] ?? "error.generic") : null;
-  const isError = Boolean(flash?.startsWith("error."));
+  const message = flashMessage(flash);
 
   return (
     <article className="space-y-8">
@@ -64,9 +49,9 @@ export default async function StaffReportPage({
         {t("staff.back")}
       </Link>
 
-      {flashText ? (
-        <p role={isError ? "alert" : "status"} className={`border-2 p-3 font-semibold ${isError ? "border-brick bg-brick-tint" : "border-moss-deep bg-moss-tint"}`}>
-          {flashText}
+      {message ? (
+        <p role={message.isError ? "alert" : "status"} className={`border-2 p-3 font-semibold ${message.isError ? "border-brick bg-brick-tint" : "border-moss-deep bg-moss-tint"}`}>
+          {t(message.key)}
         </p>
       ) : null}
 
@@ -86,6 +71,14 @@ export default async function StaffReportPage({
       </header>
 
       {report.category === "electrical" && !fixed ? <ElectricalWarning /> : null}
+
+      {/* Warnings, never blocks: the resident was not stopped when the report was filed. */}
+      {report.far_from_pin ? (
+        <p role="status" className="border-2 border-ink bg-paper p-3">{t("detail.farFromPin")}</p>
+      ) : null}
+      {!report.photo_in_app && report.before_photo ? (
+        <p role="status" className="border-2 border-ink bg-paper p-3">{t("detail.photoNotInApp")}</p>
+      ) : null}
 
       {fixed || !holds ? (
         <p className="border-2 border-ink bg-paper p-3">{t("staff.readonly")}</p>
@@ -112,30 +105,9 @@ export default async function StaffReportPage({
           {/* Passing a report on is the less common step, so it stays folded away. */}
           <details className="border-t-2 border-ink pt-4">
             <summary className="flex min-h-11 items-center text-xl font-semibold">{t("action.referDetails")}</summary>
-          <form action={referReport} className="space-y-3 pt-3">
-            <input type="hidden" name="id" value={id} />
-            <h3 className="sr-only">{t("action.refer.title")}</h3>
-            <div>
-              <label htmlFor="to" className="label">{t("action.refer.to")}</label>
-              <select id="to" name="to" className="field" defaultValue="">
-                <option value="" disabled>—</option>
-                {Responder.options
-                  .filter((option) => option !== report.responder)
-                  .map((option) => (
-                    <option key={option} value={option}>{t(`responder.${option}`)}</option>
-                  ))}
-              </select>
+            <div className="pt-3">
+              <ReferForm id={id} responder={report.responder} back="report" t={t} />
             </div>
-            <div>
-              <label htmlFor="note" className="label">{t("action.refer.note")}</label>
-              <textarea id="note" name="note" rows={2} maxLength={280} required className="field" aria-describedby="refer-help" />
-              <p id="refer-help" className="help">{t("action.refer.help")}</p>
-            </div>
-            <SubmitButton className="btn btn-quiet" pendingLabel={t("action.sending")}>
-              <Forward aria-hidden="true" size={20} />
-              {t("action.refer.submit")}
-            </SubmitButton>
-          </form>
           </details>
         </section>
       )}

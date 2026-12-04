@@ -3,7 +3,7 @@
 // It follows the same rules as supabase/migrations (forward-only status, proof to close, referral
 // with a note, a clock that is calculated), but it is NOT the source of truth and it resets when
 // the server restarts. Replace the functions in src/lib/data with Supabase queries to go live.
-import { DUPLICATE_RADIUS_METERS, distanceMeters } from "../rules/geo";
+import { DUPLICATE_RADIUS_METERS, distanceMeters, farFromPin } from "../rules/geo";
 import { median } from "../rules/stats";
 import { canMove } from "../rules/status";
 import { defaultResponder } from "../rules/responder";
@@ -76,6 +76,11 @@ type Row = {
   duplicate_of: string | null;
   before_photo: string | null;
   after_photo: string | null;
+  // Stored at filing: the pin is far from the barangay centre (GPS drifts indoors, or the
+  // resident picked the wrong barangay). Staff see a warning; the report is never held back.
+  far_from_pin: boolean;
+  // False when the in-app camera did not open and the resident used the file picker instead.
+  photo_in_app: boolean;
   device_hash: string;
 };
 type EventRow = Omit<PublicReportEvent, "created_at"> & { created_ms: number };
@@ -126,6 +131,8 @@ export function createDemoStore({ now = Date.now, seed = true }: { now?: () => n
       duplicate_of: row.duplicate_of,
       before_photo: row.before_photo,
       after_photo: row.after_photo,
+      far_from_pin: row.far_from_pin,
+      photo_in_app: row.photo_in_app,
       // The clock is calculated on every read, never stored.
       age_seconds: Math.max(0, Math.floor((end - row.created_ms) / 1000)),
       confirmations,
@@ -199,7 +206,12 @@ export function createDemoStore({ now = Date.now, seed = true }: { now?: () => n
         .map(({ created_ms, ...event }) => ({ ...event, created_at: iso(created_ms) }));
     },
 
-    file(input: ReportInput, deviceHash: string, photo: string | null): { id: string; mergedInto: string | null } {
+    file(
+      input: ReportInput,
+      deviceHash: string,
+      photo: string | null,
+      photoInApp = false,
+    ): { id: string; mergedInto: string | null } {
       const since = now() - HOUR;
       const recent = [...rows.values()].filter((row) => row.device_hash === deviceHash && row.created_ms > since);
       if (recent.length >= RATE_LIMIT) throw new StoreError("rate_limited");
@@ -209,6 +221,7 @@ export function createDemoStore({ now = Date.now, seed = true }: { now?: () => n
         .filter((row) => distanceMeters(row, input) <= DUPLICATE_RADIUS_METERS)
         .sort((a, b) => a.created_ms - b.created_ms)[0];
 
+      const centre = BARANGAYS.find((barangay) => barangay.id === input.barangayId);
       const row = insert({
         category: input.category,
         note: input.note && input.note.length > 0 ? input.note : null,
@@ -223,6 +236,8 @@ export function createDemoStore({ now = Date.now, seed = true }: { now?: () => n
         duplicate_of: original ? original.id : null,
         before_photo: photo,
         after_photo: null,
+        far_from_pin: centre ? farFromPin(input, centre) : false,
+        photo_in_app: photoInApp,
         device_hash: deviceHash,
       });
       return { id: row.id, mergedInto: original ? original.id : null };
@@ -303,6 +318,8 @@ type Seed = {
   fixedAfterHours?: number;
   confirmations?: number;
   referTo?: { to: Responder; note: string };
+  farPin?: boolean;
+  filePicker?: boolean;
 };
 
 const SEEDS: Seed[] = [
@@ -312,7 +329,8 @@ const SEEDS: Seed[] = [
   { category: "pothole", barangay: 0, hoursAgo: 400, ackAfterHours: 30, fixedAfterHours: 150 },
   { category: "water", barangay: 0, hoursAgo: 300, ackAfterHours: 10, fixedAfterHours: 60 },
   { category: "drainage", barangay: 1, hoursAgo: 75, ackAfterHours: 24, note: "Water stays on the street after rain." },
-  { category: "electrical", barangay: 1, hoursAgo: 3, note: "Wire hanging low over the road." },
+  // Filed with the file picker because the in-app camera did not open: staff see the warning.
+  { category: "electrical", barangay: 1, hoursAgo: 3, note: "Wire hanging low over the road.", filePicker: true },
   { category: "water", barangay: 2, hoursAgo: 26, ackAfterHours: 4, note: "Pipe leaking at the roadside." },
   { category: "pothole", barangay: 2, hoursAgo: 200, ackAfterHours: 24, fixedAfterHours: 120 },
   { category: "garbage", barangay: 3, hoursAgo: 160, ackAfterHours: 12, fixedAfterHours: 40 },
@@ -324,6 +342,8 @@ const SEEDS: Seed[] = [
     barangay: 5,
     hoursAgo: 60,
     note: "Dumped building debris on the corner.",
+    // Pin well outside the barangay centre, so staff see the location warning in the demo.
+    farPin: true,
     referTo: { to: "city_office", note: "Debris is too large for the barangay trucks." },
   },
   { category: "pothole", barangay: 6, hoursAgo: 5 },
@@ -358,6 +378,8 @@ function seedDemoReports(rows: Map<string, Row>, events: EventRow[], now: () => 
       duplicate_of: null,
       before_photo: samplePhoto(seed.category, "#D8E0D3"),
       after_photo: fixed ? samplePhoto(`${seed.category}, fixed`, "#CFE3D6") : null,
+      far_from_pin: seed.farPin ?? farFromPin({ lat, lng }, centre),
+      photo_in_app: seed.filePicker !== true,
       device_hash: `seed-${index}`,
     };
     rows.set(row.id, row);

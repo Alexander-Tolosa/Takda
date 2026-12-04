@@ -22,3 +22,11 @@ export function inIloilo({ lat, lng }: Point): boolean {
 
 // Same limit as the database rule: reports this close, in the same category, are one problem.
 export const DUPLICATE_RADIUS_METERS = 30;
+
+// A pin this far from the centre of the barangay the resident chose is still accepted. GPS can
+// drift indoors, or the resident may pick the wrong barangay, so staff see a warning, never a block.
+export const FAR_FROM_CENTRE_METERS = 500;
+
+export function farFromPin(pin: Point, centre: Point): boolean {
+  return distanceMeters(pin, centre) > FAR_FROM_CENTRE_METERS;
+}

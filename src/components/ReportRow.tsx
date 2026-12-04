@@ -1,5 +1,6 @@
 // FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ChevronRight, Users } from "lucide-react";
 import type { BoardReport } from "@/lib/demo/store";
 import type { T } from "@/lib/i18n/server";
@@ -8,7 +9,18 @@ import { LiveClock } from "./LiveClock";
 import { StatusStamp, STATUS_LABEL_KEY } from "./StatusStamp";
 
 // One line of the public ledger. The whole row is one link, so the tap target is large.
-export function ReportRow({ report, t, href }: { report: BoardReport; t: T; href: string }) {
+// The staff dashboard passes its referral form as children, so it sits under the link, not inside it.
+export function ReportRow({
+  report,
+  t,
+  href,
+  children,
+}: {
+  report: BoardReport;
+  t: T;
+  href: string;
+  children?: ReactNode;
+}) {
   const fixed = report.status === "fixed";
   return (
     <li>
@@ -44,6 +56,7 @@ export function ReportRow({ report, t, href }: { report: BoardReport; t: T; href
           <ChevronRight aria-hidden="true" size={20} className="text-soft" />
         </span>
       </Link>
+      {children}
     </li>
   );
 }

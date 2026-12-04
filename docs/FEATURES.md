@@ -27,15 +27,16 @@ Where each feature lives, so you know which file to open when something needs fi
 | :--- | :--- | :--- | :--- | :--- |
 | Database and status rules | Must | Alexander | Built, not yet applied to Supabase | Nov 28 |
 | Clock | Must | Alexander, Nizon | Rules built, screen skeleton | Dec 2 |
-| Report filing | Must | Nizon, Alexander | Skeleton | Nov 30 |
-| Photos | Must | Nizon, Alexander | Skeleton | |
+| Report filing | Must | Nizon, Alexander | Built, demo data | Nov 30 |
+| Photos | Must | Nizon, Alexander | Built, demo data | |
+| Location check | Must | Nizon | Built, demo data | Dec 3 |
 | Public board | Must | Nizon | Skeleton | Dec 2 |
 | Staff login | Must | Alexander | Skeleton | |
-| Staff dashboard | Must | Nizon | Skeleton | Dec 2 |
+| Staff dashboard | Must | Nizon | Built, demo data | Dec 2 |
 | Duplicate merging | Must | Alexander | Skeleton | Dec 3 |
 | Spam limit | Must | Alexander | Skeleton | Dec 3 |
 | Neutral stats | Must | Nizon | Skeleton | Dec 5 |
-| Referral | Should | Nizon, Alexander | Database built, screen skeleton | Dec 3 |
+| Referral | Should | Nizon, Alexander | Built, demo data | Dec 3 |
 | Barangay filter | Should | Nizon | Skeleton | |
 | Hiligaynon labels | Should | Nizon, Herminio | Skeleton | Dec 6 |
 | Offline queue | Should | Nizon | Skeleton | |
@@ -71,10 +72,19 @@ A resident picks a category and barangay, drops a pin, adds a photo and a note.
 
 ## Photos `photos`
 
-- [Photo field](../src/components/PhotoField.tsx), [server check](../src/lib/schemas/photo.ts), [size rules](../src/lib/photos/fit.ts)
+- [Photo field with the in-app camera](../src/components/PhotoField.tsx), [server check](../src/lib/schemas/photo.ts), [size rules](../src/lib/photos/fit.ts)
+- The file picker is the fallback when the camera does not open; staff see which one was used.
 - [Check and resize in the browser](../src/lib/photos/preparePhoto.ts)
 - [Upload on the server](../src/lib/photos/uploadPhoto.ts)
 - [Storage notes](../supabase/drafts/photo_storage.sql)
+
+## Location check `location-check`
+
+The pin is stored with `far_from_pin` when it is far from the barangay centre, and a photo taken
+with the file picker is stored with `photo_in_app` false. Staff see a warning; the resident is never blocked.
+
+- [Distance rules](../src/lib/rules/geo.ts)
+- [Migration](../supabase/migrations/20261203000000_location_check.sql)
 
 ## Public board `public-board`
 
@@ -100,16 +110,18 @@ An in-memory stand-in for Supabase, so every screen works today. Not the source 
 
 ## Staff dashboard `staff-dashboard`
 
-Acknowledge, and close with proof.
+Acknowledge, pass on, and close with proof.
 
 - Screen at `/staff`: [page](../src/app/%28staff%29/staff/page.tsx), [report](../src/app/%28staff%29/staff/reports/%5Bid%5D/page.tsx), [close form](../src/app/%28staff%29/staff/reports/%5Bid%5D/CloseForm.tsx), [shared action helper](../src/app/%28staff%29/staff/act.ts), [submit button](../src/components/SubmitButton.tsx)
 - [Data](../src/lib/data/staffReports.ts), [actions](../src/app/%28staff%29/staff/actions.ts)
 - Database functions `acknowledge_report` and `close_report` are built.
+- Each dashboard row has the same folded referral form as the report page: [refer form](../src/components/ReferForm.tsx).
 
 ## Referral between responders `referral`
 
-- [Action](../src/app/%28staff%29/staff/referActions.ts)
+- [Action](../src/app/%28staff%29/staff/referActions.ts), [form](../src/components/ReferForm.tsx)
 - Database function `refer_report` is built. A referred report keeps its status and its clock.
+- Staff pass a report on from the staff dashboard or the report page, and the public board and report page show who holds it.
 
 ## Duplicate merging `duplicates`
 

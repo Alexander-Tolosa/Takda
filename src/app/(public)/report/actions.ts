@@ -30,6 +30,9 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
     lng,
   });
   const photo = PhotoData.safeParse(text(formData, "photo"));
+  // A photo takes the in-app camera when it opened, the file picker when it did not. Either way the
+  // report is accepted; staff see which one was used.
+  const photoInApp = text(formData, "photoInApp") === "1";
 
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
@@ -45,7 +48,7 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
 
   let outcome: { id: string; mergedInto: string | null };
   try {
-    outcome = getDemoStore().file(parsed.data, await currentDeviceHash(), photo.data);
+    outcome = getDemoStore().file(parsed.data, await currentDeviceHash(), photo.data, photoInApp);
   } catch (error) {
     if (error instanceof StoreError && error.code === "rate_limited") return { errors: { form: "error.rate_limited" } };
     // Anything else is a bug, not a user mistake: let Next.js show its error page and log it.
