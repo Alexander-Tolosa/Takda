@@ -21,37 +21,37 @@ colors:
   brick-tint: "#f6dcd9"
 typography:
   clock:
-    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
+    fontFamily: "Public Sans, system-ui, sans-serif"
     fontSize: "clamp(2.5rem, 11vw, 5.5rem)"
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1
-    letterSpacing: "-0.02em"
+    letterSpacing: "-0.01em"
     fontFeature: "tnum"
   headline:
-    fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 800
-    lineHeight: 1.1
-    letterSpacing: "-0.02em"
+    fontFamily: "Lexend, system-ui, sans-serif"
+    fontSize: "2.25rem"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "-0.01em"
   body:
-    fontFamily: "Figtree, system-ui, sans-serif"
+    fontFamily: "Public Sans, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
   small:
-    fontFamily: "Figtree, system-ui, sans-serif"
+    fontFamily: "Public Sans, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "Figtree, system-ui, sans-serif"
+    fontFamily: "Public Sans, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 700
     lineHeight: 1.4
     letterSpacing: "0.025em"
 rounded:
-  control: "1rem"
-  card: "1.125rem"
+  control: "0.5rem"
+  card: "0.75rem"
   pill: "9999px"
   pin: "9999px"
 spacing:
@@ -70,13 +70,12 @@ components:
     backgroundColor: "{colors.river-deep}"
   button-quiet:
     backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
+    textColor: "{colors.river}"
     rounded: "{rounded.control}"
     padding: "0.5rem 1rem"
     height: "{spacing.touch}"
   button-quiet-hover:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
+    backgroundColor: "{colors.river-tint}"
   button-selected:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.paper}"
@@ -93,28 +92,20 @@ components:
     rounded: "{rounded.control}"
     padding: "0.5rem 0.75rem"
     height: "{spacing.touch}"
-  tab:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    height: "{spacing.touch}"
-  tab-current:
-    backgroundColor: "{colors.river}"
-    textColor: "{colors.on-strong}"
   stamp-received:
     backgroundColor: "{colors.ochre-tint}"
     textColor: "{colors.ochre-deep}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0.125rem 0.75rem"
   stamp-acknowledged:
     backgroundColor: "{colors.slate-tint}"
     textColor: "{colors.slate-deep}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0.125rem 0.75rem"
   stamp-fixed:
     backgroundColor: "{colors.river}"
     textColor: "{colors.on-strong}"
-    rounded: "{rounded.pill}"
+    rounded: "{rounded.control}"
     padding: "0.125rem 0.75rem"
 ---
 
@@ -124,16 +115,16 @@ components:
 
 **Creative North Star: "The River Map"**
 
-Takda looks like a map of the city read beside the Iloilo River: a sea-glass wall, deep river teal for everything that matters, soft rounded cards, and a map that carries the board. The system is calm, civic and friendly. Nothing competes with the one thing that matters, the live clock counting how long a report has waited. Everything else is quiet so that the clock, and the solid teal stamp that stops it, are read first.
+Takda takes its colours from a map of the city read beside the Iloilo River: a sea-glass wall and a deep river teal for everything that matters. Its layout and type follow a national service page (after e.gov.ph): a banner that says what kind of site this is, plain sections, gently rounded controls, Lexend headings over Public Sans text. The system is calm, civic and plain. Nothing competes with the one thing that matters, the live clock counting how long a report has waited.
 
-Density is moderate and list-led. Status is a pill: a word, an icon and a colour together, so no one has to rely on colour alone. Fixed is the only solid stamp, because it is the only status that ends the clock.
+Density is moderate and list-led. Status is a stamp: a word, an icon and a colour together, so no one has to rely on colour alone. Fixed is the only solid stamp, because it is the only status that ends the clock.
 
 The system is built for phones in the hand of a resident and for a projector in front of a judge. It must read at a glance at 320 px wide and from across a room.
 
 **Key Characteristics:**
-- Sea-glass wall, white cards, one deep teal. Shadows are soft and used on cards, rows that become cards, and map pins.
-- One loud element per screen: the clock in Bricolage Grotesque at display size.
-- Three status pills with fixed colours and icons: Received (amber tint), Acknowledged (teal tint), Fixed (solid teal).
+- Sea-glass wall, white surfaces, one deep teal. Shadows are soft and rare.
+- One loud element per screen: the clock, in tabular Public Sans digits.
+- Three status stamps with fixed colours and icons: Received (amber tint), Acknowledged (teal tint), Fixed (solid teal).
 - Every tappable control is at least 44 px (2.75rem) tall.
 - Neutral by design: it never ranks barangays or officials, and never uses red for "worst".
 
@@ -142,101 +133,118 @@ The system is built for phones in the hand of a resident and for a projector in 
 A sea-glass neutral base, one deep teal, and a warm amber for "Received". Each colour does one job.
 
 ### Primary
-- **River Teal** (#0d4a52): the main action button, links, focus rings, the chosen tab, the Fixed stamp and pin, the clock hand in the logo. Deep variant (#083940) for hover. Tint (#d3ecef) for quiet highlights and the Acknowledged stamp.
+- **River Teal** (#0d4a52): the main action button, quiet-button outlines, links, focus rings, the current menu item, the site banner and header rule, the Fixed stamp and pin, the clock hand in the logo. Deep variant (#083940) for hover. Tint (#d3ecef) for quiet highlights, hover, footer text and the Acknowledged stamp.
 
 ### Secondary
-- **Amber Received** (#b07a00): Received, as a map pin and a tab dot. The stamp is the tint (#fdecc0) with deep amber text (#5a4100, 8:1). White on the pin is 3.7:1, above the 3:1 floor for graphics.
-- **Slate Acknowledged** (#1d7380): Acknowledged, as a map pin and a tab dot. The stamp is the tint (#d3ecef) with river text (#0d4a52, 8:1).
+- **Amber Received** (#b07a00): Received, as a map pin and dot. The stamp is the tint (#fdecc0) with deep amber text (#5a4100, 8:1). White on the pin is 3.7:1, above the 3:1 floor for graphics.
+- **Slate Acknowledged** (#1d7380): Acknowledged, as a map pin and dot. The stamp is the tint (#d3ecef) with river text (#0d4a52, 8:1).
 - **Brick Alert** (#b3342b): errors, invalid fields, the destructive button, and the electrical-hazard warning. Tint (#f6dcd9). Never used to label an office or barangay as slow.
 
 ### Neutral
 - **Sea-glass Wall** (#e8f1f0): the page background.
-- **White Card** (#ffffff): fields, cards, the bottom bar, tabs at rest.
-- **Deep Ink** (#0b2e33): text, field and button borders, selected views.
+- **White** (#ffffff): the header, fields, panels and the bottom bar.
+- **Deep Ink** (#0b2e33): text, field and button borders, selected views, the footer.
 - **Soft Ink** (#3c5c60): secondary text, helper text, units (6.2:1 on the wall).
-- **Rule** (#c6dad8): hairlines and map roads.
+- **Rule** (#c6dad8): hairlines, panel borders and map roads.
 - **Pure White** (#ffffff): text on strong fills (river, slate, brick, ink). Named `on-strong`.
 
 ### Named Rules
-**The One Teal Button Rule.** Each screen has one solid teal button, the main action. Selected views use ink instead, so teal stays the single "do this" signal. The chosen filter tab is teal because it is a state, not an action.
+**The One Teal Button Rule.** Each screen has one solid teal button, the main action. Selected views and filters use ink instead, so teal stays the single "do this" signal. Known exception: the office dashboard shows an Acknowledge button on every Received row, because that is the one job of each row.
 
-**The Status Is Fixed Rule.** Amber, slate and teal mean Received, Acknowledged and Fixed everywhere. Amber and slate appear nowhere else. Only Fixed is solid.
+**The Status Is Fixed Rule.** Amber, slate and teal mean Received, Acknowledged and Fixed everywhere. Amber appears nowhere else. Only the Fixed stamp is solid.
 
 **The Not-A-Scoreboard Rule.** Red never labels a barangay, office or company. Brick is for errors and hazards only.
 
-**Transitional names.** `cobalt-*`, `moss-*` and `marigold-*` are aliases onto river and amber so screens that still use the old class names pick up the new palette. New code uses `river`, `ochre` and `slate`.
+**Transitional names.** `cobalt-*`, `moss-*` and `marigold-*` are aliases onto river and amber so screens that still use the old class names pick up the palette. New code uses `river`, `ochre` and `slate`.
 
 ## Typography
 
-**Display Font:** Bricolage Grotesque (with system-ui, sans-serif)
-**Body Font:** Figtree (with system-ui, sans-serif)
+**Display Font:** Lexend (with system-ui, sans-serif), `font-display`
+**Body and Clock Font:** Public Sans (with system-ui, sans-serif), `font-body`
 
-**Character:** A friendly grotesque with real weight carries headings and the clock, so the numbers feel confident and approachable. A clean humanist sans carries reading. Fonts are open source (SIL OFL) and credited in the footer and README.
+**Character:** Lexend, the face e.gov.ph uses, carries headings with clear, open shapes. Public Sans carries reading and the clock. Both are open source (SIL OFL), loaded in `src/app/layout.tsx`, and credited in the footer and README.
 
 ### Hierarchy
-- **Clock** (Bricolage 800, clamp(2.5rem, 11vw, 5.5rem), line-height 1): the live age of a report. Tabular figures so digits never jump. Row clocks drop to 1.875rem.
-- **Headline** (Bricolage 800, about 1.5rem, line-height 1.1): page and section titles, balanced wrapping.
-- **Body** (Figtree 400, 1rem, line-height 1.6): reading text. Form inputs stay at 16 px so iOS does not zoom.
-- **Small** (Figtree 400, 0.875rem, line-height 1.5): helper text, error text, status stamps and secondary row details.
-- **Label** (Figtree 700, 0.75rem, 0.025em tracking, uppercase): small captions such as "Waiting" and "Fixed in", and the bottom-bar labels.
+- **Clock** (Public Sans 700, clamp(2.5rem, 11vw, 5.5rem), line-height 1): the live age of a report on its detail page. Tabular figures so digits never jump. Row and counter clocks are 1.875rem.
+- **Page title** (Lexend 600, 2.25rem, 3rem from the md breakpoint, line-height 1.15, balanced).
+- **Section title** (Lexend 600, 1.5rem).
+- **Body** (Public Sans 400, 1rem, line-height 1.6): reading text. Form inputs stay at 16 px so iOS does not zoom.
+- **Small** (Public Sans 400, 0.875rem): helper text, error text, status stamps and secondary row details.
+- **Label** (Public Sans 700, 0.75rem, tracked, uppercase): small captions such as "Waiting" and "Fixed in".
 
 ### Named Rules
-**The Tabular Clock Rule.** Clock digits always use tabular figures, so the clock never shakes as it ticks. If Bricolage's figures are not tabular in a build, switch the clock to Figtree rather than accept a jitter.
+**The Tabular Clock Rule.** Clock digits always use tabular figures (the `clock-digits` class), so the clock never shakes as it ticks.
 
 **The Never-Inter Rule.** Do not use Inter, Roboto or Arial. The team's rules ban them.
 
 ## Layout
 
-A single column on phones, up to a 5xl (64rem) container on larger screens, with side padding of 1rem. Spacing follows the Tailwind 0.25rem step. Reports are rows with a whole-row tap target of at least 4.5rem. The target direction lays each row on a white card with a 1.125rem radius and a 0.625rem gap; the current markup still draws them as ruled lines until the board screen is updated.
+Every page sits in one of four shells (`src/components/SiteShell.tsx`):
 
-On phones, navigation is a fixed bottom bar of four items within thumb reach, with safe-area padding. From the md breakpoint up, the same links move to the header. The layout must hold at 320 px wide with no horizontal scroll; the body clips overflow-x.
+| Shell | Used for | Header | Menu |
+| :--- | :--- | :--- | :--- |
+| landing | `/` | logo and Sign in | none |
+| auth | `/signin` | logo and Back to home | none |
+| app | board, report form, report detail, stats | logo and public menu | bottom bar on phones |
+| dashboard | `/staff`, `/me` | logo and Sign out | its own menu, under the logo on phones |
 
-A hero clock sits at the top of a report's detail page. Everything else supports it. The board's Map view is the lead: pins carry the status colour and icon, and the list sits below it.
+All shells share a river banner that states the site is a demo, a white header with a 4 px river rule, and an ink footer with the emergency line and credits.
+
+Content is a single column on phones, up to a 6xl (72rem) container, with side padding of 1rem. Spacing follows the Tailwind 0.25rem step. Reports are ruled ledger rows with a whole-row tap target of at least 4.5rem. The layout must hold at 320 px wide with no horizontal scroll; the body clips overflow-x.
+
+A large clock sits at the top of a report's detail page. Everything else supports it. The board offers a List and a Map view; pins carry the status colour.
 
 ## Elevation & Depth
 
-Soft and shallow. Depth is conveyed by white cards on the sea-glass wall and a single shadow token, `shadow-lift` (`0 1px 0 rgb(11 46 51 / 0.06), 0 10px 20px -16px rgb(11 46 51 / 0.45)`), used on cards and map pins so they lift off the surface.
+Flat and ruled. Lists are separated by lines, not boxes. A single shadow token, `shadow-lift` (`0 1px 0 rgb(11 46 51 / 0.06), 0 10px 20px -16px rgb(11 46 51 / 0.45)`), lifts map pins and the landing page panels.
 
 ### Named Rules
 **The Quiet-Shadow Rule.** One shadow token only. No stacked or coloured shadows.
 
 ## Shapes
 
-Rounded and friendly, never sharp. Controls and fields use a 1rem radius (`--radius-control`), cards 1.125rem (`--radius-card`), and stamps, tabs and the view switch are full pills. Map pins stay a rotated teardrop that holds an upright white status icon, so a pin never relies on colour alone. Controls and fields keep a 2 px ink border, which goes river or brick for a state. The brand mark is a plain ring with a teal hand.
+Gently rounded. Controls, fields and stamps use a 0.5rem radius (`--radius-control`), cards 0.75rem (`--radius-card`). Full pills are for small eyebrow labels. Map pins are a rotated teardrop that holds an upright white mark. Fields and primary buttons keep a 2 px border, which goes river or brick for a state.
+
+The brand mark is a plain ring with a teal hand.
 
 ## Components
 
-### Buttons
-- **Shape:** rounded (1rem radius), 2 px border, at least 2.75rem tall.
-- **Primary:** river teal fill, white text, bold. Hover deepens to #083940.
-- **Quiet:** white fill with an ink border; hover fills with ink and white text.
-- **Selected:** ink fill, paper text, used for the chosen view.
-- **Toggle:** List and Map share one pill-shaped 2 px ink frame, split by an ink rule; the chosen half is filled ink.
-- **Status tabs:** filters are one row of pills: ink text on white, a status dot, the count. The chosen tab is solid river teal with white text. On a narrow phone the row scrolls sideways instead of wrapping, and its end fades out so the hidden tabs read as "swipe for more".
-- **Fold-away sections:** every `<summary>` ends in a drawn chevron that turns when open; no browser triangle.
+### Buttons (`.btn`)
+- **Shape:** 0.5rem radius, 2 px border, at least 2.75rem tall, bold.
+- **Primary:** river teal fill, white text. Hover deepens to #083940.
+- **Quiet:** white fill, river border and text; hover fills with river tint.
+- **Selected:** ink fill, paper text, used for the chosen view or filter.
 - **Danger:** brick fill, white text.
 - **Press:** scale to 0.98 over 150 ms. Disabled drops to 50% opacity.
 
+### Filters
+- The board's List/Map switch and status filters, and the dashboard's To do / Passed to us / Done tabs, are rows of buttons: Selected for the current one, Quiet for the rest. Counts sit inside the button in clock digits.
+- `.tabs`, `.tab` and `.toggle` are still defined in `globals.css`; the board and dashboard do not use them.
+
+### Fold-away sections
+Every `<summary>` ends in a drawn chevron that turns when open; no browser triangle.
+
 ### Status Stamps
-- **Style:** pill, bold 0.875rem text, an icon plus the exact word.
+- **Style:** 0.5rem radius, bold 0.875rem text, an icon plus the exact word.
 - **Received:** amber tint, deep amber text, inbox icon. **Acknowledged:** teal tint, river text, eye icon. **Fixed:** solid river teal, white text, badge-check icon.
 - Colour is never the only signal.
 
 ### Inputs / Fields
-- **Style:** white fill, 2 px ink border, 1rem radius, at least 2.75rem tall, 16 px text.
+- **Style:** white fill, 2 px ink border, 0.5rem radius, at least 2.75rem tall, 16 px text.
 - **Focus:** a 3 px river-teal outline with a 2 px offset, on every control.
 - **Error:** the border turns brick and a bold brick message sits below. Helper text is 0.875rem soft ink.
 
 ### Navigation
-- **Phone:** a fixed bottom bar with four equal items (icon over label), at least 3.5rem tall; the current page is filled ink with paper text.
-- **Desktop:** the same links in the header, at least 2.75rem tall, current page filled ink.
+- **Public, phone:** a fixed bottom bar with four equal items (icon over label), at least 3.5rem tall; the current page is filled ink. The fourth item is Sign in, or the dashboard of the signed-in role.
+- **Public, desktop:** the same links in the header; the current page is filled river.
+- **Dashboard:** a short text menu; the current page is filled river.
 - A skip link appears on focus for keyboard users.
 
 ### Ledger Row (signature)
-A whole row is one link: category icon and name, barangay and responder in soft text, the stamp, and the running clock on the right. Hover and focus fill the row with white.
+A whole row is one link: category icon and name, barangay and responder in soft text, the stamp, confirmations, and the running clock with a chevron. Hover and focus fill the row with white. On the office dashboard, Acknowledge and the folded referral form sit under the link, never inside it.
 
 ### Live Clock (signature)
-Days, hours, minutes and, while the report is open, seconds, in Bricolage Grotesque with small unit labels. The ticking digits are hidden from screen readers, which instead get a calm sentence that changes rarely. When a report is Fixed the seconds stop.
+Days, hours and minutes in tabular Public Sans with small unit labels; the large clock also shows seconds while the report is open. The ticking digits are hidden from screen readers, which instead get a calm sentence that changes rarely.
 
 ## Do's and Don'ts
 
@@ -246,12 +254,12 @@ Days, hours, minutes and, while the report is open, seconds, in Bricolage Grotes
 - **Do** pair every status colour with its icon and its exact word.
 - **Do** keep text on strong fills white (#ffffff) and body text ink (#0b2e33) for AA contrast.
 - **Do** give every control a visible 3 px river-teal focus ring.
-- **Do** respect `prefers-reduced-motion` by removing movement (scaling, pulsing, smooth scroll) while keeping short colour feedback (150 ms).
+- **Do** respect `prefers-reduced-motion` by removing movement while keeping short colour feedback (150 ms).
 
 ### Don't:
 - **Don't** use Inter, Roboto or Arial, or purple gradients.
-- **Don't** use generic card grids for reports. Cards are stacked rows in one column, not a grid of tiles.
-- **Don't** use more than one solid teal button per screen.
+- **Don't** use generic card grids for reports. Reports are rows in one column, not a grid of tiles.
+- **Don't** add a second solid teal action to a screen, beyond the exception above.
 - **Don't** use red, or any ranking language, to label barangays, officials, offices or companies.
 - **Don't** let colour alone carry status.
 - **Don't** add dark-mode or decorative effects; they are outside the scope.

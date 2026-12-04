@@ -2,6 +2,20 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Fri, Dec 4
+
+- **Built:** River Map teal tokens with Bricolage Grotesque and Figtree (PR #11). In-app camera with a fallback to the phone's camera app, location checks that warn staff, and referral from dashboard rows (PR #13, which replaced #12). Then a landing page, the board moved to `/board`, one sign-in at `/signin`, a resident page at `/me`, office dashboard tabs and an activity log, with Lexend and Public Sans (PR #14). All still on the demo store. 183 tests, typecheck, lint and build pass on `main`.
+- **Broke:** PR #13 saw `/report` stay on "Loading…" in a preview browser; it loaded on a local dev server after PR #14. A dev server left running while `main` was pulled showed `getRole is not a function`; a fresh server loaded cleanly.
+- **Not done:** Sprint 1 (Supabase connection) is not on `main`. The two new migrations are not applied, and the camera has not been tried on a real phone. The build guide's board-rules migration needs a new number, because `20261204000000` is now the photo location one.
+- **Docs:** brought `CLAUDE.md`, `BUILD-GUIDE.md` and `DESIGN.md` in line with `main` after PR #14.
+- **Decided:** residents' reports use the camera only; staff may still pick a file when closing. The empty Hiligaynon toggle is hidden until labels exist. Open: whether the resident page fits the "no citizen accounts" scope rule, and the live URL.
+
+## Thu, Dec 3
+
+- **Built:** README aligned with the project description and the repo (PR #9). Added `BUILD-GUIDE.md`, the sprint plan to Demo Day (PR #10). Submitted Milestone 1.
+- **Broke:** `takda.vercel.app` belongs to an unrelated app.
+- **Decided:** the build guide proposes decisions D1 to D8, including cutting the offline queue; the team follows them unless the PM changes one.
+
 ## Wed, Dec 2
 
 - **Built:** all screens on branch `feat/ui`: board (list, map, barangay filter, status tabs), report detail, report form with pin picker and in-browser photo resize, stats, staff login, staff dashboard, close with proof, referral. Design tokens in `globals.css` (Fraunces and Plus Jakarta Sans), English dictionary, bottom nav on phones. Everything runs on an in-memory demo store (`src/lib/demo`) that follows the same rules as the migration.
