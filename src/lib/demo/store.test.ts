@@ -193,3 +193,28 @@ describe("demo accounts", () => {
     expect(store.findAccount("nobody@takda.test", "takda-demo")).toBeNull();
   });
 });
+
+describe("office dashboard and activity", () => {
+  it("logs an office's own steps, and a referral shows on both offices, never on a third", () => {
+    const { id } = file();
+    const staff = barangayStaff(calumpang.id);
+    store.acknowledge(staff, id);
+    clock += 60_000;
+    store.refer(staff, id, "city_office", "Needs a road crew");
+
+    expect(store.activity(staff).map((item) => item.kind)).toEqual(["referred_out", "acknowledged"]);
+    expect(store.activity(city).map((item) => item.kind)).toEqual(["referred_in"]);
+    expect(store.activity(barangayStaff(bakhaw.id))).toEqual([]);
+    expect(store.listReferredIn(city).map((report) => report.id)).toEqual([id]);
+  });
+
+  it("counts only the office's own reports", () => {
+    const { id } = file();
+    file({ category: "electrical" }, "device-2");
+    const staff = barangayStaff(calumpang.id);
+    expect(store.officeSummary(staff)).toMatchObject({ needsAction: 1, open: 1, closedThisWeek: 0 });
+    store.acknowledge(staff, id);
+    store.close(staff, id, "after", null);
+    expect(store.officeSummary(staff)).toMatchObject({ needsAction: 0, open: 0, closedThisWeek: 1 });
+  });
+});

@@ -263,7 +263,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | Report detail | `/reports/<id>` |
 | File a report | `/report` |
 | Stats | `/stats` |
-| Staff sign in | `/staff/login` |
+| Staff sign in | `/signin` |
 | Staff dashboard | `/staff` |
 
 ### 4. Try the full flow
@@ -271,7 +271,7 @@ Open [http://localhost:3000](http://localhost:3000).
 1. Open `/report` on your phone, or in browser dev tools in mobile view. Pick a category, choose a barangay and place the pin, add a photo and send.
 2. See the new report on the board with a running clock.
 3. File a second report of the **same category within 30 m**. It links to the first one and counts as a confirmation.
-4. Sign in at `/staff/login` as the responder that holds the report (see [Demo logins](#demo-logins)) and **Acknowledge** it.
+4. Sign in at `/signin` as the responder that holds the report (see [Demo logins](#demo-logins)) and **Acknowledge** it.
 5. Close it with an after photo. The clock stops and the before and after photos are public.
 6. Open `/stats` for the neutral median by category.
 
@@ -328,6 +328,7 @@ Residents need no account. These staff accounts are for judging only. They sign 
 
 | Responder | Email | Password |
 | :--- | :--- | :--- |
+| Resident (lists reports filed from this phone) | `resident@takda.test` | `takda-demo` |
 | Barangay (Calumpang) | `barangay@takda.test` | `takda-demo` |
 | City office | `city@takda.test` | `takda-demo` |
 | Electric utility | `electric@takda.test` | `takda-demo` |
@@ -452,6 +453,6 @@ Team **Lrak 5.2**
 - [Zod](https://github.com/colinhacks/zod), MIT License.
 - [PostGIS](https://postgis.net/), GNU GPL v2.
 - Icons: [Lucide](https://lucide.dev/), ISC License.
-- Fonts: [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans), SIL Open Font License.
+- Fonts: [Lexend](https://fonts.google.com/specimen/Lexend) and [Public Sans](https://fonts.google.com/specimen/Public+Sans), SIL Open Font License.
 
 Built for **Code 99: CSS Hackathon 2027**, Iloilo City.

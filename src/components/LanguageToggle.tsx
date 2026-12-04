@@ -6,7 +6,7 @@ import type { T } from "@/lib/i18n/server";
 // A plain form, so it works with no JavaScript on an old computer.
 export function LanguageToggle({ lang, t }: { lang: Language; t: T }) {
   return (
-    <form action={setLanguage} role="group" aria-label={t("lang.label")} className="flex overflow-hidden rounded-lg border-2 border-ink">
+    <form action={setLanguage} role="group" aria-label={t("lang.label")} className="flex overflow-hidden rounded-md border-2 border-ink">
       {LANGUAGES.map((code) => (
         <button
           key={code}

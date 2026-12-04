@@ -23,8 +23,10 @@ export function PhotoField({
   picker = true,
   location = false,
   onPicked,
+  onRemoved,
 }: {
   onPicked?: () => void;
+  onRemoved?: () => void;
   name: string;
   label: string;
   error?: DictionaryKey;
@@ -173,6 +175,7 @@ export function PhotoField({
     setInApp(false);
     setFix(null);
     setProblem(null);
+    onRemoved?.();
   }
 
   const shown = problem ?? error;

@@ -91,7 +91,7 @@ a warning; the resident is never blocked.
 
 ## Public board `public-board`
 
-- Screen at `/`: [page](../src/app/%28public%29/page.tsx), [row](../src/components/ReportRow.tsx), [map](../src/components/ReportMap.tsx), [status stamp](../src/components/StatusStamp.tsx), [category icon](../src/components/CategoryIcon.tsx), [bottom nav](../src/components/BottomNav.tsx), [not found](../src/app/not-found.tsx), [loading](../src/app/loading.tsx), [auto refresh](../src/components/AutoRefresh.tsx)
+- Landing page at `/`: [page](../src/app/%28public%29/page.tsx). Board at `/board`: [page](../src/app/%28public%29/board/page.tsx), [row](../src/components/ReportRow.tsx), [map](../src/components/ReportMap.tsx), [status stamp](../src/components/StatusStamp.tsx), [category icon](../src/components/CategoryIcon.tsx), [bottom nav](../src/components/BottomNav.tsx), [not found](../src/app/not-found.tsx), [loading](../src/app/loading.tsx), [auto refresh](../src/components/AutoRefresh.tsx)
 - [Data](../src/lib/data/publicReports.ts)
 - Open: live updates need a design. The public cannot read the `reports` table, so a Realtime subscription to it delivers nothing. Until then the board re-reads itself every minute.
 
@@ -105,9 +105,15 @@ An in-memory stand-in for Supabase, so every screen works today. Not the source 
 
 - [Store](../src/lib/demo/store.ts), [demo sign-in and device cookie](../src/lib/demo/session.ts)
 
+## Resident dashboard `resident-dashboard`
+
+A signed-in resident sees the reports filed from this phone, found by the scrambled device code. No name or number is kept.
+
+- Screen at `/me`: [page](../src/app/%28resident%29/me/page.tsx)
+
 ## Staff login `staff-login`
 
-- Screen at `/staff/login`: [page](../src/app/%28staff%29/staff/login/page.tsx), [form](../src/app/%28staff%29/staff/login/LoginForm.tsx)
+- One sign-in for residents and offices at `/signin`: [page](../src/app/%28public%29/signin/page.tsx), [form](../src/components/LoginForm.tsx). Demo accounts sign in with one tap. `/staff/login` redirects there: [old address](../src/app/%28staff%29/staff/login/page.tsx).
 - Clients: [server](../src/lib/supabase/server.ts), [browser](../src/lib/supabase/browser.ts)
 - A login can act only if it has a row in the `profiles` table.
 
@@ -119,6 +125,7 @@ Acknowledge, pass on, and close with proof.
 - [Data](../src/lib/data/staffReports.ts), [actions](../src/app/%28staff%29/staff/actions.ts)
 - Database functions `acknowledge_report` and `close_report` are built.
 - Each dashboard row has the same folded referral form as the report page: [refer form](../src/components/ReferForm.tsx).
+- Every office uses the same dashboard with its own scope line, tabs (To do, Passed to us, Done) and four counts. [Activity log](../src/app/%28staff%29/staff/activity/page.tsx) lists the office's own steps from the events. There are no response times and no comparison between offices.
 
 ## Referral between responders `referral`
 
