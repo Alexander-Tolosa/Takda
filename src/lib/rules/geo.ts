@@ -30,3 +30,10 @@ export const FAR_FROM_CENTRE_METERS = 500;
 export function farFromPin(pin: Point, centre: Point): boolean {
   return distanceMeters(pin, centre) > FAR_FROM_CENTRE_METERS;
 }
+
+// The camera's own position, read when the resident takes the report photo. GPS drifts indoors
+// and the resident may photograph from across the road, so this is a hint for staff, never a block.
+export const PHOTO_NEAR_PIN_METERS = 150;
+
+// A fix this imprecise (say, a laptop on Wi-Fi) says little about where the photo was taken.
+export const PHOTO_MAX_ACCURACY_METERS = 1_000;

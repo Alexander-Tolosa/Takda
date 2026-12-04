@@ -14,6 +14,7 @@ import { Timeline } from "@/components/Timeline";
 import { getDemoStore } from "@/lib/demo/store";
 import { requireStaff } from "@/lib/demo/session";
 import { getT } from "@/lib/i18n/server";
+import { PHOTO_NEAR_PIN_METERS } from "@/lib/rules/geo";
 import { acknowledgeReport } from "../../actions";
 import { flashMessage } from "../../act";
 import { CloseForm } from "./CloseForm";
@@ -41,6 +42,14 @@ export default async function StaffReportPage({
   const events = store.getEvents(id);
   const fixed = report.status === "fixed";
   const message = flashMessage(flash);
+  // Where the camera was when the resident took the photo, compared with the pin. A hint only:
+  // the report is never held back, and a fix that is missing or too coarse says nothing.
+  const photoLocation =
+    report.photo_distance_m === null
+      ? t("detail.photoNoLocation")
+      : report.photo_distance_m <= PHOTO_NEAR_PIN_METERS
+        ? t("detail.photoNearPin", { n: report.photo_distance_m })
+        : t("detail.photoFarFromPin", { n: report.photo_distance_m });
 
   return (
     <article className="space-y-8">
@@ -78,6 +87,9 @@ export default async function StaffReportPage({
       ) : null}
       {!report.photo_in_app && report.before_photo ? (
         <p role="status" className="border-2 border-ink bg-paper p-3">{t("detail.photoNotInApp")}</p>
+      ) : null}
+      {report.before_photo ? (
+        <p role="status" className="border-2 border-ink bg-paper p-3">{photoLocation}</p>
       ) : null}
 
       {fixed || !holds ? (

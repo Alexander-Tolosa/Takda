@@ -73,7 +73,9 @@ A resident picks a category and barangay, drops a pin, adds a photo and a note.
 ## Photos `photos`
 
 - [Photo field with the in-app camera](../src/components/PhotoField.tsx), [server check](../src/lib/schemas/photo.ts), [size rules](../src/lib/photos/fit.ts)
-- The file picker is the fallback when the camera does not open; staff see which one was used.
+- Residents filing a report use the in-app camera only. Staff closing a report can still pick a photo from their phone.
+- The in-app camera needs a secure page. When it cannot start (a plain `http://` address, a refused camera or no webcam), the resident can open the phone's own camera app through a `capture` input, which is still the camera, not the gallery.
+- The camera reads the phone's position at the shutter; only the distance to the pin is stored, and staff see whether the photo was taken where the report says. [Migration](../supabase/migrations/20261204000000_photo_location.sql)
 - [Check and resize in the browser](../src/lib/photos/preparePhoto.ts)
 - [Upload on the server](../src/lib/photos/uploadPhoto.ts)
 - [Storage notes](../supabase/drafts/photo_storage.sql)
@@ -81,7 +83,8 @@ A resident picks a category and barangay, drops a pin, adds a photo and a note.
 ## Location check `location-check`
 
 The pin is stored with `far_from_pin` when it is far from the barangay centre, and a photo taken
-with the file picker is stored with `photo_in_app` false. Staff see a warning; the resident is never blocked.
+with the file picker is stored with `photo_in_app` false (only the demo seed has one now). Staff see
+a warning; the resident is never blocked.
 
 - [Distance rules](../src/lib/rules/geo.ts)
 - [Migration](../supabase/migrations/20261203000000_location_check.sql)

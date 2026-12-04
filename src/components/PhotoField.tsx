@@ -5,15 +5,23 @@ import { Camera, ImageUp, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { PhotoError, prepareFrame, preparePhoto } from "@/lib/photos/preparePhoto";
+import { PHOTO_MAX_ACCURACY_METERS } from "@/lib/rules/geo";
 
 // Picks a photo, shrinks it in the browser, and puts the result in a hidden field for the form.
 // The in-app camera comes first. The file picker is the fallback when a phone has no camera or
 // the resident says no: the report still goes through, and staff see which one was used.
+// `picker` is off on the resident's report form, which uses the camera only. `location` asks
+// the browser where it is at the shutter, so staff can compare that with the pin.
+// The in-app camera needs a secure page (https or localhost). When it cannot start, the
+// resident's own camera app opens through a `capture` input, so no report is stuck without
+// a photo on a phone that only has its camera app to offer.
 export function PhotoField({
   name,
   label,
   error,
   required = true,
+  picker = true,
+  location = false,
   onPicked,
 }: {
   onPicked?: () => void;
@@ -21,10 +29,13 @@ export function PhotoField({
   label: string;
   error?: DictionaryKey;
   required?: boolean;
+  picker?: boolean;
+  location?: boolean;
 }) {
   const t = useT();
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
+  const nativeInput = useRef<HTMLInputElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const shutter = useRef<HTMLButtonElement>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -33,7 +44,11 @@ export function PhotoField({
   const [busy, setBusy] = useState(false);
   const [starting, setStarting] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
+  // The phone's own camera app is the fallback when the browser camera cannot start.
+  const [native, setNative] = useState(false);
   const [problem, setProblem] = useState<DictionaryKey | null>(null);
+  // The browser's own position, read at the shutter. It is a hint for staff, not a block.
+  const [fix, setFix] = useState<{ lat: number; lng: number } | null>(null);
 
   // A closed tab must never leave the camera on.
   useEffect(() => {
@@ -58,11 +73,41 @@ export function PhotoField({
     setCameraOpen(false);
   }
 
+  // The browser's position when the shutter is pressed. A coarse fix (a laptop on Wi-Fi) says
+  // little about where the photo was taken, so it is not sent; no fix means staff see no location.
+  function locate() {
+    if (!location || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (coords.accuracy > PHOTO_MAX_ACCURACY_METERS) return;
+        setFix({ lat: coords.latitude, lng: coords.longitude });
+      },
+      // A refused or failed lookup only means there is no location to send.
+      undefined,
+      { enableHighAccuracy: true, maximumAge: 60_000, timeout: 10_000 },
+    );
+  }
+
+  // Opens the phone's camera app. A `capture` input is not the gallery, so this stays a camera.
+  function openNativeCamera() {
+    setProblem(null);
+    locate();
+    nativeInput.current?.click();
+  }
+
   async function openCamera() {
     setProblem(null);
-    // No camera, or the browser will not give one: the file picker takes over, never a block.
+    setNative(false);
+    // With the picker on, no camera, or the browser will not give one, means the file picker
+    // takes over, never a block. With the picker off, the phone's camera app takes over.
     if (!navigator.mediaDevices?.getUserMedia) {
-      setProblem("report.photo.noCamera");
+      if (picker) {
+        setProblem("report.photo.noCamera");
+        return;
+      }
+      // Still inside the tap, so the camera app may open at once; the button stays as a retry.
+      setNative(true);
+      openNativeCamera();
       return;
     }
     setStarting(true);
@@ -72,8 +117,14 @@ export function PhotoField({
         audio: false,
       });
       setCameraOpen(true);
+      locate();
     } catch {
-      setProblem("report.photo.noCamera");
+      if (picker) {
+        setProblem("report.photo.noCamera");
+        return;
+      }
+      setNative(true);
+      setProblem("report.photo.noCameraNoPicker");
     } finally {
       setStarting(false);
     }
@@ -86,6 +137,8 @@ export function PhotoField({
       setData(prepareFrame(frame));
       setInApp(true);
       setProblem(null);
+      // The camera may have been open a while: read the position again at the shutter.
+      locate();
       onPicked?.();
       closeCamera();
     } catch {
@@ -93,13 +146,16 @@ export function PhotoField({
     }
   }
 
-  async function pick(file: File | undefined) {
+  // `fromCamera` marks a photo the phone's camera app took, not a file chosen from the gallery.
+  async function pick(file: File | undefined, fromCamera = false) {
     if (!file) return;
     setBusy(true);
     setProblem(null);
+    // The camera app was open a moment ago: read the position before the file is resized.
+    locate();
     try {
       setData(await preparePhoto(file));
-      setInApp(false);
+      setInApp(fromCamera);
       onPicked?.();
     } catch (failure) {
       if (!(failure instanceof PhotoError)) throw failure;
@@ -108,12 +164,14 @@ export function PhotoField({
     } finally {
       setBusy(false);
       if (input.current) input.current.value = "";
+      if (nativeInput.current) nativeInput.current.value = "";
     }
   }
 
   function remove() {
     setData("");
     setInApp(false);
+    setFix(null);
     setProblem(null);
   }
 
@@ -124,8 +182,15 @@ export function PhotoField({
         {label} {required ? <span className="text-soft">({t("report.required")})</span> : null}
       </p>
       <input type="hidden" name={name} value={data} />
-      {/* Staff see when the camera did not open and the resident used the file picker instead. */}
+      {/* Staff see whether a camera took the photo or it came from a chosen file. */}
       <input type="hidden" name={`${name}InApp`} value={inApp ? "1" : "0"} />
+      {location ? (
+        <>
+          {/* Only the position is sent; the server keeps the distance and throws the coordinates away. */}
+          <input type="hidden" name="photoLat" value={fix ? fix.lat.toFixed(6) : ""} />
+          <input type="hidden" name="photoLng" value={fix ? fix.lng.toFixed(6) : ""} />
+        </>
+      ) : null}
       {data ? (
         <div className="space-y-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- local preview of a data URL */}
@@ -147,29 +212,52 @@ export function PhotoField({
           <Camera aria-hidden="true" size={20} />
           {starting ? t("report.photo.starting") : data ? t("report.photo.retake") : t("report.photo.take")}
         </button>
-        <button
-          type="button"
-          className="btn btn-quiet"
-          onClick={() => input.current?.click()}
-          disabled={busy}
-          aria-describedby={`${id}-help`}
-        >
-          <ImageUp aria-hidden="true" size={20} />
-          {busy ? t("report.photo.working") : t("report.photo.choose")}
-        </button>
+        {picker ? (
+          <button
+            type="button"
+            className="btn btn-quiet"
+            onClick={() => input.current?.click()}
+            disabled={busy}
+            aria-describedby={`${id}-help`}
+          >
+            <ImageUp aria-hidden="true" size={20} />
+            {busy ? t("report.photo.working") : t("report.photo.choose")}
+          </button>
+        ) : null}
+        {/* Only after the in-app camera failed: the phone's camera app still takes the photo. */}
+        {!picker && native ? (
+          <button type="button" className="btn btn-quiet" onClick={openNativeCamera} disabled={busy}>
+            <Camera aria-hidden="true" size={20} />
+            {t("report.photo.nativeCamera")}
+          </button>
+        ) : null}
       </div>
-      <input
-        id={id}
-        ref={input}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="sr-only"
-        tabIndex={-1}
-        aria-hidden="true"
-        onChange={(event) => void pick(event.target.files?.[0])}
-      />
+      {picker ? (
+        <input
+          id={id}
+          ref={input}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => void pick(event.target.files?.[0])}
+        />
+      ) : (
+        // `capture` asks the phone to open its camera, not the photo library.
+        <input
+          ref={nativeInput}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          capture="environment"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => void pick(event.target.files?.[0], true)}
+        />
+      )}
       <p id={`${id}-help`} className="help">
-        {t("report.photo.help")}
+        {t(location ? "report.photo.helpLocation" : "report.photo.help")}
       </p>
       {shown ? (
         <p role="alert" className="error-text">
@@ -199,6 +287,7 @@ export function PhotoField({
             <Camera aria-hidden="true" size={20} />
             {t("report.photo.shutter")}
           </button>
+
         </div>
       ) : null}
     </div>
