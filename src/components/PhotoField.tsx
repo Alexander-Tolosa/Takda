@@ -243,7 +243,7 @@ export function PhotoField({
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
           tabIndex={-1}
-          aria-hidden="true"
+          aria-label={t("report.photo.choose")}
           onChange={(event) => void pick(event.target.files?.[0])}
         />
       ) : (
@@ -255,7 +255,7 @@ export function PhotoField({
           capture="environment"
           className="sr-only"
           tabIndex={-1}
-          aria-hidden="true"
+          aria-label={t("report.photo.nativeCamera")}
           onChange={(event) => void pick(event.target.files?.[0], true)}
         />
       )}

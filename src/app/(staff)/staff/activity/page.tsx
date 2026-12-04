@@ -42,7 +42,7 @@ export default async function StaffActivityPage() {
               <p className="text-sm text-soft">
                 <time dateTime={item.created_at}>{format.format(new Date(item.created_at))}</time>
                 {" · "}
-                <Link href={`/staff/reports/${item.report_id}`}>{t("activity.open")}</Link>
+                <Link href={`/staff/reports/${item.report_id}`} className="inline-flex min-h-11 items-center">{t("activity.open")}</Link>
               </p>
             </li>
           ))}

@@ -91,7 +91,7 @@
   :focus-visible {
     outline: 3px solid var(--color-cobalt);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: var(--radius-control);
   }
   button,
   [role="button"],
@@ -258,7 +258,7 @@
     min-height: 1.75rem;
     align-items: center;
     gap: 0.375rem;
-    border-radius: 0.25rem;
+    border-radius: var(--radius-control);
     padding: 0.125rem 0.75rem;
     font-size: 0.875rem;
     font-weight: 700;
@@ -292,7 +292,7 @@
   @media (max-width: 40rem) {
     .tabs {
       padding-inline-end: 2rem;
-      mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+      mask-image: linear-gradient(to right, var(--color-ink) calc(100% - 3rem), transparent);
     }
   }
   .tab {
@@ -342,10 +342,10 @@
     border-radius: 0;
   }
   .toggle li:first-child .btn {
-    border-radius: 0.25rem 0 0 0.25rem;
+    border-radius: var(--radius-control) 0 0 var(--radius-control);
   }
   .toggle li:last-child .btn {
-    border-radius: 0 0.25rem 0.25rem 0;
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
   }
   .toggle li + li .btn {
     border-left: 2px solid var(--color-ink);

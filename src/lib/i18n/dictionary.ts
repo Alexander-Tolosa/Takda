@@ -273,7 +273,7 @@ const en = {
   "staff.sum.needs": "Needs action",
   "staff.sum.open": "Open",
   "staff.sum.closed": "Closed this week",
-  "staff.sum.passed": "Passed on this week",
+  "staff.sum.passed": "Passed to another office this week",
   "staff.empty.referred": "No other office has passed a report to yours.",
   "activity.title": "Your office activity",
   "activity.lede": "Every step your office took, newest first. The log names the office, not a person. It is never compared with other offices.",

@@ -90,6 +90,9 @@ export default async function StaffDashboardPage({
       {reports.length === 0 ? (
         <p className="border-2 border-dashed border-ink p-8 text-center text-lg">{t(tab === "referred" ? "staff.empty.referred" : "staff.empty")}</p>
       ) : (
+        <>
+        {/* The row forms carry h3s, so the list needs an h2 above them to keep the heading order. */}
+        <h2 className="sr-only">{t(TABS.find((x) => x.value === tab)?.label ?? "staff.tabs")}</h2>
         <ul className="ledger">
           {reports.map((report) => (
             <ReportRow key={`${report.id}:${report.age_seconds}`} report={report} t={t} href={`/staff/reports/${report.id}`}>
@@ -118,6 +121,7 @@ export default async function StaffDashboardPage({
             </ReportRow>
           ))}
         </ul>
+        </>
       )}
     </div>
   );
