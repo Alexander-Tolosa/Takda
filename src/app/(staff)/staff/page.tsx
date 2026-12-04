@@ -1,6 +1,6 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
 import Link from "next/link";
-import { Eye, History, LogOut } from "lucide-react";
+import { Eye } from "lucide-react";
 import { ReferForm } from "@/components/ReferForm";
 import { ReportRow } from "@/components/ReportRow";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -9,7 +9,7 @@ import { requireStaff } from "@/lib/demo/session";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
 import { flashMessage } from "./act";
-import { acknowledgeReport, logout } from "./actions";
+import { acknowledgeReport } from "./actions";
 
 type Tab = "todo" | "referred" | "done";
 
@@ -54,12 +54,6 @@ export default async function StaffDashboardPage({
           </p>
           <p className="mt-1 max-w-prose text-soft">{t(`staff.scope.${staff.responder}`, { name: staff.name })}</p>
         </div>
-        <form action={logout}>
-          <button type="submit" className="btn btn-quiet">
-            <LogOut aria-hidden="true" size={18} />
-            {t("staff.signOut")}
-          </button>
-        </form>
       </header>
 
       {flash ? (
@@ -90,12 +84,6 @@ export default async function StaffDashboardPage({
               </Link>
             </li>
           ))}
-          <li>
-            <Link href="/staff/activity" className="btn btn-quiet">
-              <History aria-hidden="true" size={18} />
-              {t("staff.tab.activity")}
-            </Link>
-          </li>
         </ul>
       </nav>
 

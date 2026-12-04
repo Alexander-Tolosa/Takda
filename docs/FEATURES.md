@@ -91,7 +91,7 @@ a warning; the resident is never blocked.
 
 ## Public board `public-board`
 
-- Landing page at `/`: [page](../src/app/%28public%29/page.tsx). Board at `/board`: [page](../src/app/%28public%29/board/page.tsx), [row](../src/components/ReportRow.tsx), [map](../src/components/ReportMap.tsx), [status stamp](../src/components/StatusStamp.tsx), [category icon](../src/components/CategoryIcon.tsx), [bottom nav](../src/components/BottomNav.tsx), [not found](../src/app/not-found.tsx), [loading](../src/app/loading.tsx), [auto refresh](../src/components/AutoRefresh.tsx)
+- Landing page at `/`: [page](../src/app/%28landing%29/page.tsx). Landing, sign-in, public pages and dashboards each use their own shell, so the public menu never appears on the landing page: [shell](../src/components/SiteShell.tsx), layouts for [landing](../src/app/%28landing%29/layout.tsx), [auth](../src/app/%28auth%29/layout.tsx), [public](../src/app/%28public%29/layout.tsx), [staff](../src/app/%28staff%29/layout.tsx) and [resident](../src/app/%28resident%29/layout.tsx). Board at `/board`: [page](../src/app/%28public%29/board/page.tsx), [row](../src/components/ReportRow.tsx), [map](../src/components/ReportMap.tsx), [status stamp](../src/components/StatusStamp.tsx), [category icon](../src/components/CategoryIcon.tsx), [bottom nav](../src/components/BottomNav.tsx), [not found](../src/app/not-found.tsx), [loading](../src/app/loading.tsx), [auto refresh](../src/components/AutoRefresh.tsx)
 - [Data](../src/lib/data/publicReports.ts)
 - Open: live updates need a design. The public cannot read the `reports` table, so a Realtime subscription to it delivers nothing. Until then the board re-reads itself every minute.
 
@@ -109,11 +109,12 @@ An in-memory stand-in for Supabase, so every screen works today. Not the source 
 
 A signed-in resident sees the reports filed from this phone, found by the scrambled device code. No name or number is kept.
 
+- Dashboard menu: [dashboard nav](../src/components/DashboardNav.tsx).
 - Screen at `/me`: [page](../src/app/%28resident%29/me/page.tsx)
 
 ## Staff login `staff-login`
 
-- One sign-in for residents and offices at `/signin`: [page](../src/app/%28public%29/signin/page.tsx), [form](../src/components/LoginForm.tsx). Demo accounts sign in with one tap. `/staff/login` redirects there: [old address](../src/app/%28staff%29/staff/login/page.tsx).
+- One sign-in for residents and offices at `/signin`: [page](../src/app/%28auth%29/signin/page.tsx), [form](../src/components/LoginForm.tsx). Demo accounts sign in with one tap. `/staff/login` redirects there: [old address](../src/app/%28staff%29/staff/login/page.tsx).
 - Clients: [server](../src/lib/supabase/server.ts), [browser](../src/lib/supabase/browser.ts)
 - A login can act only if it has a row in the `profiles` table.
 

@@ -1,11 +1,10 @@
 // FEATURE: resident-dashboard | OWNER: Nizon | STATUS: built (demo data)
 import Link from "next/link";
-import { LogOut, PlusCircle } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 import { ReportRow } from "@/components/ReportRow";
 import { getDemoStore } from "@/lib/demo/store";
 import { existingDeviceHash, requireResident } from "@/lib/demo/session";
 import { getT } from "@/lib/i18n/server";
-import { logout } from "@/app/(staff)/staff/actions";
 
 // The resident's own page. It lists reports filed from this phone by its scrambled device code, so
 // Takda still keeps no name, number or account details (CLAUDE.md rule 5).
@@ -23,12 +22,6 @@ export default async function ResidentDashboardPage() {
           <h1 className="text-4xl font-semibold md:text-5xl">{t("me.title")}</h1>
           <p className="mt-2 text-lg text-soft">{t("me.lede")}</p>
         </div>
-        <form action={logout}>
-          <button type="submit" className="btn btn-quiet">
-            <LogOut aria-hidden="true" size={18} />
-            {t("staff.signOut")}
-          </button>
-        </form>
       </header>
 
       <dl className="grid grid-cols-2 gap-x-4 border-y-2 border-ink py-3 md:max-w-md">

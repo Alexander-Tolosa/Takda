@@ -1,15 +1,10 @@
 // FEATURE: staff-login | OWNER: Alexander | STATUS: built (demo data)
-import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/LoginForm";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, DEMO_RESIDENT } from "@/lib/demo/store";
-import { getRole } from "@/lib/demo/session";
 import { getT } from "@/lib/i18n/server";
 
 // One door for residents and offices. Each account lands on its own dashboard.
 export default async function SignInPage() {
-  const role = await getRole();
-  if (role === "staff") redirect("/staff");
-  if (role === "resident") redirect("/me");
   const { t } = await getT();
   return (
     <div className="mx-auto max-w-5xl space-y-8">

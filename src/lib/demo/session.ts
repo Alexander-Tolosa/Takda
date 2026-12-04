@@ -34,11 +34,16 @@ export async function requireResident(): Promise<void> {
 }
 
 export async function signInResident(): Promise<void> {
-  (await cookies()).set(RESIDENT_COOKIE, "demo-resident", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 8 });
+  const jar = await cookies();
+  // One account at a time: choosing another demo account replaces the previous one.
+  jar.delete(STAFF_COOKIE);
+  jar.set(RESIDENT_COOKIE, "demo-resident", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 8 });
 }
 
 export async function signInStaff(account: StaffAccount): Promise<void> {
-  (await cookies()).set(STAFF_COOKIE, account.id, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 8 });
+  const jar = await cookies();
+  jar.delete(RESIDENT_COOKIE);
+  jar.set(STAFF_COOKIE, account.id, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 8 });
 }
 
 export async function signOutStaff(): Promise<void> {
