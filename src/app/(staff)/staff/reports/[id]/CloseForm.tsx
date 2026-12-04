@@ -11,12 +11,22 @@ import { closeReport } from "../../actions";
 export function CloseForm({ id, needsBefore }: { id: string; needsBefore: boolean }) {
   const t = useT();
   const [confirming, setConfirming] = useState(false);
+  // Closing needs the after photo, so the button waits for it instead of failing after two taps.
+  const [hasAfter, setHasAfter] = useState(false);
 
   return (
     <form action={closeReport} className="space-y-4">
       <input type="hidden" name="id" value={id} />
       <p className="help">{t("action.close.help")}</p>
-      <PhotoField name="after" label={t("action.close.after")} />
+      <PhotoField
+        name="after"
+        label={t("action.close.after")}
+        onPicked={() => setHasAfter(true)}
+        onRemoved={() => {
+          setHasAfter(false);
+          setConfirming(false);
+        }}
+      />
       {needsBefore ? <PhotoField name="before" label={t("action.close.before")} /> : null}
 
       {confirming ? (
@@ -30,9 +40,22 @@ export function CloseForm({ id, needsBefore }: { id: string; needsBefore: boolea
           </button>
         </div>
       ) : (
-        <button type="button" className="btn btn-primary w-full sm:w-auto" onClick={() => setConfirming(true)}>
-          {t("action.close.button")}
-        </button>
+        <div className="space-y-2">
+          <button
+            type="button"
+            className="btn btn-primary w-full sm:w-auto"
+            disabled={!hasAfter}
+            aria-describedby="close-need-photo"
+            onClick={() => setConfirming(true)}
+          >
+            {t("action.close.button")}
+          </button>
+          {!hasAfter ? (
+            <p id="close-need-photo" className="help">
+              {t("action.close.needPhoto")}
+            </p>
+          ) : null}
+        </div>
       )}
     </form>
   );

@@ -2,8 +2,9 @@
 @import "leaflet/dist/leaflet.css";
 
 /* Design tokens. Colours, fonts and spacing come from here, never from a component.
-   Direction: "River Map". A sea-glass wall, a deep river teal for the clock hand, the main action
-   and "Fixed", soft rounded cards, and a map that carries the board.
+   Colours: the "River Map" palette. A sea-glass wall, a deep river teal for the clock hand, the main
+   action and "Fixed". Layout and type follow a national service page (after e.gov.ph): gently rounded
+   controls, Lexend headings over Public Sans text.
    Status: amber "Received", mid-teal "Acknowledged", deep teal "Fixed". Received is the only warm
    colour; red (brick) is kept for hazards and errors only.
    Contrast on the wall/paper surfaces: ink 13+, soft 6.2+, river 9+, brick 5+ (all AA).
@@ -12,7 +13,7 @@
 @theme {
   --color-wall: #e8f1f0;
   --color-paper: #ffffff;
-  /* Text on the strong fills (river, slate, brick, ink). Pure white keeps AA on all of them. */
+  /* Text on the strong fills (river, slate, moss, brick, ink). Pure white keeps AA on all of them. */
   --color-on-strong: #fff;
   --color-ink: #0b2e33;
   --color-soft: #3c5c60;
@@ -34,15 +35,15 @@
   /* Transitional: marigold is retired in favour of ochre. */
   --color-marigold: var(--color-ochre);
   --color-marigold-tint: var(--color-ochre-tint);
-  /* Moss is retired: "Fixed" is the river teal now. The names stay so existing classes keep working. */
+  /* Moss is retired: "Fixed" is the river teal. The names stay so existing classes keep working. */
   --color-moss: var(--color-river);
   --color-moss-deep: var(--color-river-deep);
   --color-moss-tint: var(--color-river-tint);
   --color-brick: #b3342b;
   --color-brick-tint: #f6dcd9;
 
-  --radius-control: 1rem;
-  --radius-card: 1.125rem;
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
 
   --text-clock: clamp(2.5rem, 11vw, 5.5rem);
 
@@ -50,8 +51,8 @@
 }
 
 @theme inline {
-  --font-display: var(--font-bricolage), system-ui, sans-serif;
-  --font-body: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-lexend), system-ui, sans-serif;
+  --font-body: var(--font-sans), system-ui, sans-serif;
 }
 
 @layer base {
@@ -77,9 +78,9 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
   a {
@@ -90,7 +91,7 @@
   :focus-visible {
     outline: 3px solid var(--color-cobalt);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: var(--radius-control);
   }
   button,
   [role="button"],
@@ -166,13 +167,14 @@
     border-color: var(--color-ink);
     color: var(--color-paper);
   }
+  /* An outline in the main blue, so the one filled blue button on a screen stays the main action. */
   .btn-quiet {
     background: var(--color-paper);
-    color: var(--color-ink);
+    border-color: var(--color-river);
+    color: var(--color-river);
   }
   .btn-quiet:hover:not(:disabled) {
-    background: var(--color-ink);
-    color: var(--color-paper);
+    background: var(--color-river-tint);
   }
   .btn-danger {
     background: var(--color-brick);
@@ -256,7 +258,7 @@
     min-height: 1.75rem;
     align-items: center;
     gap: 0.375rem;
-    border-radius: 9999px;
+    border-radius: var(--radius-control);
     padding: 0.125rem 0.75rem;
     font-size: 0.875rem;
     font-weight: 700;
@@ -290,7 +292,7 @@
   @media (max-width: 40rem) {
     .tabs {
       padding-inline-end: 2rem;
-      mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+      mask-image: linear-gradient(to right, var(--color-ink) calc(100% - 3rem), transparent);
     }
   }
   .tab {
@@ -298,7 +300,7 @@
     min-height: 2.75rem;
     align-items: center;
     gap: 0.5rem;
-    border-radius: 9999px;
+    border-radius: var(--radius-control);
     background: var(--color-paper);
     padding: 0 0.875rem;
     font-weight: 600;
@@ -333,29 +335,29 @@
   .toggle {
     display: inline-flex;
     border: 2px solid var(--color-ink);
-    border-radius: 9999px;
+    border-radius: var(--radius-control);
   }
   .toggle .btn {
     border: 0;
     border-radius: 0;
   }
   .toggle li:first-child .btn {
-    border-radius: 9999px 0 0 9999px;
+    border-radius: var(--radius-control) 0 0 var(--radius-control);
   }
   .toggle li:last-child .btn {
-    border-radius: 0 9999px 9999px 0;
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
   }
   .toggle li + li .btn {
     border-left: 2px solid var(--color-ink);
   }
 
   .clock-digits {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
 }
 

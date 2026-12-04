@@ -23,7 +23,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
 
   return (
     <article className="space-y-8">
-      <Link href="/" className="inline-flex min-h-11 items-center gap-1 font-bold">
+      <Link href="/board" className="inline-flex min-h-11 items-center gap-1 font-bold">
         <ArrowLeft aria-hidden="true" size={18} />
         {t("detail.back")}
       </Link>

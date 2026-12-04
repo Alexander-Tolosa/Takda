@@ -37,7 +37,7 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
     if (nextStatus) query.set("status", nextStatus);
     if (nextView === "map") query.set("view", "map");
     const text = query.toString();
-    return text ? `/?${text}` : "/";
+    return text ? `/board?${text}` : "/board";
   };
 
   const pins: MapPin[] = reports.map((report) => ({
@@ -108,7 +108,7 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
           <p className="text-lg">{t("board.empty")}</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             {barangayId || status ? (
-              <Link href="/" className="btn btn-quiet">
+              <Link href="/board" className="btn btn-quiet">
                 {t("board.clear")}
               </Link>
             ) : null}

@@ -24,6 +24,17 @@ export type StaffAccount = {
   barangay_id: string | null;
 };
 export type BoardReport = PublicReport & { barangay_name: string; confirmations: number };
+export type ActivityItem = {
+  id: number;
+  report_id: string;
+  kind: "acknowledged" | "fixed" | "referred_out" | "referred_in";
+  category: PublicReport["category"];
+  barangay_name: string;
+  // The other responder in a referral; null for acknowledge and close.
+  other: Responder | null;
+  public_note: string | null;
+  created_at: string;
+};
 export type StoreErrorCode =
   | "not_found"
   | "not_held"
@@ -60,6 +71,10 @@ export const DEMO_ACCOUNTS: readonly StaffAccount[] = [
   { id: "demo-electric", email: "electric@takda.test", name: "Electric utility", responder: "electric_utility", barangay_id: null },
   { id: "demo-water", email: "water@takda.test", name: "Water utility", responder: "water_utility", barangay_id: null },
 ];
+
+// A demo resident. Residents are still anonymous: this sign-in only opens a page that lists the
+// reports filed from this phone, and stores no name or number.
+export const DEMO_RESIDENT = { id: "demo-resident", email: "resident@takda.test", name: "Resident demo" } as const;
 
 type Row = {
   id: string;
@@ -198,6 +213,53 @@ export function createDemoStore({ now = Date.now, seed = true }: { now?: () => n
         .sort((a, b) => (a.status === "fixed" ? 1 : 0) - (b.status === "fixed" ? 1 : 0) || b.age_seconds - a.age_seconds);
     },
 
+    // Open reports that another responder passed to this account and that it still holds.
+    listReferredIn(account: StaffAccount): BoardReport[] {
+      const passedIn = new Set(
+        events.filter((event) => event.kind === "referred" && event.to_responder === account.responder).map((event) => event.report_id),
+      );
+      return store.listHeld(account).filter((report) => report.status !== "fixed" && passedIn.has(report.id));
+    },
+
+    // The four numbers on the office dashboard. They count this office's own reports only and are
+    // never compared with another office (CLAUDE.md rule 11).
+    officeSummary(account: StaffAccount): { needsAction: number; open: number; closedThisWeek: number; passedOnThisWeek: number } {
+      const since = now() - 7 * 24 * HOUR;
+      const held = [...roots()].filter((row) => holds(account, row));
+      const activity = store.activity(account, 500);
+      return {
+        needsAction: held.filter((row) => row.status === "received").length,
+        open: held.filter((row) => row.status !== "fixed").length,
+        closedThisWeek: held.filter((row) => row.fixed_ms !== null && row.fixed_ms >= since).length,
+        passedOnThisWeek: activity.filter((item) => item.kind === "referred_out" && Date.parse(item.created_at) >= since).length,
+      };
+    },
+
+    // This office's own history, newest first, built from the append-only events. Events do not name
+    // a person, so the log names the office. The holder at the time of an event is found by replaying
+    // the referrals, because a report may have moved since.
+    activity(account: StaffAccount, limit = 50): ActivityItem[] {
+      const items: ActivityItem[] = [];
+      for (const event of events) {
+        if (event.kind === "filed" || event.kind === "merged") continue;
+        const row = rows.get(event.report_id);
+        if (!row) continue;
+        const inScope = (holder: Responder) => holder === account.responder && (holder !== "barangay" || account.barangay_id === row.barangay_id);
+        const base = { id: event.id, report_id: row.id, category: row.category, barangay_name: barangayName(row.barangay_id), created_at: iso(event.created_ms) };
+        if (event.kind === "referred") {
+          if (event.from_responder && inScope(event.from_responder)) items.push({ ...base, kind: "referred_out", other: event.to_responder, public_note: event.public_note });
+          else if (event.to_responder && inScope(event.to_responder)) items.push({ ...base, kind: "referred_in", other: event.from_responder, public_note: event.public_note });
+          continue;
+        }
+        let holder: Responder = defaultResponder(row.category);
+        for (const move of events) {
+          if (move.report_id === row.id && move.kind === "referred" && move.created_ms <= event.created_ms && move.to_responder) holder = move.to_responder;
+        }
+        if (inScope(holder)) items.push({ ...base, kind: event.kind, other: null, public_note: null });
+      }
+      return items.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, limit);
+    },
+
     getReport(id: string): BoardReport | null {
       const row = rows.get(id);
       return row ? toBoard(row) : null;
@@ -290,6 +352,17 @@ export function createDemoStore({ now = Date.now, seed = true }: { now?: () => n
         if (middle !== null) result.push({ category, medianDays: Math.round(middle * 10) / 10, count: days.length });
       }
       return result;
+    },
+
+    // Reports filed from one phone, each shown once as the open report it joined.
+    listByDevice(deviceHash: string): BoardReport[] {
+      const ids = new Set<string>();
+      for (const row of rows.values()) if (row.device_hash === deviceHash) ids.add(row.duplicate_of ?? row.id);
+      return sortBoard([...ids].flatMap((id) => (rows.has(id) ? [toBoard(rows.get(id) as Row)] : [])));
+    },
+
+    findResident(email: string, password: string): boolean {
+      return password === DEMO_PASSWORD && email.trim().toLowerCase() === DEMO_RESIDENT.email;
     },
 
     findAccount(email: string, password: string): StaffAccount | null {
@@ -415,13 +488,13 @@ function seedDemoReports(rows: Map<string, Row>, events: EventRow[], now: () => 
 }
 
 declare global {
-  var __takdaDemoStoreV3: DemoStore | undefined;
+  var __takdaDemoStoreV5: DemoStore | undefined;
 }
 
 // One store per server process. globalThis keeps it across hot reloads in development.
 // Bump the V number when the store's functions change shape, or a running dev server keeps
 // serving the old object and the new code calls methods that return the old data.
 export function getDemoStore(): DemoStore {
-  globalThis.__takdaDemoStoreV3 ??= createDemoStore();
-  return globalThis.__takdaDemoStoreV3;
+  globalThis.__takdaDemoStoreV5 ??= createDemoStore();
+  return globalThis.__takdaDemoStoreV5;
 }

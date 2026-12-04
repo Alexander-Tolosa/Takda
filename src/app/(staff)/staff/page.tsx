@@ -1,28 +1,48 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { Eye } from "lucide-react";
 import { ReferForm } from "@/components/ReferForm";
 import { ReportRow } from "@/components/ReportRow";
-import { STATUS_LABEL_KEY } from "@/components/StatusStamp";
+import { SubmitButton } from "@/components/SubmitButton";
 import { getDemoStore } from "@/lib/demo/store";
 import { requireStaff } from "@/lib/demo/session";
+import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
-import { ReportStatus } from "@/lib/schemas/report";
 import { flashMessage } from "./act";
-import { logout } from "./actions";
+import { acknowledgeReport } from "./actions";
+
+type Tab = "todo" | "referred" | "done";
+
+const TABS: { value: Tab; label: DictionaryKey }[] = [
+  { value: "todo", label: "staff.tab.todo" },
+  { value: "referred", label: "staff.tab.referred" },
+  { value: "done", label: "staff.tab.done" },
+];
+
+// Counts for this office only. Takda never compares offices with each other (CLAUDE.md rule 11).
+const SUMMARY: { key: "needsAction" | "open" | "closedThisWeek" | "passedOnThisWeek"; label: DictionaryKey }[] = [
+  { key: "needsAction", label: "staff.sum.needs" },
+  { key: "open", label: "staff.sum.open" },
+  { key: "closedThisWeek", label: "staff.sum.closed" },
+  { key: "passedOnThisWeek", label: "staff.sum.passed" },
+];
 
 export default async function StaffDashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; flash?: string }>;
+  searchParams: Promise<{ tab?: string; flash?: string }>;
 }) {
   const staff = await requireStaff();
   const { t } = await getT();
   const params = await searchParams;
-  const parsed = ReportStatus.safeParse(params.status);
-  const status = parsed.success ? parsed.data : undefined;
+  // An unknown tab falls back to the to-do list.
+  const tab: Tab = params.tab === "referred" || params.tab === "done" ? params.tab : "todo";
   const flash = flashMessage(params.flash);
-  const reports = getDemoStore().listHeld(staff, status);
+  const store = getDemoStore();
+  const summary = store.officeSummary(staff);
+  const referredIn = store.listReferredIn(staff);
+  const held = store.listHeld(staff);
+  const reports = tab === "referred" ? referredIn : tab === "done" ? held.filter((r) => r.status === "fixed") : held.filter((r) => r.status !== "fixed");
 
   return (
     <div className="space-y-6">
@@ -32,13 +52,8 @@ export default async function StaffDashboardPage({
           <p className="mt-1 text-soft">
             {t("staff.signedIn", { name: staff.name })} · {t("staff.oldest")}
           </p>
+          <p className="mt-1 max-w-prose text-soft">{t(`staff.scope.${staff.responder}`, { name: staff.name })}</p>
         </div>
-        <form action={logout}>
-          <button type="submit" className="btn btn-quiet">
-            <LogOut aria-hidden="true" size={18} />
-            {t("staff.signOut")}
-          </button>
-        </form>
       </header>
 
       {flash ? (
@@ -50,17 +65,22 @@ export default async function StaffDashboardPage({
         </p>
       ) : null}
 
-      <nav aria-label={t("board.counts")}>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-y-2 border-ink py-3 md:grid-cols-4">
+        {SUMMARY.map(({ key, label }) => (
+          <div key={key}>
+            <dt className="text-sm font-bold text-soft">{t(label)}</dt>
+            <dd className="clock-digits text-3xl">{summary[key]}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <nav aria-label={t("staff.tabs")}>
         <ul className="flex flex-wrap gap-2">
-          <li>
-            <Link href="/staff" aria-current={!status ? "true" : undefined} className={`btn ${!status ? "btn-selected" : "btn-quiet"}`}>
-              {t("common.all")}
-            </Link>
-          </li>
-          {ReportStatus.options.map((value) => (
+          {TABS.map(({ value, label }) => (
             <li key={value}>
-              <Link href={`/staff?status=${value}`} aria-current={status === value ? "true" : undefined} className={`btn ${status === value ? "btn-selected" : "btn-quiet"}`}>
-                {t(STATUS_LABEL_KEY[value])}
+              <Link href={value === "todo" ? "/staff" : `/staff?tab=${value}`} aria-current={tab === value ? "true" : undefined} className={`btn ${tab === value ? "btn-selected" : "btn-quiet"}`}>
+                {t(label)}
+                {value === "referred" ? <span className="clock-digits text-lg">{referredIn.length}</span> : null}
               </Link>
             </li>
           ))}
@@ -68,11 +88,25 @@ export default async function StaffDashboardPage({
       </nav>
 
       {reports.length === 0 ? (
-        <p className="border-2 border-dashed border-ink p-8 text-center text-lg">{t("staff.empty")}</p>
+        <p className="border-2 border-dashed border-ink p-8 text-center text-lg">{t(tab === "referred" ? "staff.empty.referred" : "staff.empty")}</p>
       ) : (
+        <>
+        {/* The row forms carry h3s, so the list needs an h2 above them to keep the heading order. */}
+        <h2 className="sr-only">{t(TABS.find((x) => x.value === tab)?.label ?? "staff.tabs")}</h2>
         <ul className="ledger">
           {reports.map((report) => (
             <ReportRow key={`${report.id}:${report.age_seconds}`} report={report} t={t} href={`/staff/reports/${report.id}`}>
+              {/* The first job is one tap here; closing needs photos, so it stays on the report page. */}
+              {report.status === "received" ? (
+                <form action={acknowledgeReport} className="px-1 pb-2 sm:px-3">
+                  <input type="hidden" name="id" value={report.id} />
+                  <input type="hidden" name="back" value="dashboard" />
+                  <SubmitButton className="btn btn-primary" pendingLabel={t("action.sending")}>
+                    <Eye aria-hidden="true" size={20} />
+                    {t("staff.ack")}
+                  </SubmitButton>
+                </form>
+              ) : null}
               {/* Passing a report on is the less common step, so it stays folded under the row. */}
               {report.status !== "fixed" ? (
                 <details className="px-1 pb-4 sm:px-3">
@@ -87,6 +121,7 @@ export default async function StaffDashboardPage({
             </ReportRow>
           ))}
         </ul>
+        </>
       )}
     </div>
   );

@@ -2,28 +2,42 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getDemoStore } from "@/lib/demo/store";
-import { signInStaff, signOutStaff } from "@/lib/demo/session";
+import { DEMO_PASSWORD, getDemoStore } from "@/lib/demo/store";
+import { signInResident, signInStaff, signOutStaff } from "@/lib/demo/session";
 import { PhotoData } from "@/lib/schemas/photo";
 import { act, formText } from "./act";
 
 export type LoginState = { error: boolean };
 
 export async function login(_previous: LoginState, formData: FormData): Promise<LoginState> {
-  const account = getDemoStore().findAccount(formText(formData, "email"), formText(formData, "password"));
-  if (!account) return { error: true };
-  await signInStaff(account);
-  redirect("/staff");
+  const store = getDemoStore();
+  // A demo button sends only the account; the server supplies the demo password.
+  const demo = formText(formData, "demo");
+  const email = demo || formText(formData, "email");
+  const password = demo ? DEMO_PASSWORD : formText(formData, "password");
+  const account = store.findAccount(email, password);
+  if (account) {
+    await signInStaff(account);
+    redirect("/staff");
+  }
+  // redirect() throws, so each branch above ends the function.
+  if (store.findResident(email, password)) {
+    await signInResident();
+    redirect("/me");
+  }
+  return { error: true };
 }
 
 export async function logout(): Promise<void> {
   await signOutStaff();
-  redirect("/staff/login");
+  redirect("/signin");
 }
 
 export async function acknowledgeReport(formData: FormData): Promise<void> {
   const id = formText(formData, "id");
-  await act(id, "acknowledged", (staff) => getDemoStore().acknowledge(staff, id));
+  // The row button asks to return to the list; the report page button stays on the report.
+  const back = formText(formData, "back") === "dashboard" ? "dashboard" : "report";
+  await act(id, "acknowledged", (staff) => getDemoStore().acknowledge(staff, id), back);
 }
 
 export async function closeReport(formData: FormData): Promise<void> {

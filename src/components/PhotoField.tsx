@@ -23,8 +23,10 @@ export function PhotoField({
   picker = true,
   location = false,
   onPicked,
+  onRemoved,
 }: {
   onPicked?: () => void;
+  onRemoved?: () => void;
   name: string;
   label: string;
   error?: DictionaryKey;
@@ -173,6 +175,7 @@ export function PhotoField({
     setInApp(false);
     setFix(null);
     setProblem(null);
+    onRemoved?.();
   }
 
   const shown = problem ?? error;
@@ -240,7 +243,7 @@ export function PhotoField({
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
           tabIndex={-1}
-          aria-hidden="true"
+          aria-label={t("report.photo.choose")}
           onChange={(event) => void pick(event.target.files?.[0])}
         />
       ) : (
@@ -252,7 +255,7 @@ export function PhotoField({
           capture="environment"
           className="sr-only"
           tabIndex={-1}
-          aria-hidden="true"
+          aria-label={t("report.photo.nativeCamera")}
           onChange={(event) => void pick(event.target.files?.[0], true)}
         />
       )}
