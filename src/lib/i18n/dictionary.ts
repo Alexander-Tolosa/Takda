@@ -89,6 +89,14 @@ const en = {
   "detail.photo.noBefore": "The resident did not add a before photo.",
   "detail.photo.sample": "Sample photo for the demo",
   "detail.location": "Location",
+  "detail.farFromPin":
+    "The pin is far from the centre of the barangay the resident chose. Check where the problem really is before closing.",
+  "detail.photoNotInApp":
+    "This photo came from the file picker, not the in-app camera. Check that it shows the problem.",
+  "detail.photoNearPin": "The camera's location matched the pin, within {n} m.",
+  "detail.photoFarFromPin":
+    "The camera was {n} m from the pin. Check that the photo shows the same place before closing.",
+  "detail.photoNoLocation": "The camera did not give its location. Check that the photo shows the problem.",
   "detail.note": "Note from the resident",
   "detail.notFound": "We could not find that report.",
   "event.filed": "Report received",
@@ -124,7 +132,20 @@ const en = {
   "report.photo.add": "Take or choose a photo",
   "report.photo.change": "Change photo",
   "report.photo.remove": "Remove photo",
+  "report.photo.take": "Take a photo",
+  "report.photo.retake": "Take another photo",
+  "report.photo.choose": "Choose a photo",
+  "report.photo.starting": "Opening the camera...",
+  "report.photo.camera": "Camera",
+  "report.photo.shutter": "Take the photo",
+  "report.photo.close": "Close the camera",
+  "report.photo.noCamera": "The camera did not open. Choose a photo instead.",
+  "report.photo.noCameraNoPicker":
+    "The camera did not open. Allow the camera for this site, then tap Open the phone's camera.",
+  "report.photo.nativeCamera": "Open the phone's camera",
   "report.photo.help": "Your phone shrinks the photo before sending, so it works on a slow connection.",
+  "report.photo.helpLocation":
+    "Your phone shrinks the photo before sending. It also notes how far the camera was from your pin.",
   "report.photo.working": "Preparing photo...",
   "report.photo.badType": "Use a JPG, PNG or WebP photo.",
   "report.photo.tooBig": "That photo is over 15 MB. Choose a smaller one.",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { distanceMeters, inIloilo } from "./geo";
+import { distanceMeters, farFromPin, inIloilo } from "./geo";
 
 describe("inIloilo", () => {
   it("accepts a pin in the city and rejects pins outside the box", () => {
@@ -30,5 +30,19 @@ describe("distanceMeters", () => {
     const a = { lat: 10.7, lng: 122.5 };
     const b = { lat: 10.75, lng: 122.6 };
     expect(distanceMeters(a, b)).toBeCloseTo(distanceMeters(b, a), 6);
+  });
+});
+
+describe("farFromPin", () => {
+  const centre = { lat: 10.695, lng: 122.545 }; // Calumpang
+
+  it("leaves a pin near the barangay centre unflagged", () => {
+    expect(farFromPin({ lat: 10.698, lng: 122.545 }, centre)).toBe(false);
+  });
+
+  it("flags a pin about a kilometre away, which is still inside Iloilo City", () => {
+    const pin = { lat: 10.705, lng: 122.545 };
+    expect(inIloilo(pin)).toBe(true);
+    expect(farFromPin(pin, centre)).toBe(true);
   });
 });

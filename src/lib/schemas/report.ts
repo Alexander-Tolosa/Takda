@@ -48,6 +48,14 @@ export const PublicReport = z.object({
   before_photo: z.string().nullable(),
   after_photo: z.string().nullable(),
   age_seconds: z.number().int().nonnegative(),
+  // Stored at filing, when the pin is far from the centre of the barangay the resident chose.
+  // Staff see a warning; the report is never blocked and the clock never waits.
+  far_from_pin: z.boolean(),
+  // False when the in-app camera did not open and the resident used the file picker instead.
+  photo_in_app: z.boolean(),
+  // Metres between the camera's position at the shutter and the pin, when the camera gave a
+  // usable fix. Staff see a hint; the report is never blocked and the coordinates are not kept.
+  photo_distance_m: z.number().int().nonnegative().nullable(),
 });
 export type PublicReport = z.infer<typeof PublicReport>;
 

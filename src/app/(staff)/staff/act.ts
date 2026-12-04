@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { StoreError, type StaffAccount } from "@/lib/demo/store";
+import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { requireStaff } from "@/lib/demo/session";
 
 export const formText = (formData: FormData, name: string): string => {
@@ -10,9 +11,34 @@ export const formText = (formData: FormData, name: string): string => {
   return typeof value === "string" ? value : "";
 };
 
-// Runs a store change as the signed-in account, then returns to the report with a message.
+// The address carries only a short code; the words come from the dictionary.
+const MESSAGES: Record<string, DictionaryKey> = {
+  acknowledged: "flash.acknowledged",
+  fixed: "flash.fixed",
+  referred: "flash.referred",
+  "error.not_found": "error.not_found",
+  "error.not_held": "error.not_held",
+  "error.bad_transition": "error.bad_transition",
+  "error.photo_required": "error.photo_required",
+  "error.note_required": "error.note_required",
+  "error.same_responder": "error.same_responder",
+  "error.fixed": "error.fixed",
+};
+
+// An unknown code still shows a sentence, never the raw code from the address.
+export function flashMessage(code: string | undefined): { key: DictionaryKey; isError: boolean } | null {
+  if (!code) return null;
+  return { key: MESSAGES[code] ?? "error.generic", isError: code.startsWith("error.") };
+}
+
+// Runs a store change as the signed-in account, then returns to the page the form was on with a message.
 // Every rule (holder, order, proof, note) is enforced in the store, never only in the form.
-export async function act(id: string, done: "acknowledged" | "fixed" | "referred", run: (staff: StaffAccount) => void): Promise<never> {
+export async function act(
+  id: string,
+  done: "acknowledged" | "fixed" | "referred",
+  run: (staff: StaffAccount) => void,
+  back: "dashboard" | "report" = "report",
+): Promise<never> {
   const staff = await requireStaff();
   let outcome: string = done;
   try {
@@ -23,5 +49,5 @@ export async function act(id: string, done: "acknowledged" | "fixed" | "referred
   }
   revalidatePath("/", "layout");
   // redirect() throws by design, so it stays outside the try block.
-  redirect(`/staff/reports/${id}?flash=${outcome}`);
+  redirect(`${back === "dashboard" ? "/staff" : `/staff/reports/${id}`}?flash=${outcome}`);
 }

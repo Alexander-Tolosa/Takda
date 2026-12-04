@@ -133,6 +133,7 @@ describe("guards that hold even for the server", () => {
     "barangay_id = null",
     "device_hash = 'other'",
     "before_photo = 'swapped.jpg'",
+    "photo_distance_m = 500",
   ])("cannot rewrite what was filed: %s", async (set) => {
     const id = await fileReport(db, barangay);
     await expect(serverUpdate(id, set)).rejects.toThrow(/cannot be changed/);

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getDemoStore, StoreError } from "@/lib/demo/store";
 import { currentDeviceHash } from "@/lib/demo/session";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
+import { distanceMeters } from "@/lib/rules/geo";
 import { PhotoData } from "@/lib/schemas/photo";
 import { ReportInput } from "@/lib/schemas/report";
 
@@ -30,6 +31,15 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
     lng,
   });
   const photo = PhotoData.safeParse(text(formData, "photo"));
+  // A photo takes the in-app camera when it opened, the file picker when it did not. Either way the
+  // report is accepted; staff see which one was used.
+  const photoInApp = text(formData, "photoInApp") === "1";
+  // The camera's own position at the shutter, when the browser gave one. It is only compared
+  // with the pin: the coordinates are thrown away and the distance is kept for staff.
+  const photoLat = Number.parseFloat(text(formData, "photoLat"));
+  const photoLng = Number.parseFloat(text(formData, "photoLng"));
+  const fromCamera =
+    Number.isFinite(photoLat) && Math.abs(photoLat) <= 90 && Number.isFinite(photoLng) && Math.abs(photoLng) <= 180;
 
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
@@ -43,9 +53,12 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
   if (!photo.success) errors.photo = "error.photo";
   if (!parsed.success || !photo.success || Object.keys(errors).length > 0) return { errors };
 
+  // How far the camera was from the pin, in whole metres. Null when the camera gave no location.
+  const photoDistance = fromCamera ? Math.round(distanceMeters({ lat: photoLat, lng: photoLng }, parsed.data)) : null;
+
   let outcome: { id: string; mergedInto: string | null };
   try {
-    outcome = getDemoStore().file(parsed.data, await currentDeviceHash(), photo.data);
+    outcome = getDemoStore().file(parsed.data, await currentDeviceHash(), photo.data, photoInApp, photoDistance);
   } catch (error) {
     if (error instanceof StoreError && error.code === "rate_limited") return { errors: { form: "error.rate_limited" } };
     // Anything else is a bug, not a user mistake: let Next.js show its error page and log it.

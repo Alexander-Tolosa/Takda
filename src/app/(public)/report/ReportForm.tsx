@@ -181,7 +181,14 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
 
       <fieldset id="f-photo" tabIndex={-1} className="space-y-3">
         <legend className="font-display text-2xl font-semibold"><span className="block font-body text-sm font-bold text-soft">{t("report.stepOf", { n: 3 })}</span>{t("report.step3")}</legend>
-        <PhotoField name="photo" label={t("report.photo.add")} error={errors.photo} onPicked={() => clear("photo")} />
+        <PhotoField
+          name="photo"
+          label={t("report.photo.take")}
+          error={errors.photo}
+          picker={false}
+          location
+          onPicked={() => clear("photo")}
+        />
       </fieldset>
 
       <fieldset className="space-y-3">

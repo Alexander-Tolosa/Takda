@@ -10,6 +10,18 @@ export class PhotoError extends Error {
   }
 }
 
+// One frame from the in-app camera, shrunk and encoded exactly like a chosen file.
+export function prepareFrame(source: HTMLVideoElement): string {
+  const { width, height } = fitWithin(source.videoWidth, source.videoHeight);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new PhotoError("failed");
+  context.drawImage(source, 0, 0, width, height);
+  return canvas.toDataURL("image/jpeg", 0.78);
+}
+
 export async function preparePhoto(file: File): Promise<string> {
   const check = checkPhoto(file);
   if (check !== "ok") throw new PhotoError(check);

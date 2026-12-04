@@ -45,6 +45,12 @@ describe("filing", () => {
     expect(store.getEvents(id).map((event) => event.kind)).toEqual(["filed"]);
   });
 
+  it("keeps how far the camera was from the pin, for staff to check", () => {
+    const near = store.file(input(), "device-1", "photo-data", true, 18);
+    expect(store.getReport(near.id)?.photo_distance_m).toBe(18);
+    expect(store.getReport(file().id)?.photo_distance_m).toBeNull();
+  });
+
   it("links a same-category report within 30 m to the open one, as a confirmation", () => {
     const first = file();
     const second = file({ lat: 10.72015 }, "device-2");

@@ -1,17 +1,27 @@
 "use client";
 // FEATURE: photos | OWNER: Nizon | STATUS: built (demo data)
-import { useId, useRef, useState } from "react";
-import { Camera, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Camera, ImageUp, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
-import { PhotoError, preparePhoto } from "@/lib/photos/preparePhoto";
+import { PhotoError, prepareFrame, preparePhoto } from "@/lib/photos/preparePhoto";
+import { PHOTO_MAX_ACCURACY_METERS } from "@/lib/rules/geo";
 
 // Picks a photo, shrinks it in the browser, and puts the result in a hidden field for the form.
+// The in-app camera comes first. The file picker is the fallback when a phone has no camera or
+// the resident says no: the report still goes through, and staff see which one was used.
+// `picker` is off on the resident's report form, which uses the camera only. `location` asks
+// the browser where it is at the shutter, so staff can compare that with the pin.
+// The in-app camera needs a secure page (https or localhost). When it cannot start, the
+// resident's own camera app opens through a `capture` input, so no report is stuck without
+// a photo on a phone that only has its camera app to offer.
 export function PhotoField({
   name,
   label,
   error,
   required = true,
+  picker = true,
+  location = false,
   onPicked,
 }: {
   onPicked?: () => void;
@@ -19,20 +29,133 @@ export function PhotoField({
   label: string;
   error?: DictionaryKey;
   required?: boolean;
+  picker?: boolean;
+  location?: boolean;
 }) {
   const t = useT();
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
+  const nativeInput = useRef<HTMLInputElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const shutter = useRef<HTMLButtonElement>(null);
+  const stream = useRef<MediaStream | null>(null);
   const [data, setData] = useState("");
+  const [inApp, setInApp] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  // The phone's own camera app is the fallback when the browser camera cannot start.
+  const [native, setNative] = useState(false);
   const [problem, setProblem] = useState<DictionaryKey | null>(null);
+  // The browser's own position, read at the shutter. It is a hint for staff, not a block.
+  const [fix, setFix] = useState<{ lat: number; lng: number } | null>(null);
 
-  async function pick(file: File | undefined) {
+  // A closed tab must never leave the camera on.
+  useEffect(() => {
+    return () => {
+      stream.current?.getTracks().forEach((track) => track.stop());
+      stream.current = null;
+    };
+  }, []);
+
+  // The preview starts only once the dialog is on screen and the stream exists.
+  useEffect(() => {
+    const element = video.current;
+    if (!cameraOpen || !element || !stream.current) return;
+    element.srcObject = stream.current;
+    shutter.current?.focus();
+    void element.play().catch(() => setProblem("report.photo.failed"));
+  }, [cameraOpen]);
+
+  function closeCamera() {
+    stream.current?.getTracks().forEach((track) => track.stop());
+    stream.current = null;
+    setCameraOpen(false);
+  }
+
+  // The browser's position when the shutter is pressed. A coarse fix (a laptop on Wi-Fi) says
+  // little about where the photo was taken, so it is not sent; no fix means staff see no location.
+  function locate() {
+    if (!location || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (coords.accuracy > PHOTO_MAX_ACCURACY_METERS) return;
+        setFix({ lat: coords.latitude, lng: coords.longitude });
+      },
+      // A refused or failed lookup only means there is no location to send.
+      undefined,
+      { enableHighAccuracy: true, maximumAge: 60_000, timeout: 10_000 },
+    );
+  }
+
+  // Opens the phone's camera app. A `capture` input is not the gallery, so this stays a camera.
+  function openNativeCamera() {
+    setProblem(null);
+    locate();
+    nativeInput.current?.click();
+  }
+
+  async function openCamera() {
+    setProblem(null);
+    setNative(false);
+    // With the picker on, no camera, or the browser will not give one, means the file picker
+    // takes over, never a block. With the picker off, the phone's camera app takes over.
+    if (!navigator.mediaDevices?.getUserMedia) {
+      if (picker) {
+        setProblem("report.photo.noCamera");
+        return;
+      }
+      // Still inside the tap, so the camera app may open at once; the button stays as a retry.
+      setNative(true);
+      openNativeCamera();
+      return;
+    }
+    setStarting(true);
+    try {
+      stream.current = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+        audio: false,
+      });
+      setCameraOpen(true);
+      locate();
+    } catch {
+      if (picker) {
+        setProblem("report.photo.noCamera");
+        return;
+      }
+      setNative(true);
+      setProblem("report.photo.noCameraNoPicker");
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  function shoot() {
+    const frame = video.current;
+    if (!frame) return;
+    try {
+      setData(prepareFrame(frame));
+      setInApp(true);
+      setProblem(null);
+      // The camera may have been open a while: read the position again at the shutter.
+      locate();
+      onPicked?.();
+      closeCamera();
+    } catch {
+      setProblem("report.photo.failed");
+    }
+  }
+
+  // `fromCamera` marks a photo the phone's camera app took, not a file chosen from the gallery.
+  async function pick(file: File | undefined, fromCamera = false) {
     if (!file) return;
     setBusy(true);
     setProblem(null);
+    // The camera app was open a moment ago: read the position before the file is resized.
+    locate();
     try {
       setData(await preparePhoto(file));
+      setInApp(fromCamera);
       onPicked?.();
     } catch (failure) {
       if (!(failure instanceof PhotoError)) throw failure;
@@ -41,7 +164,15 @@ export function PhotoField({
     } finally {
       setBusy(false);
       if (input.current) input.current.value = "";
+      if (nativeInput.current) nativeInput.current.value = "";
     }
+  }
+
+  function remove() {
+    setData("");
+    setInApp(false);
+    setFix(null);
+    setProblem(null);
   }
 
   const shown = problem ?? error;
@@ -51,40 +182,113 @@ export function PhotoField({
         {label} {required ? <span className="text-soft">({t("report.required")})</span> : null}
       </p>
       <input type="hidden" name={name} value={data} />
+      {/* Staff see whether a camera took the photo or it came from a chosen file. */}
+      <input type="hidden" name={`${name}InApp`} value={inApp ? "1" : "0"} />
+      {location ? (
+        <>
+          {/* Only the position is sent; the server keeps the distance and throws the coordinates away. */}
+          <input type="hidden" name="photoLat" value={fix ? fix.lat.toFixed(6) : ""} />
+          <input type="hidden" name="photoLng" value={fix ? fix.lng.toFixed(6) : ""} />
+        </>
+      ) : null}
       {data ? (
         <div className="space-y-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- local preview of a data URL */}
           <img src={data} alt="" className="aspect-[4/3] w-full max-w-sm border-2 border-ink object-cover" />
-          <button type="button" className="btn btn-quiet" onClick={() => setData("")}>
+          <button type="button" className="btn btn-quiet" onClick={remove}>
             <X aria-hidden="true" size={18} />
             {t("report.photo.remove")}
           </button>
         </div>
       ) : null}
-      <label
-        htmlFor={id}
-        className={`btn btn-quiet mt-2 w-full sm:w-auto ${busy ? "opacity-50" : ""}`}
-      >
-        <Camera aria-hidden="true" size={20} />
-        {busy ? t("report.photo.working") : data ? t("report.photo.change") : t("report.photo.add")}
-      </label>
-      <input
-        id={id}
-        ref={input}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        capture="environment"
-        className="sr-only"
-        aria-describedby={`${id}-help`}
-        onChange={(event) => void pick(event.target.files?.[0])}
-      />
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => void openCamera()}
+          disabled={busy || starting}
+          aria-describedby={`${id}-help`}
+        >
+          <Camera aria-hidden="true" size={20} />
+          {starting ? t("report.photo.starting") : data ? t("report.photo.retake") : t("report.photo.take")}
+        </button>
+        {picker ? (
+          <button
+            type="button"
+            className="btn btn-quiet"
+            onClick={() => input.current?.click()}
+            disabled={busy}
+            aria-describedby={`${id}-help`}
+          >
+            <ImageUp aria-hidden="true" size={20} />
+            {busy ? t("report.photo.working") : t("report.photo.choose")}
+          </button>
+        ) : null}
+        {/* Only after the in-app camera failed: the phone's camera app still takes the photo. */}
+        {!picker && native ? (
+          <button type="button" className="btn btn-quiet" onClick={openNativeCamera} disabled={busy}>
+            <Camera aria-hidden="true" size={20} />
+            {t("report.photo.nativeCamera")}
+          </button>
+        ) : null}
+      </div>
+      {picker ? (
+        <input
+          id={id}
+          ref={input}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => void pick(event.target.files?.[0])}
+        />
+      ) : (
+        // `capture` asks the phone to open its camera, not the photo library.
+        <input
+          ref={nativeInput}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          capture="environment"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => void pick(event.target.files?.[0], true)}
+        />
+      )}
       <p id={`${id}-help`} className="help">
-        {t("report.photo.help")}
+        {t(location ? "report.photo.helpLocation" : "report.photo.help")}
       </p>
       {shown ? (
         <p role="alert" className="error-text">
           {t(shown)}
         </p>
+      ) : null}
+
+      {cameraOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("report.photo.camera")}
+          className="fixed inset-0 z-50 flex flex-col gap-3 bg-ink p-4"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") closeCamera();
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 text-paper">
+            <p className="font-display text-xl font-semibold">{t("report.photo.camera")}</p>
+            <button type="button" className="btn border-paper" onClick={closeCamera}>
+              <X aria-hidden="true" size={20} />
+              {t("report.photo.close")}
+            </button>
+          </div>
+          <video ref={video} playsInline muted className="min-h-0 w-full flex-1 bg-black object-contain" />
+          <button ref={shutter} type="button" className="btn btn-primary w-full" onClick={shoot}>
+            <Camera aria-hidden="true" size={20} />
+            {t("report.photo.shutter")}
+          </button>
+
+        </div>
       ) : null}
     </div>
   );
