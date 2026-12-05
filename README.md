@@ -106,7 +106,7 @@ Every report has a responder: **barangay**, **city office**, **electric utility*
 
 | Feature | Description | Status |
 | :--- | :--- | :--- |
-| Referral between responders | Staff pass a report to the right responder with a short public note. The clock keeps running. | Built (demo store) |
+| Referral between responders | Staff pass a report to the right responder with a short public note. The clock keeps running. | Built |
 | Barangay filter | Filter the public board by barangay. | Built |
 | Hiligaynon and English labels | A language toggle backed by a dictionary file. | Toggle built. The Hiligaynon labels are empty until a native speaker checks them, so labels fall back to English. |
 | Offline report queue | A report filed on a weak connection is sent later. | Not built yet |
@@ -207,11 +207,9 @@ Takda runs on one TypeScript codebase and one managed backend, so a five-person 
 
 ## Getting started
 
-### Current state: demo data
+### Current state
 
-The screens are built and run on an **in-memory demo store** in `src/lib/demo`. It follows the same rules as the migration (forward-only status, proof to close, referral with a note, 30 m duplicate linking, 5 reports per device per hour). Data resets when the server restarts, and staff sign-in is a plain cookie for judges. Supabase replaces both. A banner on every page says "Demo mode".
-
-You can run the whole app today without a Supabase account.
+The app runs on Supabase: Postgres with PostGIS and row level security, Auth for staff, and Storage for photos. You need your own free Supabase project to run it (see [Set up Supabase](#set-up-supabase)).
 
 ### Prerequisites
 
@@ -238,7 +236,7 @@ cp .env.example .env.local
 Copy-Item .env.example .env.local
 ```
 
-Demo mode needs none of these values. The device hash falls back to a demo salt outside production. For a real deployment, fill them in:
+All four Supabase and salt values are required:
 
 | Variable | Used for |
 | :--- | :--- |
@@ -275,23 +273,24 @@ Open [http://localhost:3000](http://localhost:3000).
 5. Close it with an after photo. The clock stops and the before and after photos are public.
 6. Open `/stats` for the neutral median by category.
 
-### Set up Supabase (for a real deployment)
+### Set up Supabase
 
-The migration enables PostGIS, creates the tables, row level security policies, triggers and public views.
+The migrations enable PostGIS, create the tables, row level security policies, triggers (duplicate linking, spam limit) and public views.
 
-1. Create a project in the [Supabase dashboard](https://supabase.com/dashboard). Copy the project URL, the anon key and the service role key from **Project Settings, API**.
-2. Put them in `.env.local` as shown above.
-3. Apply the migration:
+1. Create a project in the [Supabase dashboard](https://supabase.com/dashboard). From **Project Settings, API Keys** copy the project URL, the publishable key and a secret key.
+2. Put them in `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` for the secret key) and set `DEVICE_HASH_SALT` to a long random string.
+3. Apply the migrations and load the sample data:
 
 ```bash
 npx supabase login
 npx supabase link --project-ref <project-ref>
-npx supabase db push
+npx supabase db push --remote --yes
+npm run seed
 ```
 
-> Tell Alexander before you run `db push` against production. The files in `supabase/drafts/` (duplicates, photo storage, spam limit) are not applied yet.
+`npm run seed` creates the photo bucket, 8 sample barangays, the four demo staff logins and 17 sample reports. It refuses to run if reports already exist.
 
-The data layer in `src/lib/data/` is still a skeleton. Until it is connected, the app keeps using the demo store.
+> Tell Alexander before you run `db push` against production. The files in `supabase/drafts/` are notes and are never applied.
 
 ### Available scripts
 
@@ -316,7 +315,6 @@ The data layer in `src/lib/data/` is still a skeleton. Until it is connected, th
 | Problem | Fix |
 | :--- | :--- |
 | The map is blank | Leaflet loads tiles from `tile.openstreetmap.org`. Check your network. |
-| Reports disappear after a restart | Expected in demo mode. The demo store lives in memory. |
 | `type "geography" does not exist` | PostGIS is not enabled. Run `create extension if not exists postgis;` in the SQL Editor, then push the migration again. |
 | `vitest` cannot find files on Windows | Run npm from a shell whose drive letter is uppercase (`C:\...`). |
 
@@ -324,11 +322,10 @@ The data layer in `src/lib/data/` is still a skeleton. Until it is connected, th
 
 ## Demo logins
 
-Residents need no account. These staff accounts are for judging only. They sign in to the demo store, not to real services.
+Residents need no account. These staff accounts are for judging only. They are real Supabase logins on the judging project, created by `npm run seed`.
 
 | Responder | Email | Password |
 | :--- | :--- | :--- |
-| Resident (lists reports filed from this phone) | `resident@takda.test` | `takda-demo` |
 | Barangay (Calumpang) | `barangay@takda.test` | `takda-demo` |
 | City office | `city@takda.test` | `takda-demo` |
 | Electric utility | `electric@takda.test` | `takda-demo` |
@@ -352,7 +349,6 @@ Takda/
 │       ├── rules/             # Pure functions for geo and stats, unit tested
 │       ├── i18n/              # English and Hiligaynon dictionary
 │       ├── photos/            # In-browser resize and size rules
-│       ├── demo/              # In-memory demo store and demo sign-in
 │       ├── data/              # Supabase queries (skeleton)
 │       ├── ai/                # Optional AI suggestions, server only (skeleton)
 │       └── supabase/          # Browser and server clients
@@ -414,7 +410,7 @@ In Takda, **AI proposes and rules decide.** The app works fully without AI, and 
 
 Takda has not been piloted, so we make no claims about real-world results. We claim only what the design makes possible. The demo measures time to file a report, reports merged as duplicates, and median days open, all from example data.
 
-**Built:** the public and staff screens on demo data, the database schema and its tests, and the rules, schemas and dictionary with unit tests.
+**Built:** the public and staff screens on Supabase, the database schema and its tests, and the rules, schemas and dictionary with unit tests.
 
 **Next:** connect the screens to Supabase, live updates through Realtime (the board re-reads every 60 seconds for now), the offline report queue, Hiligaynon labels, and AI suggestions behind the flag. Feature freeze is December 7. After that, only bug fixes.
 
