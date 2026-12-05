@@ -9,6 +9,7 @@ import { getT } from "@/lib/i18n/server";
 import { BottomNav } from "./BottomNav";
 import { DashboardNav } from "./DashboardNav";
 import { LanguageToggle } from "./LanguageToggle";
+import { LogoMark } from "./Logo";
 
 // Four separate shells, so each part of the site shows only what belongs to it:
 //   landing   - the front door: logo and one sign-in button, no app menu
@@ -29,10 +30,7 @@ export async function SiteShell({ variant, children }: { variant: ShellVariant; 
         <div className="border-b-4 border-river">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
             <Link href="/" className="flex min-h-11 items-center gap-2 text-ink no-underline" aria-label={t("brand.name")}>
-              <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32">
-                <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" strokeWidth="3" />
-                <path d="M16 8v8l5 3" fill="none" stroke="var(--color-river)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <LogoMark />
               <span className="font-display text-2xl font-semibold">{t("brand.name")}</span>
             </Link>
             <div className="flex items-center gap-3">
