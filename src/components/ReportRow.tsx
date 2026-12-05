@@ -32,12 +32,15 @@ export function ReportRow({
     <li className="md:flex md:items-center">
       <Link
         href={href}
-        className="grid min-h-[4.5rem] grid-cols-[1fr_auto] items-center gap-x-3 px-1 py-4 text-ink no-underline hover:bg-paper focus-visible:bg-paper sm:px-3 md:flex-1"
+        className="grid min-h-[4.5rem] grid-cols-[1fr_auto] items-center gap-x-3 px-1 py-4 text-ink no-underline hover:bg-paper focus-visible:bg-paper sm:px-3 md:flex-1 md:grid-cols-[minmax(0,1fr)_9.5rem_11rem] md:gap-x-6"
       >
         <span className="flex min-w-0 flex-col gap-1.5">
           <span className="font-display text-lg font-semibold">{t(`category.${report.category}`)}</span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-soft">
-            <StatusStamp bare status={report.status} label={t(STATUS_LABEL_KEY[report.status])} />
+            {/* On a phone the status sits beside the place; on a PC it gets its own column. */}
+            <span className="md:hidden">
+              <StatusStamp bare status={report.status} label={t(STATUS_LABEL_KEY[report.status])} />
+            </span>
             <span>{place}</span>
             {report.confirmations > 0 ? (
               <span className="inline-flex items-center gap-1" title={confirmed}>
@@ -47,6 +50,9 @@ export function ReportRow({
               </span>
             ) : null}
           </span>
+        </span>
+        <span className="hidden md:block">
+          <StatusStamp bare status={report.status} label={t(STATUS_LABEL_KEY[report.status])} />
         </span>
         <span className="text-right">
           {/* Only a fixed report needs a caption: its clock has stopped, so it is not "waiting". */}

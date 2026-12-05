@@ -60,7 +60,7 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
         </Link>
       </header>
 
-      <div className="flex items-center justify-between gap-3 md:max-w-3xl">
+      <div className="flex items-center justify-between gap-3">
         <BarangayFilter barangays={barangays} selected={barangayId} keep={{ status, view: view === "map" ? "map" : undefined }} />
         <nav aria-label={t("board.view")}>
           <ul className="flex gap-0.5 rounded-full bg-paper p-0.5">
@@ -118,7 +118,7 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
       ) : view === "map" ? (
         <ReportMap pins={pins} />
       ) : (
-        <div className="space-y-8 md:max-w-3xl">
+        <div className="space-y-8">
           {[
             { key: "open", heading: t("board.group.open"), items: reports.filter((report) => report.status !== "fixed") },
             { key: "fixed", heading: t("board.group.fixed"), items: reports.filter((report) => report.status === "fixed") },
