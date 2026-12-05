@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { distanceMeters, farFromPin, inIloilo } from "./geo";
+import { distanceMeters, farFromPin, inIloilo, isUsableFix } from "./geo";
 
 describe("inIloilo", () => {
   it("accepts a pin in the city and rejects pins outside the box", () => {
@@ -30,6 +30,18 @@ describe("distanceMeters", () => {
     const a = { lat: 10.7, lng: 122.5 };
     const b = { lat: 10.75, lng: 122.6 };
     expect(distanceMeters(a, b)).toBeCloseTo(distanceMeters(b, a), 6);
+  });
+});
+
+describe("isUsableFix", () => {
+  it("accepts a phone-quality fix", () => {
+    expect(isUsableFix({ lat: 10.72, lng: 122.56, accuracy: 25 })).toBe(true);
+  });
+  it("rejects a coarse fix, a missing accuracy and out-of-range numbers", () => {
+    expect(isUsableFix({ lat: 10.72, lng: 122.56, accuracy: 5_000 })).toBe(false);
+    expect(isUsableFix({ lat: 10.72, lng: 122.56, accuracy: Number.NaN })).toBe(false);
+    expect(isUsableFix({ lat: 95, lng: 122.56, accuracy: 10 })).toBe(false);
+    expect(isUsableFix({ lat: Number.NaN, lng: 122.56, accuracy: 10 })).toBe(false);
   });
 });
 

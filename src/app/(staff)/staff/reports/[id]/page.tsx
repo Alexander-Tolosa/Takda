@@ -69,6 +69,8 @@ export default async function StaffReportPage({
           <CategoryIcon category={report.category} size={24} />
           {t(`category.${report.category}`)}
         </h1>
+        {/* Same label as the public page, so a stopped clock reads as stopped. */}
+        <p className="text-sm font-bold uppercase tracking-wide text-soft">{report.status === "fixed" ? t("clock.fixedIn") : t("clock.waiting")}</p>
         <LiveClock report={report} size="large" />
         <div className="flex flex-wrap items-center gap-3">
           <StatusStamp status={report.status} label={t(STATUS_LABEL_KEY[report.status])} />

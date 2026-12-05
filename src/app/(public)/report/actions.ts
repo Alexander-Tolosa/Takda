@@ -9,7 +9,7 @@ import { distanceMeters } from "@/lib/rules/geo";
 import { PhotoData } from "@/lib/schemas/photo";
 import { ReportInput } from "@/lib/schemas/report";
 
-export type FormField = "category" | "barangayId" | "pin" | "photo" | "note" | "form";
+export type FormField = "category" | "barangayId" | "pin" | "photo" | "location" | "note" | "form";
 export type ReportFormState = { errors: Partial<Record<FormField, DictionaryKey>> };
 
 const text = (formData: FormData, name: string) => {
@@ -31,11 +31,12 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
     lng,
   });
   const photo = PhotoData.safeParse(text(formData, "photo"));
-  // A photo takes the in-app camera when it opened, the file picker when it did not. Either way the
-  // report is accepted; staff see which one was used.
+  // Residents can only take the photo with a camera: the in-page one, or the phone's camera app.
+  // The flag tells staff which one was used.
   const photoInApp = text(formData, "photoInApp") === "1";
-  // The camera's own position at the shutter, when the browser gave one. It is only compared
-  // with the pin: the coordinates are thrown away and the distance is kept for staff.
+  // The phone's position at the shutter is required, so the office never has to search for the
+  // problem. It is only compared with the pin: the coordinates are thrown away and the distance
+  // is kept for staff (CLAUDE.md rule 14).
   const photoLat = Number.parseFloat(text(formData, "photoLat"));
   const photoLng = Number.parseFloat(text(formData, "photoLng"));
   const fromCamera =
@@ -51,10 +52,12 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
     }
   }
   if (!photo.success) errors.photo = "error.photo";
+  // Checked here too: the browser check can be skipped by anyone who posts the form by hand.
+  else if (!fromCamera) errors.location = "error.location";
   if (!parsed.success || !photo.success || Object.keys(errors).length > 0) return { errors };
 
-  // How far the camera was from the pin, in whole metres. Null when the camera gave no location.
-  const photoDistance = fromCamera ? Math.round(distanceMeters({ lat: photoLat, lng: photoLng }, parsed.data)) : null;
+  // How far the phone was from the pin, in whole metres.
+  const photoDistance = Math.round(distanceMeters({ lat: photoLat, lng: photoLng }, parsed.data));
 
   let outcome: { id: string; mergedInto: string | null };
   try {

@@ -38,13 +38,13 @@ Checked against `main` at commit `83bb1d1` (PR #14).
 | Duplicates and spam limit | Demo store only. No database version | `supabase/drafts/` |
 | In-app camera and location check | Built on demo data (PR #13). Not tried on a real phone | `src/components/PhotoField.tsx`, `src/lib/rules/geo.ts` |
 | Reused-photo detection | Not built | |
-| Hiligaynon | Dictionary is empty, so the toggle is hidden | `src/lib/i18n/dictionary.ts` |
+| Hiligaynon | **Cut (D9).** The dictionary stays empty and the toggle stays hidden | `src/lib/i18n/dictionary.ts` |
 | Offline queue, AI | Skeletons | `src/lib/offline/`, `src/lib/ai/` |
 | Live URL | **takda.vercel.app is taken** by an unrelated app. New name not recorded in the repo | |
 
 Checks on Dec 4: typecheck, lint, 183 tests and build pass.
 
-**Open on the night of Dec 4:** S0.1 (URL), S0.2 (D1 to D8, not recorded in the repo), S0.3 (Supabase project, nothing in the repo shows it), S0.5 (barangay list and seed data not in the repo), all of Sprint 1, and whether to keep the resident sign-in (`CLAUDE.md` lists citizen accounts under "Do not build").
+**Open on the night of Dec 4:** S0.1 (URL), S0.2 (D1 to D9, not recorded in the repo), S0.3 (Supabase project, nothing in the repo shows it), S0.5 (barangay list and seed data not in the repo), all of Sprint 1, and whether to keep the resident sign-in (`CLAUDE.md` lists citizen accounts under "Do not build").
 
 ---
 
@@ -52,9 +52,9 @@ Checks on Dec 4: typecheck, lint, 183 tests and build pass.
 
 | Sprint | Dates (PH time) | Goal | Exit check (all must be true) |
 | :--- | :--- | :--- | :--- |
-| **0. Unblock** | Dec 3 night to Dec 4 noon | Pick the URL, agree on decisions, start parallel work | URL chosen and free; decisions D1 to D8 agreed in the team chat |
+| **0. Unblock** | Dec 3 night to Dec 4 noon | Pick the URL, agree on decisions, start parallel work | URL chosen and free; decisions D1 to D9 agreed in the team chat |
 | **1. Connect** | Dec 4 to Dec 5 | All must-ship features run on Supabase at the live URL | A report filed on a phone shows on another device's board; staff acknowledge and close it with a photo; a second report within 30 m merges; a sixth report in an hour is refused. All on the live URL. |
-| **2. Should-ship and freeze** | Dec 6 to Dec 7 | Live board updates, photo checks, Hiligaynon, AI decision, poster | Board updates in about 2 s; each should-ship feature is either done or written down as cut. **Feature freeze at 11:59 PM Dec 7.** Poster submitted. |
+| **2. Should-ship and freeze** | Dec 6 to Dec 7 | Live board updates, photo checks, AI decision, poster | Board updates in about 2 s; each should-ship feature is either done or written down as cut. **Feature freeze at 11:59 PM Dec 7.** Poster submitted. |
 | **3. Harden and submit** | Dec 8 to Dec 9 | Fix bugs, final seed, README, submit Milestone 3 | Bug bash 2 has no open blockers; README matches the build; M3 submitted Dec 9 |
 | **4. Demo** | Dec 10 to Dec 12 | Rehearse and present | Three timed rehearsals; backup video; production data reset the night before |
 
@@ -66,9 +66,9 @@ Official deadlines: M1 Dec 4, poster Dec 8, final build Dec 10, all 11:59 PM. We
 
 | Sprint | Theodore (PM) | Alexander (Lead Dev) | Nizon (Dev) | Deghne (Design) | Herminio (QA, UX) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 0 | URL and decisions, M1 fix | Supabase project, repo docs | Read the data layer plan, set up locally | Poster sketches | Barangay list, seed scenarios, Hiligaynon request |
+| 0 | URL and decisions, M1 fix | Supabase project, repo docs | Read the data layer plan, set up locally | Poster sketches | Barangay list, seed scenarios |
 | 1 | Daily check-in, unblock | Clients, auth, migration 2, report filing, seed, deploy | Swap every screen to the data layer, staff actions | Poster draft, in-app camera screen design | Seed data, test the live URL on a phone |
-| 2 | AI go/no-go, freeze, poster submit | Live board, reused-photo hash, AI if go | In-app camera, location check UI, AI display if go | Final poster, pitch visuals start | Hiligaynon pass, bug bash 1, poster review |
+| 2 | AI go/no-go, freeze, poster submit | Live board, reused-photo hash, AI if go | In-app camera, location check UI, AI display if go | Final poster, pitch visuals start | Bug bash 1, poster review |
 | 3 | README, pitch, submit M3 | Fixes, final deploy, production seed | Fixes, polish | Pitch slides | Bug bash 2, demo reports ready |
 | 4 | Run sheet, rehearsals | Reset data, standby | Standby, rehearse | Rehearse | Backup video, timer |
 
@@ -86,7 +86,8 @@ Theodore can overrule any of these in the team chat. Until he does, build to the
 | **D2** | **Duplicates and the spam limit live in the database**, as triggers in a new migration. | Two requests at the same moment cannot both slip past a database lock. App code cannot promise that. |
 | **D3** | **Photos go to Supabase Storage** in a public bucket `report-photos`. Only the server uploads. The database stores the file path. | Proof photos are public by design. Base64 photos inside table rows would make the board download megabytes. |
 | **D4** | **Live board:** keep the 60-second refresh as a backup, and add a database broadcast that only sends a report id (Sprint 2). | The public cannot read the `reports` table, so the usual Realtime table feed sends nothing. Sending just an id keeps hidden columns inside the database. |
-| **D5** | **Camera:** an in-page camera is the main path for residents. If it cannot start, the phone's camera app opens through a `capture` input, which counts as taken in the app. Staff closing a report may pick a file. (Updated Dec 4 to match PR #13.) | We must not block a resident whose browser camera fails. Staff see warnings and decide, which matches our rule that we warn and never block. |
+| **D5** | **Camera only for residents.** A resident's photo must be taken live: the in-page camera opens, and the resident captures directly. If the in-page camera cannot start, the phone's camera app opens through a `capture` input, which also captures directly. There is **no file picker and no gallery** for residents, so nobody can upload an old, wrong or AI-edited picture. A device with no usable camera cannot file a report, and the form says so plainly. Staff closing a report may still pick a file (open question: Theodore decides whether staff are camera-only too). (Updated Dec 5.) | False reports are the main risk to trust in the board. A live capture, with the location check, makes a fake photo much harder. It cannot stop someone photographing a screen, so the location check and the reused-photo hash stay as extra warnings. |
+| **D9** | **Hiligaynon is cut.** The language toggle stays hidden and the app ships in English only. Say so in the README. (Theodore, Dec 5.) | A correct translation needs fixed, checked wording for every label, and nobody has supplied it. Guessing would put wrong words in front of residents. |
 | **D6** | **Offline queue is cut.** | The clock should start when the server receives a report, and there is no time to design that well. Say so in the README. |
 | **D7** | **AI is go only if** Sprint 1's exit check passed by Dec 5 night **and** the live board (S2.1) works by Dec 6 noon. If go, only category suggestions ship. The stats summary is cut either way. | AI is a should-ship. A broken must-ship feature costs more points than a missing AI feature. |
 | **D8** | **Delete the demo store and demo sign-in** once every screen uses Supabase (end of Sprint 1). Seed data comes from a script instead. | It must not reach production, and two sources of data cause bugs nobody can explain on stage. |
@@ -119,7 +120,7 @@ Theodore can overrule any of these in the team chat. Until he does, build to the
 
 **Done when:** the new URL is claimed in Vercel and the resubmission is sent, or we know it is not allowed.
 
-### S0.2 Agree on decisions D1 to D8
+### S0.2 Agree on decisions D1 to D9
 **Owner:** Theodore · **Due:** Dec 4, 10 AM
 
 Post the [decision table](#decisions-this-guide-makes) in the team chat. Change any row you disagree with here before Sprint 1 starts.
@@ -139,20 +140,19 @@ Post the [decision table](#decisions-this-guide-makes) in the team chat. Change 
 **Status (Dec 4):** the guide is on `main` at the root, and `CLAUDE.md` has the photo rules. `docs/FEATURES.md` (step 3) is still to fix.
 
 1. Add this guide to the repo.
-2. Add the photo rules to `CLAUDE.md` under domain rules: in-app camera (with the D5 fallback), location check warns and never blocks, reused-photo hash, no AI image detector.
+2. Add the photo rules to `CLAUDE.md` under domain rules: camera-only photos for residents (D5: no file picker, no gallery), location check warns and never blocks, reused-photo hash, no AI image detector.
 3. Fix `docs/FEATURES.md`: many screens marked "Skeleton" are built on demo data.
 
 ### S0.5 Start the work that does not need code
 **Due:** Dec 4
 
 - **Herminio:** write the official names of 8 to 12 Iloilo City barangays with approximate centre coordinates, and 20 or more believable seed reports (category, barangay, note, how many hours ago, status). Include three old Acknowledged reports for the live close. Hand to Alexander by **Dec 5, noon**.
-- **Herminio:** send the English labels from `src/lib/i18n/dictionary.ts` to a native Hiligaynon speaker. Answers back by Dec 6.
 - **Deghne:** three poster sketches. Pick one with Theodore by Dec 4 night. Poster rules: 1080 × 1920 or larger, made by the team, no AI-generated art, no brand logos, no political content.
 - **Nizon:** run the app locally, read `src/lib/demo/store.ts` and the [data layer plan](#s14-swap-every-screen-to-the-data-layer). Come to S1.4 knowing which screen calls which store function.
 
 ### Sprint 0 exit check
 - [ ] New URL claimed. M1 resubmitted, or we know we cannot
-- [ ] D1 to D8 agreed
+- [ ] D1 to D9 agreed
 - [ ] Migration applied to Supabase
 
 ---
@@ -304,11 +304,11 @@ Seed reports do not include referrals. The referral trigger needs a staff login,
 **Status (Dec 4):** built in PR #13 inside `src/components/PhotoField.tsx`, with the `photo_in_app` column. What is left: test on a real Android phone and iPhone, and apply the migrations (S1). The steps below are the original plan.
 
 1. `src/components/CameraCapture.tsx`: open the back camera with `navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })` in a `<video>`, take a frame onto a canvas, and pass it to the same resize code as `preparePhoto`.
-2. If the camera is missing or denied, show the existing file picker and send `photoSource=file` with the form (D5). Store it in a new nullable `photo_source` column and show "Photo not taken in the app" to staff only.
-3. Use it for the resident's photo and the staff after photo.
+2. If the in-page camera cannot start, open the phone's camera app through an `<input type="file" accept="image/*" capture="environment">` (the existing `capture` fallback). It captures directly and is stored with `photo_in_app` as before. **Never offer a file picker or gallery to residents (D5).** If neither camera path works (a laptop with no camera), show a plain message that a camera is needed and keep Send disabled.
+3. Use it for the resident's photo. The staff after photo may still use a file (D5, open question).
 4. Stop the camera tracks when the component closes, or the phone's camera light stays on.
 
-**Done when:** on an Android phone and an iPhone, the in-app camera takes the photo. On a laptop with no camera, the file picker still works and staff see the warning.
+**Done when:** on an Android phone and an iPhone, the in-app camera takes the photo. There is no way to choose an existing picture. On a laptop with no camera, the form says a camera is needed and does not let the report be sent.
 
 ### S2.3 Reused-photo detection
 **Owner:** Alexander · **Branch:** `feat/photo-hash` · **Cut:** Dec 7, noon
@@ -326,15 +326,13 @@ Seed reports do not include referrals. The referral trigger needs a staff login,
 
 **Status (Dec 4):** built in PR #13 on demo data. `far_from_pin` means the pin is over 500 m from the barangay centre; `photo_distance_m` is the camera-to-pin distance, with a warning over 150 m. What is left: the live database (S1.3). The steps below are the original plan.
 
-1. When the photo is taken, ask for the phone's position once. If it is denied or slow (5 s), carry on without it.
+1. When the photo is taken, ask for the phone's position. **It is required (Dec 5):** if it is denied, missing or too coarse (over 1 km), the photo is refused and the resident is told to turn location on. The server refuses a report without it. The pin is placed at that position unless the resident already placed one.
 2. Send it with the form. On the server, compare it with the pin using `distanceMeters` from `src/lib/rules/geo.ts`.
-3. Store only the result in a new `far_from_pin` boolean (more than 150 m apart, or null when unknown). **Do not store the phone's position.** It is personal data and we do not need it.
+3. Store only the result in a new `far_from_pin` boolean (more than 150 m apart) and the distance in `photo_distance_m`. **Do not store the phone's position.** It is personal data and we do not need it.
 4. Staff detail page: "Phone was far from the pin when this photo was taken". Never shown publicly, never blocks.
 
-### S2.5 Hiligaynon labels
-**Owner:** Herminio · **Branch:** `feat/hiligaynon` · **Cut:** Dec 7, 6 PM
-
-Fill the `hil` dictionary with the native speaker's answers. The toggle appears by itself once the dictionary has entries (`HILIGAYNON_READY`). Check every screen at 360 px with Hiligaynon on, since longer words can break layouts. Labels nobody has checked stay English.
+### S2.5 Hiligaynon labels (cut, D9)
+**Status:** cut on Dec 5. The `hil` dictionary stays empty and `HILIGAYNON_READY` keeps the language toggle hidden. The README says the app is English only in this version. Nothing to build.
 
 ### S2.6 AI go or no-go
 **Owner:** Theodore · **Due:** Dec 6, noon
@@ -391,7 +389,7 @@ Remove every TODO. It must have:
 - the live URL and the demo logins
 - the AI disclosure: what it does, which model and provider (or that it did not ship), that staff can override it, and that we used AI tools to write code
 - credits: Leaflet, © OpenStreetMap contributors (ODbL), Lucide icons, Lexend and Public Sans, Supabase, Next.js
-- the D5 camera wording, and the cut items from S2.9
+- the D5 camera wording (camera only, no uploads from the gallery), that the app is English only (D9), and the cut items from S2.9
 
 **Test:** Herminio follows the setup steps on a computer that has never run Takda.
 
@@ -446,10 +444,8 @@ If time runs short, cut from the top. Never cut a must-ship item without Theodor
 1. AI stats summary (already cut)
 2. AI suggestions
 3. Location check
-4. Hiligaynon (ship English only; say so)
-5. Reused-photo detection
-6. In-app camera (keep the file picker; say so)
-7. Live broadcast (keep the 60-second refresh)
+4. Reused-photo detection
+5. Live broadcast (keep the 60-second refresh)
 
 Must ship, never cut: file with pin and photo, board with live clocks, acknowledge and close with proof, duplicate merging, neutral stats.
 

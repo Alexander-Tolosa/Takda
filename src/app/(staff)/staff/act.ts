@@ -49,5 +49,8 @@ export async function act(
   }
   revalidatePath("/", "layout");
   // redirect() throws by design, so it stays outside the try block.
-  redirect(`${back === "dashboard" ? "/staff" : `/staff/reports/${id}`}?flash=${outcome}`);
+  // A successful referral hands the report to another office, so this office can no longer open
+  // its page: go back to the list instead of a "not found".
+  const toList = back === "dashboard" || outcome === "referred";
+  redirect(`${toList ? "/staff" : `/staff/reports/${id}`}?flash=${outcome}`);
 }
