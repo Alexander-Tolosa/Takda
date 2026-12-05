@@ -29,7 +29,7 @@ const itemClass = (current: boolean) =>
 
 // "side" is the sidebar on wide screens; "strip" is the single row under the logo on phones.
 // The badge says how many reports wait for this office, and only that: one number to act on.
-export function DashboardNav({ layout, needsAction = 0, officeName }: { layout: "side" | "strip"; needsAction?: number; officeName?: string }) {
+export function DashboardNav({ layout, needsAction = 0 }: { layout: "side" | "strip"; needsAction?: number }) {
   const t = useT();
   const path = usePathname();
 
@@ -57,12 +57,6 @@ export function DashboardNav({ layout, needsAction = 0, officeName }: { layout: 
 
   return (
     <nav aria-label={t("nav.main")} className="space-y-5">
-      {officeName ? (
-        <div className="border-b border-rule pb-3">
-          <p className="text-xs font-bold uppercase tracking-wide text-soft">{t("dash.office")}</p>
-          <p className="font-bold">{officeName}</p>
-        </div>
-      ) : null}
       {GROUPS.map((group) => (
         <div key={group.label}>
           <p className="mb-1 px-3 text-xs font-bold uppercase tracking-wide text-soft">{t(group.label)}</p>

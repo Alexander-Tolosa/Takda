@@ -25,7 +25,7 @@ export function ReportFilterForm({
   showStatus?: boolean;
 }) {
   return (
-    <form method="get" action={action} aria-label={t("filter.title")} className="grid gap-3 border-y-2 border-ink py-4 sm:grid-cols-2 lg:grid-cols-4">
+    <form method="get" action={action} aria-label={t("filter.title")} className="panel grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
       {Object.entries(keep).map(([name, value]) => (value ? <input key={name} type="hidden" name={name} value={value} /> : null))}
       {showStatus ? (
         <div>

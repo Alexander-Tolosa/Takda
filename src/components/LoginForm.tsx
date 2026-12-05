@@ -1,6 +1,6 @@
 "use client";
 // FEATURE: staff-login | OWNER: Alexander | STATUS: built
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { LogIn } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
@@ -13,6 +13,8 @@ export type DemoAccount = { email: string; name: string };
 export function LoginForm({ offices, password }: { offices: DemoAccount[]; password: string }) {
   const t = useT();
   const [state, action, pending] = useActionState<LoginState, FormData>(login, { error: false });
+  // Which demo button was tapped, so only that one shows it is working (null: the main button).
+  const [tapped, setTapped] = useState<string | null>(null);
 
   const group = (title: DictionaryKey, accounts: DemoAccount[]) => (
     <div>
@@ -24,8 +26,18 @@ export function LoginForm({ offices, password }: { offices: DemoAccount[]; passw
               <span className="block font-bold">{account.name}</span>
               <span className="block truncate text-sm text-soft">{account.email}</span>
             </span>
-            <button type="submit" name="demo" value={account.email} disabled={pending} className="btn btn-quiet shrink-0" aria-label={`${t("login.demo.use")}: ${account.name}`}>
-              {t("login.demo.use")}
+            <button
+              type="submit"
+              name="demo"
+              value={account.email}
+              disabled={pending}
+              onClick={() => setTapped(account.email)}
+              className="btn btn-quiet shrink-0"
+              aria-label={`${t("login.demo.use")}: ${account.name}`}
+            >
+              {/* Only the tapped button shows the ring; the others are just disabled. */}
+              {pending && tapped === account.email ? <span aria-hidden="true" className="spinner" /> : null}
+              {pending && tapped === account.email ? t("login.submitting") : t("login.demo.use")}
             </button>
           </li>
         ))}
@@ -50,9 +62,9 @@ export function LoginForm({ offices, password }: { offices: DemoAccount[]; passw
           <label htmlFor="password" className="label">{t("login.password")}</label>
           <input id="password" name="password" type="password" autoComplete="current-password" className="field" />
         </div>
-        <button type="submit" disabled={pending} className="btn btn-primary w-full sm:w-auto">
-          <LogIn aria-hidden="true" size={20} />
-          {pending ? t("login.submitting") : t("login.submit")}
+        <button type="submit" disabled={pending} onClick={() => setTapped(null)} className="btn btn-primary w-full sm:w-auto">
+          {pending && tapped === null ? <span aria-hidden="true" className="spinner" /> : <LogIn aria-hidden="true" size={20} />}
+          {pending && tapped === null ? t("login.submitting") : t("login.submit")}
         </button>
       </div>
 

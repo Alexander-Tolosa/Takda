@@ -25,7 +25,7 @@ export default async function StaffAuditPage({ searchParams }: { searchParams: P
         <p className="mt-2 text-lg text-soft">{t("audit.lede")}</p>
       </header>
 
-      <form method="get" aria-label={t("filter.title")} className="grid gap-3 border-y-2 border-ink py-4 sm:grid-cols-2 lg:grid-cols-4">
+      <form method="get" aria-label={t("filter.title")} className="panel grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label htmlFor="a-kind" className="label">{t("audit.kind")}</label>
           <select id="a-kind" name="kind" defaultValue={filters.kind ?? ""} className="field">
@@ -66,7 +66,7 @@ export default async function StaffAuditPage({ searchParams }: { searchParams: P
       {shown.length === 0 ? (
         <p className="border-2 border-dashed border-ink p-8 text-center text-lg">{t("audit.empty")}</p>
       ) : (
-        <ol className="ledger">
+        <ol className="ledger panel px-5">
           {shown.map((item) => (
             <li key={item.id} className="py-3">
               <p className="font-bold">

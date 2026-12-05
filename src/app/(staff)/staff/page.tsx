@@ -1,6 +1,6 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
 import Link from "next/link";
-import { Eye, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { Download, Eye, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { CategoryBars } from "@/components/CategoryBars";
 import { ReportRow } from "@/components/ReportRow";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -26,10 +26,13 @@ function Change({ now, before, t }: { now: number; before: number; t: T }) {
   );
 }
 
-export default async function StaffOverviewPage({ searchParams }: { searchParams: Promise<{ flash?: string }> }) {
+export default async function StaffOverviewPage({ searchParams }: { searchParams: Promise<{ flash?: string; range?: string }> }) {
   const staff = await requireStaff();
   const { t } = await getT();
-  const flash = flashMessage((await searchParams).flash);
+  const query = await searchParams;
+  const flash = flashMessage(query.flash);
+  // Four weeks or eight; anything else in the address falls back to eight.
+  const range = query.range === "4" ? 4 : 8;
   const [summary, held, recent, weeks, categories] = await Promise.all([
     officeSummary(staff),
     listHeld(staff),
@@ -44,9 +47,28 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="text-4xl font-semibold md:text-5xl">{t("overview.title")}</h1>
-        <p className="mt-1 max-w-prose text-soft">{t(`staff.scope.${staff.responder}`, { name: staff.name })}</p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-semibold md:text-5xl">{t("overview.title")}</h1>
+          <p className="mt-1 max-w-prose text-soft">{t("overview.lede")} {t(`staff.scope.${staff.responder}`, { name: staff.name })}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <nav aria-label={t("range.label")}>
+            <ul className="toggle">
+              {([4, 8] as const).map((weeksShown) => (
+                <li key={weeksShown}>
+                  <Link href={weeksShown === 8 ? "/staff" : `/staff?range=${weeksShown}`} aria-current={range === weeksShown ? "true" : undefined} className={`btn ${range === weeksShown ? "btn-selected" : "btn-quiet"}`}>
+                    {t(`range.${weeksShown}`)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <a href="/staff/export" className="btn btn-primary" download>
+            <Download aria-hidden="true" size={18} />
+            {t("export.button")}
+          </a>
+        </div>
       </header>
 
       {flash ? (
@@ -55,86 +77,93 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
         </p>
       ) : null}
 
-      {/* The four numbers an office checks first. Only the weekly ones carry a comparison. */}
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-y-2 border-ink py-4 lg:grid-cols-4">
-        <div>
+      {/* The numbers an office checks first, in one panel. Only the weekly ones carry a comparison. */}
+      <dl className="panel grid grid-cols-2 lg:grid-cols-5">
+        <div className="p-4">
           <dt className="text-sm font-bold text-soft">{t("staff.sum.needs")}</dt>
-          <dd className="clock-digits text-4xl">{summary.needsAction}</dd>
+          <dd className="clock-digits mt-1 text-4xl">{summary.needsAction}</dd>
         </div>
-        <div>
+        <div className="border-l border-rule p-4">
           <dt className="text-sm font-bold text-soft">{t("staff.sum.open")}</dt>
-          <dd className="clock-digits text-4xl">{summary.open}</dd>
+          <dd className="clock-digits mt-1 text-4xl">{summary.open}</dd>
         </div>
-        <div>
+        <div className="border-t border-rule p-4 lg:border-l lg:border-t-0">
           <dt className="text-sm font-bold text-soft">{t("kpi.filed")}</dt>
-          <dd className="clock-digits text-4xl">{thisWeek.filed}</dd>
+          <dd className="clock-digits mt-1 text-4xl">{thisWeek.filed}</dd>
           <Change now={thisWeek.filed} before={lastWeek.filed} t={t} />
         </div>
-        <div>
+        <div className="border-l border-t border-rule p-4 lg:border-t-0">
           <dt className="text-sm font-bold text-soft">{t("staff.sum.closed")}</dt>
-          <dd className="clock-digits text-4xl">{thisWeek.closed}</dd>
+          <dd className="clock-digits mt-1 text-4xl">{thisWeek.closed}</dd>
           <Change now={thisWeek.closed} before={lastWeek.closed} t={t} />
+        </div>
+        <div className="col-span-2 border-t border-rule p-4 lg:col-span-1 lg:border-l lg:border-t-0">
+          <dt className="text-sm font-bold text-soft">{t("staff.sum.passed")}</dt>
+          <dd className="clock-digits mt-1 text-4xl">{summary.passedOnThisWeek}</dd>
         </div>
       </dl>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="space-y-10">
-          <section aria-labelledby="attention" className="space-y-3">
-            <h2 id="attention" className="text-2xl font-semibold">{t("overview.attention")}</h2>
-            {waiting.length === 0 ? (
-              <p className="border-2 border-dashed border-ink p-6 text-center">{t("overview.attention.empty")}</p>
-            ) : (
-              <ul className="ledger">
-                {waiting.map((report) => (
-                  <ReportRow key={`${report.id}:${report.age_seconds}`} report={report} t={t} href={`/staff/reports/${report.id}`}>
-                    {/* The first job is one tap here; closing needs photos, so it stays on the report page. */}
-                    <form action={acknowledgeReport} className="px-1 pb-4 sm:px-3">
-                      <input type="hidden" name="id" value={report.id} />
-                      <input type="hidden" name="back" value="dashboard" />
-                      <SubmitButton className="btn btn-primary" pendingLabel={t("action.sending")}>
-                        <Eye aria-hidden="true" size={20} />
-                        {t("staff.ack")}
-                      </SubmitButton>
-                    </form>
-                  </ReportRow>
-                ))}
-              </ul>
-            )}
-            <Link href="/staff/reports" className="inline-flex min-h-11 items-center font-bold">{t("overview.allReports")}</Link>
-          </section>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <section aria-labelledby="trend" className="panel space-y-3 p-5">
+          <div>
+            <h2 id="trend" className="text-xl font-semibold">{t("overview.trend")}</h2>
+            <p className="text-sm text-soft">{t("overview.trend.lede")}</p>
+          </div>
+          <WeeklyChart weeks={weeks.slice(-range)} t={t} />
+        </section>
+        <section aria-labelledby="by-category" className="panel space-y-3 p-5">
+          <div>
+            <h2 id="by-category" className="text-xl font-semibold">{t("overview.byCategory")}</h2>
+            <p className="text-sm text-soft">{t("overview.byCategory.lede")}</p>
+          </div>
+          {categories.length === 0 ? <p className="text-soft">{t("analytics.empty")}</p> : <CategoryBars rows={categories} t={t} />}
+          <Link href="/staff/analytics" className="inline-flex min-h-11 items-center font-bold">{t("overview.moreInsights")}</Link>
+        </section>
+      </div>
 
-          <section aria-labelledby="recent" className="space-y-3">
-            <h2 id="recent" className="text-2xl font-semibold">{t("overview.recent")}</h2>
-            {recent.length === 0 ? (
-              <p className="border-2 border-dashed border-ink p-6 text-center">{t("overview.recent.empty")}</p>
-            ) : (
-              <ol className="ledger">
-                {recent.map((item) => (
-                  <li key={item.id} className="py-3">
-                    <p className="font-bold">
-                      {t(`activity.${item.kind}`, { category: t(`category.${item.category}`), barangay: item.barangay_name, other: item.other ? t(`responder.${item.other}`) : "" })}
-                    </p>
-                    <p className="text-sm text-soft"><time dateTime={item.created_at}>{format.format(new Date(item.created_at))}</time></p>
-                  </li>
-                ))}
-              </ol>
-            )}
-            <Link href="/staff/audit" className="inline-flex min-h-11 items-center font-bold">{t("overview.fullLog")}</Link>
-          </section>
-        </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section aria-labelledby="attention" className="panel p-5">
+          <h2 id="attention" className="mb-2 text-xl font-semibold">{t("overview.attention")}</h2>
+          {waiting.length === 0 ? (
+            <p className="border-2 border-dashed border-ink p-6 text-center">{t("overview.attention.empty")}</p>
+          ) : (
+            <ul className="ledger">
+              {waiting.map((report) => (
+                <ReportRow key={`${report.id}:${report.age_seconds}`} report={report} t={t} href={`/staff/reports/${report.id}`}>
+                  {/* The first job is one tap here; closing needs photos, so it stays on the report page. */}
+                  <form action={acknowledgeReport} className="px-1 pb-4 sm:px-3">
+                    <input type="hidden" name="id" value={report.id} />
+                    <input type="hidden" name="back" value="dashboard" />
+                    <SubmitButton className="btn btn-primary" pendingLabel={t("action.sending")}>
+                      <Eye aria-hidden="true" size={20} />
+                      {t("staff.ack")}
+                    </SubmitButton>
+                  </form>
+                </ReportRow>
+              ))}
+            </ul>
+          )}
+          <Link href="/staff/reports" className="mt-2 inline-flex min-h-11 items-center font-bold">{t("overview.allReports")}</Link>
+        </section>
 
-        {/* The picture side: where the work is and how the weeks went. The detail is on Analytics. */}
-        <div className="space-y-10">
-          <section aria-labelledby="trend" className="space-y-3">
-            <h2 id="trend" className="text-2xl font-semibold">{t("overview.trend")}</h2>
-            <WeeklyChart weeks={weeks} t={t} />
-          </section>
-          <section aria-labelledby="by-category" className="space-y-3">
-            <h2 id="by-category" className="text-2xl font-semibold">{t("overview.byCategory")}</h2>
-            {categories.length === 0 ? <p className="text-soft">{t("analytics.empty")}</p> : <CategoryBars rows={categories} t={t} />}
-            <Link href="/staff/analytics" className="inline-flex min-h-11 items-center font-bold">{t("overview.moreInsights")}</Link>
-          </section>
-        </div>
+        <section aria-labelledby="recent" className="panel p-5">
+          <h2 id="recent" className="mb-2 text-xl font-semibold">{t("overview.recent")}</h2>
+          {recent.length === 0 ? (
+            <p className="border-2 border-dashed border-ink p-6 text-center">{t("overview.recent.empty")}</p>
+          ) : (
+            <ol className="ledger">
+              {recent.map((item) => (
+                <li key={item.id} className="py-3">
+                  <p className="font-bold">
+                    {t(`activity.${item.kind}`, { category: t(`category.${item.category}`), barangay: item.barangay_name, other: item.other ? t(`responder.${item.other}`) : "" })}
+                  </p>
+                  <p className="text-sm text-soft"><time dateTime={item.created_at}>{format.format(new Date(item.created_at))}</time></p>
+                </li>
+              ))}
+            </ol>
+          )}
+          <Link href="/staff/audit" className="mt-2 inline-flex min-h-11 items-center font-bold">{t("overview.fullLog")}</Link>
+        </section>
       </div>
     </div>
   );

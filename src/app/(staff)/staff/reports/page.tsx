@@ -1,6 +1,6 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
 import Link from "next/link";
-import { Eye } from "lucide-react";
+import { Download, Eye } from "lucide-react";
 import { ReferForm } from "@/components/ReferForm";
 import { ReportFilterForm } from "@/components/ReportFilterForm";
 import { ReportRow } from "@/components/ReportRow";
@@ -42,6 +42,7 @@ export default async function StaffReportsPage({ searchParams }: { searchParams:
   // The status filter would fight the tabs, so it is offered only on the tab that mixes statuses.
   const filtering = Boolean(filters.status || filters.category || filters.barangayId || filters.q);
   const keepQuery = new URLSearchParams(Object.entries({ ...params, tab: undefined, flash: undefined }).flatMap(([k, v]) => (v ? [[k, v]] : [])));
+  const exportQuery = keepQuery.toString();
   const tabHref = (value: Tab) => {
     const query = new URLSearchParams(keepQuery);
     if (value !== "todo") query.set("tab", value);
@@ -51,9 +52,16 @@ export default async function StaffReportsPage({ searchParams }: { searchParams:
 
   return (
     <div className="space-y-6">
-      <header className="max-w-2xl">
-        <h1 className="text-4xl font-semibold md:text-5xl">{t("reports.title")}</h1>
-        <p className="mt-2 text-lg text-soft">{t("reports.lede")}</p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="max-w-2xl">
+          <h1 className="text-4xl font-semibold md:text-5xl">{t("reports.title")}</h1>
+          <p className="mt-2 text-lg text-soft">{t("reports.lede")}</p>
+        </div>
+        {/* The export carries the same filters, so the file matches the list on screen. */}
+        <a href={`/staff/export${exportQuery ? `?${exportQuery}` : ""}`} className="btn btn-quiet" download>
+          <Download aria-hidden="true" size={18} />
+          {t("export.button")}
+        </a>
       </header>
 
       {flash ? (
@@ -93,7 +101,7 @@ export default async function StaffReportsPage({ searchParams }: { searchParams:
         <>
           {/* The row forms carry h3s, so the list needs an h2 above them to keep the heading order. */}
           <h2 className="sr-only">{t(TABS.find((x) => x.value === tab)?.label ?? "staff.tabs")}</h2>
-          <ul className="ledger">
+          <ul className="ledger panel">
             {reports.map((report) => (
               <ReportRow key={`${report.id}:${report.age_seconds}`} report={report} t={t} href={`/staff/reports/${report.id}`}>
                 {report.status === "received" ? (

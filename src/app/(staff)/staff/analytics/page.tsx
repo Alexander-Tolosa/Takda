@@ -25,7 +25,7 @@ export default async function StaffAnalyticsPage() {
         <p className="border-2 border-dashed border-ink p-8 text-center text-lg">{t("analytics.empty")}</p>
       ) : (
         <>
-          <section aria-labelledby="by-category" className="space-y-3">
+          <section aria-labelledby="by-category" className="panel space-y-3 p-5">
             <h2 id="by-category" className="text-2xl font-semibold">{t("analytics.byCategory")}</h2>
             <table className="w-full border-collapse text-left">
               <thead>
@@ -67,7 +67,7 @@ export default async function StaffAnalyticsPage() {
             </table>
           </section>
 
-          <section aria-labelledby="weekly" className="space-y-3">
+          <section aria-labelledby="weekly" className="panel space-y-3 p-5">
             <h2 id="weekly" className="text-2xl font-semibold">{t("analytics.weekly")}</h2>
             <WeeklyChart weeks={weeks} t={t} />
           </section>
