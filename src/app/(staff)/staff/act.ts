@@ -6,6 +6,10 @@ import { requireStaff, type StaffAccount } from "@/lib/auth/staff";
 import { StaffError } from "@/lib/data/staffErrors";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 
+// Where a form returns to. Only these three words are accepted, never an address from the form.
+export type Back = "dashboard" | "reports" | "report";
+export const parseBack = (value: string): Back => (value === "dashboard" || value === "reports" ? value : "report");
+
 export const formText = (formData: FormData, name: string): string => {
   const value = formData.get(name);
   return typeof value === "string" ? value : "";
@@ -37,7 +41,7 @@ export async function act(
   id: string,
   done: "acknowledged" | "fixed" | "referred",
   run: (staff: StaffAccount) => Promise<void>,
-  back: "dashboard" | "report" = "report",
+  back: Back = "report",
 ): Promise<never> {
   const staff = await requireStaff();
   let outcome: string = done;
@@ -51,6 +55,7 @@ export async function act(
   // redirect() throws by design, so it stays outside the try block.
   // A successful referral hands the report to another office, so this office can no longer open
   // its page: go back to the list instead of a "not found".
-  const toList = back === "dashboard" || outcome === "referred";
-  redirect(`${toList ? "/staff" : `/staff/reports/${id}`}?flash=${outcome}`);
+  const list = back === "reports" ? "/staff/reports" : "/staff";
+  const toList = back !== "report" || outcome === "referred";
+  redirect(`${toList ? list : `/staff/reports/${id}`}?flash=${outcome}`);
 }

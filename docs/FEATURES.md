@@ -120,7 +120,9 @@ Acknowledge, pass on, and close with proof.
 - [Data](../src/lib/data/staffReports.ts), [error codes](../src/lib/data/staffErrors.ts), [actions](../src/app/%28staff%29/staff/actions.ts)
 - Database functions `acknowledge_report` and `close_report` are built.
 - Each dashboard row has the same folded referral form as the report page: [refer form](../src/components/ReferForm.tsx).
-- Every office uses the same dashboard with its own scope line, tabs (To do, Passed to us, Done) and four counts. [Activity log](../src/app/%28staff%29/staff/activity/page.tsx) lists the office's own steps from the events. There are no response times and no comparison between offices.
+- Layout: a sidebar in three groups (Work, Insights, Records) with a count badge on Reports ([nav](../src/components/DashboardNav.tsx)), and a breadcrumb above each page ([crumbs](../src/components/DashboardCrumbs.tsx)). The overview shows a weekly chart ([chart](../src/components/WeeklyChart.tsx)) and open reports by category ([bars](../src/components/CategoryBars.tsx)).
+- Sidebar pages, all limited to the reports the office holds: [overview](../src/app/%28staff%29/staff/page.tsx), [reports with filters](../src/app/%28staff%29/staff/reports/page.tsx) ([filter form](../src/components/ReportFilterForm.tsx), [filter rules](../src/lib/rules/reportFilter.ts)), [map](../src/app/%28staff%29/staff/map/page.tsx), [analytics](../src/app/%28staff%29/staff/analytics/page.tsx) ([data](../src/lib/data/officeStats.ts), SQL functions `office_category_stats` and `office_weekly`), [audit log](../src/app/%28staff%29/staff/audit/page.tsx) ([filter rules](../src/lib/rules/auditFilter.ts)). `/staff/activity` redirects to the audit log: [old address](../src/app/%28staff%29/staff/activity/page.tsx).
+- Every office uses the same dashboard with its own scope line, tabs (To do, Passed to us, Done) and four counts. The audit log lists the office's own steps from the append-only events. There are no response times and no comparison between offices.
 
 ## Referral between responders `referral`
 

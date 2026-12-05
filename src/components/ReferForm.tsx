@@ -15,7 +15,7 @@ export function ReferForm({
 }: {
   id: string;
   responder: Responder;
-  back: "dashboard" | "report";
+  back: "dashboard" | "reports" | "report";
   t: T;
 }) {
   return (

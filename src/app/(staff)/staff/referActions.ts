@@ -4,14 +4,14 @@
 import { StaffError, toStaffError } from "@/lib/data/staffErrors";
 import { createSessionClient } from "@/lib/supabase/server";
 import { Responder } from "@/lib/schemas/report";
-import { act, formText } from "./act";
+import { act, formText, parseBack } from "./act";
 
 // The database function checks the holder, the note and that the target differs. The clock never
 // resets. The hidden "back" field only picks where to return; it is never used as a redirect address.
 export async function referReport(formData: FormData): Promise<void> {
   const id = formText(formData, "id");
   const to = Responder.safeParse(formText(formData, "to"));
-  const back = formText(formData, "back") === "dashboard" ? "dashboard" : "report";
+  const back = parseBack(formText(formData, "back"));
   await act(
     id,
     "referred",

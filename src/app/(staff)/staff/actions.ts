@@ -8,7 +8,7 @@ import { StaffError, toStaffError } from "@/lib/data/staffErrors";
 import { uploadPhoto } from "@/lib/photos/uploadPhoto";
 import { PhotoData } from "@/lib/schemas/photo";
 import { createSessionClient } from "@/lib/supabase/server";
-import { act, formText } from "./act";
+import { act, formText, parseBack } from "./act";
 
 export type LoginState = { error: boolean };
 
@@ -30,7 +30,7 @@ export async function logout(): Promise<void> {
 export async function acknowledgeReport(formData: FormData): Promise<void> {
   const id = formText(formData, "id");
   // The row button asks to return to the list; the report page button stays on the report.
-  const back = formText(formData, "back") === "dashboard" ? "dashboard" : "report";
+  const back = parseBack(formText(formData, "back"));
   await act(
     id,
     "acknowledged",

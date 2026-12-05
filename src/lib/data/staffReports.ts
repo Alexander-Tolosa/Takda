@@ -4,6 +4,7 @@
 // filters decide what is listed, not what is allowed.
 import { z } from "zod";
 import type { StaffAccount } from "../auth/staff";
+import type { AuditKind } from "../rules/auditFilter";
 import { defaultResponder } from "../rules/responder";
 import { BoardReport, PublicReportEvent, type ReportStatus, type Responder } from "../schemas/report";
 import { createPublicClient } from "../supabase/server";
@@ -12,7 +13,7 @@ import { listBoard } from "./publicReports";
 export type ActivityItem = {
   id: number;
   report_id: string;
-  kind: "acknowledged" | "fixed" | "referred_out" | "referred_in";
+  kind: AuditKind;
   category: BoardReport["category"];
   barangay_name: string;
   // The other responder in a referral; null for acknowledge and close.
@@ -42,12 +43,12 @@ export async function listReferredIn(account: StaffAccount): Promise<BoardReport
   return (await listHeld(account)).filter((report) => report.status !== "fixed" && passedIn.has(report.id));
 }
 
-// This office's own history, newest first, built from the append-only events. Events do not name a
+// This office's own audit trail, newest first, built from the append-only events. Events do not name a
 // person, so the log names the office. The holder at the time of an event is found by replaying the
 // referrals, because a report may have moved since.
 export async function activity(account: StaffAccount, limit = 50): Promise<ActivityItem[]> {
   const client = createPublicClient();
-  const eventsResult = await client.from("public_report_events").select("*").in("kind", ["acknowledged", "fixed", "referred"]).order("id");
+  const eventsResult = await client.from("public_report_events").select("*").in("kind", ["filed", "merged", "acknowledged", "fixed", "referred"]).order("id");
   if (eventsResult.error) throw new Error(`Could not read the history: ${eventsResult.error.message}`);
   const events = z.array(PublicReportEvent).parse(eventsResult.data ?? []);
   if (events.length === 0) return [];
@@ -80,7 +81,6 @@ export async function activity(account: StaffAccount, limit = 50): Promise<Activ
       else if (event.to_responder && inScope(event.to_responder)) items.push({ ...base, kind: "referred_in", other: event.from_responder, public_note: event.public_note });
       continue;
     }
-    if (event.kind !== "acknowledged" && event.kind !== "fixed") continue;
     let holder: Responder = defaultResponder(report.category);
     for (const move of events) {
       if (move.report_id === report.id && move.kind === "referred" && move.id <= event.id && move.to_responder) holder = move.to_responder;
