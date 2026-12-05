@@ -10,11 +10,12 @@ const STYLE: Record<ReportStatus, { icon: LucideIcon; className: string; label: 
 };
 
 // Colour is never the only signal: every status has its own icon and its exact word.
-export function StatusStamp({ status, label }: { status: ReportStatus; label: string }) {
+// "bare" drops the icon in dense lists, where the written word already carries the meaning.
+export function StatusStamp({ status, label, bare = false }: { status: ReportStatus; label: string; bare?: boolean }) {
   const { icon: Icon, className } = STYLE[status];
   return (
     <span className={`stamp ${className}`}>
-      <Icon aria-hidden="true" size={16} strokeWidth={2.25} />
+      {bare ? null : <Icon aria-hidden="true" size={16} strokeWidth={2.25} />}
       {label}
     </span>
   );

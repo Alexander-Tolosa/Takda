@@ -15,12 +15,12 @@ export function BarangayFilter({
 }) {
   const t = useT();
   return (
-    <form method="get" className="flex flex-1 basis-60 flex-wrap items-end gap-2">
+    <form method="get" className="flex min-w-0 flex-1 items-center gap-2">
       {Object.entries(keep).map(([name, value]) =>
         value ? <input key={name} type="hidden" name={name} value={value} /> : null,
       )}
-      <div className="min-w-48 flex-1">
-        <label htmlFor="barangay" className="label">
+      <div className="min-w-0 max-w-xs flex-1">
+        <label htmlFor="barangay" className="sr-only">
           {t("board.filter.barangay")}
         </label>
         <select
@@ -38,9 +38,12 @@ export function BarangayFilter({
           ))}
         </select>
       </div>
-      <button type="submit" className="btn btn-quiet">
-        {t("board.filter.apply")}
-      </button>
+      {/* With JavaScript the choice applies on change, so Apply only shows on setups without it. */}
+      <noscript>
+        <button type="submit" className="btn btn-quiet">
+          {t("board.filter.apply")}
+        </button>
+      </noscript>
     </form>
   );
 }

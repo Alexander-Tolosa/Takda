@@ -76,7 +76,7 @@ function RunningClock({ report, size = "row" }: Props) {
   }
 
   return (
-    <span className="clock-digits text-3xl text-ink">
+    <span className="clock-digits text-2xl text-ink sm:text-3xl">
       <span aria-hidden="true">
         {days}
         {unit("clock.d")}
