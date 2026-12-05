@@ -1,11 +1,15 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Takda
 
-Takda (Filipino for "set" or "appointed", as in takdang oras, a set time) is a public response clock for civic reports in Iloilo City. A citizen files a report with a map pin and a photo, a public clock starts, and it only stops when barangay staff close the report with before and after photo proof.
+Takda (Filipino for "set" or "appointed", as in takdang oras, a set time) is a public response clock for civic reports in Iloilo City. A citizen files a report with a map pin and a photo, a public clock starts, and it only stops when the responder's staff close the report with before and after photo proof.
 
-Built for Code 99: CSS Hackathon 2027, Track 2 (Smart Cities and Civic Tech). Live URL target: takda.vercel.app.
+Built for Code 99: CSS Hackathon 2027, Track 2 (Smart Cities and Civic Tech). The planned URL, takda.vercel.app, belongs to another app; the new name is not chosen yet (BUILD-GUIDE.md, step S0.1).
 
 ## Deadlines (Philippine time, all 11:59 PM)
-- Dec 4: Milestone 1 (project description PDF and logo). Team target: Dec 3.
+- Dec 4: Milestone 1 (project description PDF and logo). Submitted Dec 3.
 - Dec 8: Poster. Team target: Dec 7.
 - Dec 10: Final build (public repo, README, live URL, demo logins). Team target: Dec 9.
 - Dec 12: Demo Day.
@@ -20,27 +24,35 @@ Built for Code 99: CSS Hackathon 2027, Track 2 (Smart Cities and Civic Tech). Li
 Stay inside your area. If a change touches someone else's area, say so in the pull request.
 
 ## Stack
-Next.js (App Router), TypeScript (strict), Supabase (Postgres with PostGIS, Row Level Security, Auth, Storage, Realtime), Zod, Tailwind CSS, Leaflet with OpenStreetMap, Vercel.
-Package manager: npm (change this line if the team uses pnpm).
+Next.js 16 (App Router), TypeScript (strict), Supabase (Postgres with PostGIS, Row Level Security, Auth, Storage, Realtime), Zod, Tailwind CSS 4, Leaflet with OpenStreetMap, Vercel.
+Package manager: npm. Node 22 or newer (CI uses 24).
 
 ## Commands
-These scripts are the plan. Update this list if the repo differs.
-- npm run dev: start the dev server
+- npm run dev: dev server at localhost:3000. Demo mode needs no .env.local. Restart it after pulling large changes, or it can serve a mix of old and new modules.
 - npm run build: production build (must pass before merging)
 - npm run lint: ESLint
 - npm run typecheck: tsc --noEmit
-- npm test: unit tests for rules and schemas
+- npm test: Vitest over src/**/*.test.ts and tests/**/*.test.ts. Database tests run the migrations on in-memory PGlite with PostGIS, so no Supabase or Docker is needed.
+- npx vitest run src/lib/rules/geo.test.ts: one file. Add -t "name" for one test.
+- On Windows, run from a path with an uppercase drive letter (D:\, not d:\), or Vitest fails.
 - npx supabase db push: apply migrations (never run against production without telling Alexander)
 
-## Planned structure
-- src/app/(public)/: report form, public board, stats
-- src/app/(staff)/: staff dashboard (login required)
-- src/lib/schemas/: Zod schemas, the single source of truth for input
-- src/lib/rules/: urgency and status rules (pure functions, unit tested)
-- src/lib/ai/: AI suggestions (server only)
-- src/lib/supabase/: separate server and browser clients
-- supabase/migrations/: every schema change, as SQL files
-- DEVLOG.md: a few lines a day: built, broke, decided
+`next dev` writes AGENTS.md. Read the guides in node_modules/next/dist/docs/ before using a Next.js API you are unsure of.
+
+## Architecture
+The screens and the database rules are both built but NOT connected.
+
+- Every page and server action reads and writes the in-memory demo store (src/lib/demo). Sign-in is a plain cookie. Data resets on restart. None of it may reach production.
+- src/lib/data, src/lib/supabase, src/lib/reports/fileReport.ts and src/lib/photos/uploadPhoto.ts are skeletons that call notImplemented().
+- The rules exist three times: SQL (supabase/migrations), TypeScript (src/lib/rules, src/lib/schemas) and the demo store. Change them together. tests/db/parity.test.ts checks only the enums and default responders.
+- Duplicate merging and the spam limit exist only in the demo store. supabase/drafts/ holds notes and is never applied.
+- Writes go through server actions: Zod, then rules, then store. Staff actions share act() in src/app/(staff)/staff/act.ts, which redirects with a short flash code mapped to a dictionary key.
+- Route groups pick a shell (src/components/SiteShell.tsx): (landing) is /, (auth) is /signin, (public) is /board, /report, /reports/[id] and /stats, (staff) is /staff and /staff/activity, (resident) is /me. /staff/login redirects to /signin.
+- The demo has a resident sign-in whose /me page lists reports filed from the same device hash. Whether it fits the "no citizen accounts" scope rule is an open decision for Theodore.
+- New report columns: add them to guard_report_update() if they must not change after filing, and append them at the END of the public_reports view.
+- tests/db/harness.ts stubs the parts of Supabase the migrations use. A migration that needs more must extend the stub.
+- Feature files start with `FEATURE: <name> | OWNER: <person> | STATUS: ...`. Every tagged file must be linked in docs/FEATURES.md under a matching section, or npm test fails.
+- Sprint plan: BUILD-GUIDE.md. Design system: DESIGN.md and PRODUCT.md. Tokens: src/app/globals.css. Daily record: DEVLOG.md.
 
 ## Domain rules (do not break these)
 1. Status only moves forward: received, then acknowledged, then fixed. No skipping, no going back.
@@ -55,6 +67,9 @@ These scripts are the plan. Update this list if the repo differs.
 10. Staff may change only reports their own responder holds. Barangay staff only in their own barangay.
 11. Stats are by category only. Never show response times by responder, office or company.
 12. Takda is not an emergency line. Electrical reports show a warning to stay away from the wire and call the utility.
+13. Resident photos use the in-app camera. If it cannot start, the phone's camera app opens through a capture input. Staff closing a report may pick a file.
+14. Location checks warn staff and never block: pin over 500 m from the barangay centre, or photo taken over 150 m from the pin. Store the flag and the distance, never the phone's position.
+15. Reused-photo detection (planned, not built) flags and never blocks. Do not add an AI detector for fake images.
 
 ## AI rules
 - AI proposes, rules decide. The rule score sets the urgency floor.
@@ -83,10 +98,10 @@ These scripts are the plan. Update this list if the repo differs.
 - Do not rewrite working code to fix a local bug. Make the smallest change.
 
 ## UI rules
-- Colors, fonts, and spacing come from the design tokens (CSS variables or the Tailwind config). Do not hard-code them.
+- Colors, fonts, and spacing come from the design tokens in src/app/globals.css. Do not hard-code them. Read DESIGN.md before changing a screen.
 - Mobile first. Must work from 320 px wide. Touch targets at least 44 px. Text contrast meets WCAG AA.
 - Avoid Inter, Roboto, and Arial. No purple gradients. No generic card grids.
-- Labels support English and Hiligaynon through a dictionary file, not hard-coded strings.
+- Labels support English and Hiligaynon through a dictionary file, not hard-coded strings. The language toggle stays hidden while the Hiligaynon dictionary is empty.
 - Low-signal mode: the report flow must work on a slow network and on an old school computer.
 - Stats are neutral: show median days open by category. Never rank barangays or officials. No red "worst" labels. The rules ban political themes.
 
@@ -99,12 +114,13 @@ These scripts are the plan. Update this list if the repo differs.
 
 ## Scope
 Must ship: file a report with pin and photo; public board with live clocks; staff acknowledge and close with photo; duplicate merging; neutral stats.
-Should ship: Hiligaynon toggle; offline report queue; barangay filter; referral to the right responder; AI suggestions and stats summary (behind the flag).
+Should ship: Hiligaynon toggle; offline report queue (BUILD-GUIDE.md decision D6 cuts it); barangay filter; referral to the right responder; photo checks (in-app camera, location warning, reused-photo hash); AI suggestions and stats summary (behind the flag).
 Do not build: SMS or push alerts, AI that sets urgency alone, AI photo checking, barangay rankings, citizen accounts, multiple cities.
 Ask Theodore before adding anything outside Must and Should.
 
 ## Workflow
 - One branch per task (feat/..., fix/...). Open a pull request into main. Alexander reviews. Merging to main deploys to Vercel.
+- CI rejects any commit that credits Claude in the author, committer or message. Leave out co-author and "Generated with" lines.
 - Before saying a task is done: run typecheck, lint, tests, and build. Check the screen at phone width.
 - Write small commits with imperative messages.
 - Add two or three lines to DEVLOG.md each working day: what was built, what broke, what was decided.

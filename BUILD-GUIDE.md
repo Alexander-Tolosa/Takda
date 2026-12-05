@@ -2,7 +2,7 @@
 
 The step-by-step plan for finishing Takda, split into sprints from Dec 3 to Demo Day on Dec 12. Every step names an owner, a branch, the files to touch, and how we know it is done.
 
-Put this file at `docs/BUILD_GUIDE.md`. When you start a step, tell Claude Code: *"Do step S1.3 from docs/BUILD_GUIDE.md. Read CLAUDE.md and supabase/migrations first."*
+This file is `BUILD-GUIDE.md` at the root of the repo. When you start a step, tell Claude Code: *"Do step S1.3 from BUILD-GUIDE.md. Read CLAUDE.md and supabase/migrations first."*
 
 > **The one thing to remember:** the screens and the database rules are both built, but they are not connected. The app still runs on an in-memory demo store. Sprint 1 connects them. Nothing else matters until that works on the live URL.
 
@@ -10,7 +10,7 @@ Put this file at `docs/BUILD_GUIDE.md`. When you start a step, tell Claude Code:
 
 ## Contents
 
-1. [Where we are](#where-we-are-dec-3)
+1. [Where we are](#where-we-are-dec-4-night)
 2. [Sprints at a glance](#sprints-at-a-glance)
 3. [Who does what](#who-does-what)
 4. [Decisions this guide makes](#decisions-this-guide-makes)
@@ -25,23 +25,26 @@ Put this file at `docs/BUILD_GUIDE.md`. When you start a step, tell Claude Code:
 
 ---
 
-## Where we are (Dec 3)
+## Where we are (Dec 4, night)
 
-Checked against `main` at commit `9a18810` (Dec 2).
+Checked against `main` at commit `83bb1d1` (PR #14).
 
 | Area | State | Where |
 | :--- | :--- | :--- |
-| Database rules: statuses, proof to close, clock, referral, event log | Built and tested, **not applied** to Supabase | `supabase/migrations/20261201000000_schema.sql`, `tests/db/` |
-| All screens: board, report form, detail, stats, staff login, dashboard, close, refer | Built, running on **demo data** | `src/app/`, `src/components/` |
+| Database rules: statuses, proof to close, clock, referral, event log, location columns | Built and tested. No sign in the repo that any migration is applied to Supabase | `supabase/migrations/` (3 files), `tests/db/` |
+| Screens: landing, sign-in, board, report form, detail, stats, office dashboard, activity log, resident page | Built, running on **demo data** | `src/app/`, `src/components/` |
 | Demo store and demo sign-in | Stand-ins. **Must not reach production** (cookie sign-in is not secure, memory is not shared between servers) | `src/lib/demo/` |
-| Supabase clients, report insert, photo upload | Skeletons that throw "Not built yet" | `src/lib/supabase/`, `src/lib/reports/fileReport.ts`, `src/lib/photos/uploadPhoto.ts` |
+| Supabase clients, report insert, photo upload, data layer | Skeletons that throw "Not built yet" | `src/lib/supabase/`, `src/lib/data/`, `src/lib/reports/fileReport.ts`, `src/lib/photos/uploadPhoto.ts` |
 | Duplicates and spam limit | Demo store only. No database version | `supabase/drafts/` |
-| Location check, reused-photo detection, in-app camera | Not built (`capture` on the file input is only a hint) | |
-| Hiligaynon | Toggle works, dictionary is empty | `src/lib/i18n/dictionary.ts` |
+| In-app camera and location check | Built on demo data (PR #13). Not tried on a real phone | `src/components/PhotoField.tsx`, `src/lib/rules/geo.ts` |
+| Reused-photo detection | Not built | |
+| Hiligaynon | Dictionary is empty, so the toggle is hidden | `src/lib/i18n/dictionary.ts` |
 | Offline queue, AI | Skeletons | `src/lib/offline/`, `src/lib/ai/` |
-| Live URL | **takda.vercel.app is taken** by an unrelated app | |
+| Live URL | **takda.vercel.app is taken** by an unrelated app. New name not recorded in the repo | |
 
-Checks on Dec 3: typecheck, lint and 177 tests pass. The build passes when Google Fonts can be reached.
+Checks on Dec 4: typecheck, lint, 183 tests and build pass.
+
+**Open on the night of Dec 4:** S0.1 (URL), S0.2 (D1 to D8, not recorded in the repo), S0.3 (Supabase project, nothing in the repo shows it), S0.5 (barangay list and seed data not in the repo), all of Sprint 1, and whether to keep the resident sign-in (`CLAUDE.md` lists citizen accounts under "Do not build").
 
 ---
 
@@ -83,7 +86,7 @@ Theodore can overrule any of these in the team chat. Until he does, build to the
 | **D2** | **Duplicates and the spam limit live in the database**, as triggers in a new migration. | Two requests at the same moment cannot both slip past a database lock. App code cannot promise that. |
 | **D3** | **Photos go to Supabase Storage** in a public bucket `report-photos`. Only the server uploads. The database stores the file path. | Proof photos are public by design. Base64 photos inside table rows would make the board download megabytes. |
 | **D4** | **Live board:** keep the 60-second refresh as a backup, and add a database broadcast that only sends a report id (Sprint 2). | The public cannot read the `reports` table, so the usual Realtime table feed sends nothing. Sending just an id keeps hidden columns inside the database. |
-| **D5** | **Camera:** an in-page camera is the main path. If the browser has no camera, the file picker still works, but the report is marked "not taken in the app" for staff. | A school computer may have no camera, and we must not block a resident. Staff see the warning and decide, which matches our rule that we warn and never block. Update the README wording to say this. |
+| **D5** | **Camera:** an in-page camera is the main path for residents. If it cannot start, the phone's camera app opens through a `capture` input, which counts as taken in the app. Staff closing a report may pick a file. (Updated Dec 4 to match PR #13.) | We must not block a resident whose browser camera fails. Staff see warnings and decide, which matches our rule that we warn and never block. |
 | **D6** | **Offline queue is cut.** | The clock should start when the server receives a report, and there is no time to design that well. Say so in the README. |
 | **D7** | **AI is go only if** Sprint 1's exit check passed by Dec 5 night **and** the live board (S2.1) works by Dec 6 noon. If go, only category suggestions ship. The stats summary is cut either way. | AI is a should-ship. A broken must-ship feature costs more points than a missing AI feature. |
 | **D8** | **Delete the demo store and demo sign-in** once every screen uses Supabase (end of Sprint 1). Seed data comes from a script instead. | It must not reach production, and two sources of data cause bugs nobody can explain on stage. |
@@ -133,7 +136,9 @@ Post the [decision table](#decisions-this-guide-makes) in the team chat. Change 
 ### S0.4 Bring the repo docs in line
 **Owner:** Alexander · **Branch:** `docs/build-guide` · **Due:** Dec 4, noon
 
-1. Add this file as `docs/BUILD_GUIDE.md`.
+**Status (Dec 4):** the guide is on `main` at the root, and `CLAUDE.md` has the photo rules. `docs/FEATURES.md` (step 3) is still to fix.
+
+1. Add this guide to the repo.
 2. Add the photo rules to `CLAUDE.md` under domain rules: in-app camera (with the D5 fallback), location check warns and never blocks, reused-photo hash, no AI image detector.
 3. Fix `docs/FEATURES.md`: many screens marked "Skeleton" are built on demo data.
 
@@ -169,7 +174,9 @@ The order matters: S1.1 and S1.2 unlock everything else. S1.3 and S1.4 can run i
 3. `src/lib/supabase/browser.ts`: the browser client, for the live board later.
 4. Add `src/proxy.ts` ([code A2](#a2-session-refresh-in-proxyts)). In Next.js 16 this is the new name for middleware. It refreshes the staff session on `/staff` pages.
 5. Replace `getStaff`, `requireStaff`, `signInStaff` and `signOutStaff` with Supabase versions in a new `src/lib/auth/staff.ts`. `getStaff` reads the user, then their row in `profiles` (responder and barangay). A login without a `profiles` row is not staff.
-6. Point the login form at `supabase.auth.signInWithPassword`.
+6. Point the `login` action in `src/app/(staff)/staff/actions.ts` at `supabase.auth.signInWithPassword`. The form is `src/components/LoginForm.tsx` on `/signin`.
+7. The sign-in page also offers a demo resident account (`/me`). Theodore decides whether it stays before this step is built. If it goes, remove `/me`, `requireResident` and the resident button. If it stays, it must not become a stored citizen account.
+8. `SiteShell.tsx` calls `getRole()` on every page. Replace it with the Supabase version.
 
 **Done when:** a staff account created in the Supabase dashboard (with a `profiles` row) can sign in and out. An account without a profile is turned away.
 
@@ -178,13 +185,13 @@ The order matters: S1.1 and S1.2 unlock everything else. S1.3 and S1.4 can run i
 ### S1.2 Migration 2: duplicates, spam limit, board and stats views
 **Owner:** Alexander · **Branch:** `feat/board-rules` · **Due:** Dec 4 night
 
-1. Add `supabase/migrations/20261204000000_board_rules.sql` ([code A3](#a3-migration-2-board-rules)):
+1. Add `supabase/migrations/20261205000000_board_rules.sql` ([code A3](#a3-migration-2-board-rules)). Do not use `20261204000000`: the photo location migration already has it.
    - Trigger `reports_a_rate_limit`: refuses a sixth report from one device within an hour. An advisory lock makes two requests from the same device wait for each other.
    - Trigger `reports_b_merge_duplicate`: sets `duplicate_of` to the oldest open report of the same category within 30 m.
    - View `public_board`: original reports only, with the barangay name and a confirmation count, without photos (keeps the board small).
    - View `public_category_stats`: median days open by category, worked out in SQL.
 2. Add `tests/db/boardRules.test.ts` following `status.test.ts`: five reports pass and the sixth fails, a report 20 m away merges, one 50 m away does not, a fixed report never collects duplicates.
-3. Fix two existing tests that the new rules change. (Checked on Dec 3: with only these two changes, all 89 database tests pass.)
+3. Fix two existing tests that the new rules change. (Checked on Dec 3, before the two location migrations: with only these two changes, all database tests passed. Run them again.)
    - `tests/db/fixtures.ts`: every fixture report uses device `'hash'`, so the sixth one in a test now hits the spam limit. Pass `randomUUID()` as the device hash instead.
    - `tests/db/clock.test.ts`, "returns event history…": its reports share one spot and category, so the new report now merges and also gets a `merged` event. Give that report its own location, or expect `["filed", "merged"]`.
 4. Move the drafts' notes into the migration's comments and delete `supabase/drafts/duplicates.sql` and `spam_limit.sql`.
@@ -199,7 +206,7 @@ The order matters: S1.1 and S1.2 unlock everything else. S1.3 and S1.4 can run i
 
 1. Create the `report-photos` bucket from the seed script (S1.6), or once by hand in the dashboard: public, 2 MB limit, JPEG only.
 2. `src/lib/photos/uploadPhoto.ts`: turn the JPEG data URL into bytes, upload as `<uuid>.jpg` with the admin client, return the path.
-3. `src/lib/reports/fileReport.ts`: insert with the admin client. Write the pin as `SRID=4326;POINT(lng lat)` (**longitude first**). Return `{ id, mergedInto }` from the row the trigger saved: `mergedInto` is `duplicate_of`.
+3. `src/lib/reports/fileReport.ts`: insert with the admin client, including `far_from_pin`, `photo_in_app` and `photo_distance_m`. Write the pin as `SRID=4326;POINT(lng lat)` (**longitude first**). Return `{ id, mergedInto }` from the row the trigger saved: `mergedInto` is `duplicate_of`.
 4. If the database says `rate_limited`, throw the same `StoreError("rate_limited")` the form already understands.
 5. `src/app/(public)/report/actions.ts`: replace `getDemoStore().file(...)` with upload then `fileReport`. Keep `currentDeviceHash` (move it from `src/lib/demo/session.ts` to `src/lib/reports/device.ts`, since it is not demo code).
 6. Helper `photoUrl(path)` in `src/lib/photos/photoUrl.ts` that returns the bucket's public URL. Every screen that shows a photo uses it.
@@ -213,11 +220,14 @@ Each screen calls `getDemoStore()` today. Write the same functions against Supab
 
 | Screen file | Demo call | New function | Reads |
 | :--- | :--- | :--- | :--- |
-| `(public)/page.tsx` | `listBoard`, `countByStatus`, `listBarangays` | `listBoard`, `countByStatus`, `listBarangays` in `publicReports.ts` | `public_board`, `barangays` |
+| `(landing)/page.tsx` | `countByStatus`, `listBoard` | `countByStatus`, `listBoard` in `publicReports.ts` | `public_board` |
+| `(public)/board/page.tsx` | `listBoard`, `countByStatus`, `listBarangays` | `listBoard`, `countByStatus`, `listBarangays` in `publicReports.ts` | `public_board`, `barangays` |
 | `(public)/report/page.tsx` | `listBarangays` | `listBarangays` | `barangays` |
 | `(public)/report/done/page.tsx`, `(public)/reports/[id]/page.tsx` | `getReport`, `getEvents` | `getReport`, `getEvents` | `public_reports`, `public_report_events` |
 | `(public)/stats/page.tsx` | `stats` | `categoryStats` in `stats.ts` | `public_category_stats` |
-| `(staff)/staff/page.tsx` | `listHeld` | `listHeld` in `staffReports.ts` | `public_board`, filtered by the profile's responder and barangay |
+| `(staff)/staff/page.tsx` | `listHeld`, `listReferredIn`, `officeSummary` | same names in `staffReports.ts` | `public_board` and `public_report_events`, filtered by the profile's responder and barangay |
+| `(staff)/staff/activity/page.tsx` | `activity` | `activity` in `staffReports.ts` | `public_report_events`, `public_reports` |
+| `(resident)/me/page.tsx` (only if kept, see S1.1) | `listByDevice` | `listByDevice`, server only | `reports` through the admin client, filtered by device hash and never returning it |
 | `(staff)/staff/reports/[id]/page.tsx` | `getReport`, `getEvents` | same as public | |
 | `ReportRow.tsx`, `ProofPhotos.tsx` | `BoardReport` type | `BoardReport` schema in `src/lib/schemas/report.ts` | |
 
@@ -231,7 +241,7 @@ Each screen calls `getDemoStore()` today. Write the same functions against Supab
 ### S1.5 Staff actions through the database functions
 **Owner:** Nizon · **Reviewer:** Alexander · **Branch:** `feat/staff-actions` · **Due:** Dec 5, 5 PM
 
-1. `actions.ts`, `referActions.ts`, `act.ts`: call `supabase.rpc("acknowledge_report" | "close_report" | "refer_report", ...)` with `createSessionClient()`. Make `act`'s `run` function `async`.
+1. `actions.ts` (which also holds `login` and `logout`), `referActions.ts`, `act.ts`: call `supabase.rpc("acknowledge_report" | "close_report" | "refer_report", ...)` with `createSessionClient()`. Make `act`'s `run` function `async`.
 2. `close_report` takes **paths**, not data URLs: upload the after photo (and the before photo if the report had none) with `uploadPhoto` first.
 3. Translate database errors into the codes the screens already show, in `src/lib/data/staffErrors.ts` ([code A5](#a5-database-errors-to-screen-messages)). Never show raw database text to staff.
 
@@ -254,7 +264,7 @@ Seed reports do not include referrals. The referral trigger needs a staff login,
 ### S1.7 Delete the demo code and deploy
 **Owner:** Alexander · **Tester:** Herminio · **Branch:** `chore/remove-demo` · **Due:** Dec 5 night
 
-1. Delete `src/lib/demo/` (store, session, store test). Change the banner text from "Demo mode" to "Sample data for judging". Update `docs/FEATURES.md`.
+1. Delete `src/lib/demo/` (store, session, store test). Change the banner text (`footer.demo`, shown by `SiteShell.tsx`) from "Demo mode" to "Sample data for judging". Update `docs/FEATURES.md` and the demo logins in the README.
 2. In Vercel: import the repo, name the project with the S0.1 name, add all env vars except `AI_API_KEY`, deploy `main`.
 3. In Supabase Auth settings, set the Site URL to the live URL.
 4. Run `npm run seed` against the production project.
@@ -291,6 +301,8 @@ Seed reports do not include referrals. The referral trigger needs a staff login,
 ### S2.2 In-app camera
 **Owner:** Nizon · **Design:** Deghne · **Branch:** `feat/camera` · **Cut:** Dec 7, noon
 
+**Status (Dec 4):** built in PR #13 inside `src/components/PhotoField.tsx`, with the `photo_in_app` column. What is left: test on a real Android phone and iPhone, and apply the migrations (S1). The steps below are the original plan.
+
 1. `src/components/CameraCapture.tsx`: open the back camera with `navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })` in a `<video>`, take a frame onto a canvas, and pass it to the same resize code as `preparePhoto`.
 2. If the camera is missing or denied, show the existing file picker and send `photoSource=file` with the form (D5). Store it in a new nullable `photo_source` column and show "Photo not taken in the app" to staff only.
 3. Use it for the resident's photo and the staff after photo.
@@ -312,6 +324,8 @@ Seed reports do not include referrals. The referral trigger needs a staff login,
 ### S2.4 Location check
 **Owner:** Nizon (form), Alexander (server) · **Branch:** `feat/location-check` · **Cut:** Dec 7, 6 PM
 
+**Status (Dec 4):** built in PR #13 on demo data. `far_from_pin` means the pin is over 500 m from the barangay centre; `photo_distance_m` is the camera-to-pin distance, with a warning over 150 m. What is left: the live database (S1.3). The steps below are the original plan.
+
 1. When the photo is taken, ask for the phone's position once. If it is denied or slow (5 s), carry on without it.
 2. Send it with the form. On the server, compare it with the pin using `distanceMeters` from `src/lib/rules/geo.ts`.
 3. Store only the result in a new `far_from_pin` boolean (more than 150 m apart, or null when unknown). **Do not store the phone's position.** It is personal data and we do not need it.
@@ -320,7 +334,7 @@ Seed reports do not include referrals. The referral trigger needs a staff login,
 ### S2.5 Hiligaynon labels
 **Owner:** Herminio · **Branch:** `feat/hiligaynon` · **Cut:** Dec 7, 6 PM
 
-Fill the `hil` dictionary with the native speaker's answers. Check every screen at 360 px with Hiligaynon on, since longer words can break layouts. Labels nobody has checked stay English.
+Fill the `hil` dictionary with the native speaker's answers. The toggle appears by itself once the dictionary has entries (`HILIGAYNON_READY`). Check every screen at 360 px with Hiligaynon on, since longer words can break layouts. Labels nobody has checked stay English.
 
 ### S2.6 AI go or no-go
 **Owner:** Theodore · **Due:** Dec 6, noon
@@ -376,7 +390,7 @@ Remove every TODO. It must have:
 - setup steps that work from a clean clone: install, `.env.local`, `db push`, `npm run seed`, `npm run dev`
 - the live URL and the demo logins
 - the AI disclosure: what it does, which model and provider (or that it did not ship), that staff can override it, and that we used AI tools to write code
-- credits: Leaflet, © OpenStreetMap contributors (ODbL), Lucide icons, Fraunces and Plus Jakarta Sans, Supabase, Next.js
+- credits: Leaflet, © OpenStreetMap contributors (ODbL), Lucide icons, Lexend and Public Sans, Supabase, Next.js
 - the D5 camera wording, and the cut items from S2.9
 
 **Test:** Herminio follows the setup steps on a computer that has never run Takda.
@@ -535,7 +549,7 @@ export const config = { matcher: ["/staff/:path*"] };
 
 ### A3. Migration 2: board rules
 
-`supabase/migrations/20261204000000_board_rules.sql`
+`supabase/migrations/20261205000000_board_rules.sql`
 
 ```sql
 -- Spam limit and duplicate merging run inside the database, so no request can skip them.
@@ -583,6 +597,7 @@ create trigger reports_b_merge_duplicate before insert on public.reports
 create view public.public_board as
   select pr.id, pr.category, pr.note, pr.lat, pr.lng, pr.barangay_id, b.name as barangay_name,
          pr.responder, pr.status, pr.created_at, pr.acknowledged_at, pr.fixed_at, pr.age_seconds,
+         pr.duplicate_of, pr.far_from_pin, pr.photo_in_app, pr.photo_distance_m,
          (select count(*) from public.reports d where d.duplicate_of = pr.id)::int as confirmations
   from public.public_reports pr
   join public.barangays b on b.id = pr.barangay_id
