@@ -37,3 +37,12 @@ export const PHOTO_NEAR_PIN_METERS = 150;
 
 // A fix this imprecise (say, a laptop on Wi-Fi) says little about where the photo was taken.
 export const PHOTO_MAX_ACCURACY_METERS = 1_000;
+
+// Filing a report needs the phone's position, so the office does not have to search for the
+// problem. A position with no accuracy figure, or a very coarse one, is treated as no position.
+export function isUsableFix({ lat, lng, accuracy }: Point & { accuracy: number }): boolean {
+  return (
+    Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lng) && Math.abs(lng) <= 180 &&
+    Number.isFinite(accuracy) && accuracy <= PHOTO_MAX_ACCURACY_METERS
+  );
+}

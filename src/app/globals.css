@@ -226,6 +226,15 @@
     border-top: 1px solid var(--color-rule);
   }
 
+  /* A dashboard panel: white paper with the one soft shadow token, for grouped dashboard content
+     (numbers, charts, lists). Report lists inside it stay as ruled rows, never tiles. */
+  .panel {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-lift);
+  }
+
   /* "Just filed": a sheet of paper pinned to the wall above the main ledger. */
   .just-filed {
     border: 2px solid var(--color-ink);
@@ -250,6 +259,28 @@
     }
     to {
       background-color: var(--color-paper);
+    }
+  }
+
+  /* Small ring inside a button that is waiting on the server. Under reduced motion it stays a
+     still ring; the button's changed label still says what is happening. */
+  .spinner {
+    display: inline-block;
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .spinner {
+      animation: spinner-turn 0.8s linear infinite;
+    }
+  }
+  @keyframes spinner-turn {
+    to {
+      transform: rotate(360deg);
     }
   }
 

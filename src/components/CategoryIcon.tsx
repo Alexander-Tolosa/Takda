@@ -1,4 +1,4 @@
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 import { Construction, CircleHelp, Droplets, Lightbulb, Trash2, Waves, Zap, type LucideIcon } from "lucide-react";
 import type { ReportCategory } from "@/lib/schemas/report";
 

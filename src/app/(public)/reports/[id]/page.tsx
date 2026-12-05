@@ -1,4 +1,4 @@
-// FEATURE: report-detail | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: report-detail | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -8,17 +8,16 @@ import { LiveClock } from "@/components/LiveClock";
 import { ReportMap } from "@/components/ReportMap";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { Timeline } from "@/components/Timeline";
-import { getDemoStore } from "@/lib/demo/store";
+import { getEvents, getReport } from "@/lib/data/publicReports";
 import { getT } from "@/lib/i18n/server";
 import { ProofPhotos } from "@/components/ProofPhotos";
 
 export default async function ReportDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { t, lang } = await getT();
-  const store = getDemoStore();
-  const report = store.getReport(id);
+  const report = await getReport(id);
   if (!report) notFound();
-  const events = store.getEvents(id);
+  const events = await getEvents(id);
   const fixed = report.status === "fixed";
 
   return (

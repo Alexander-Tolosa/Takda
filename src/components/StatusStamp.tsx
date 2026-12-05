@@ -1,4 +1,4 @@
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 import { BadgeCheck, Eye, Inbox, type LucideIcon } from "lucide-react";
 import type { ReportStatus } from "@/lib/schemas/report";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";

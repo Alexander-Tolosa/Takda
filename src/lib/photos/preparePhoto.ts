@@ -1,4 +1,4 @@
-// FEATURE: photos | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: photos | OWNER: Nizon | STATUS: built
 // Runs in the browser: check type and size, then resize to about 1280 px and re-encode as JPEG
 // before upload, so a slow connection sends a few hundred kilobytes instead of several megabytes.
 import { checkPhoto, fitWithin } from "./fit";
