@@ -2,26 +2,25 @@
 // FEATURE: public-board | OWNER: Deghne | STATUS: built
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, ClipboardList, PlusCircle, UserRound, type LucideIcon } from "lucide-react";
+import { BarChart3, ClipboardList, ListChecks, PlusCircle, UserRound, type LucideIcon } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 
-type Role = "staff" | "resident" | "none";
+type Role = "staff" | "none";
 type Item = { href: string; label: DictionaryKey; icon: LucideIcon; match: (path: string) => boolean };
 
 const BASE: Item[] = [
   { href: "/board", label: "nav.board", icon: ClipboardList, match: (p) => p.startsWith("/board") || p.startsWith("/reports") },
   { href: "/report", label: "nav.report", icon: PlusCircle, match: (p) => p.startsWith("/report") && !p.startsWith("/reports") },
   { href: "/stats", label: "nav.stats", icon: BarChart3, match: (p) => p.startsWith("/stats") },
+  { href: "/me", label: "dash.mine", icon: ListChecks, match: (p) => p.startsWith("/me") },
 ];
 
-// The last tab is the account: sign in, or the dashboard that matches the signed-in role.
+// The last tab is the account: sign in for offices, or the staff dashboard when signed in.
 const accountItem = (role: Role): Item =>
   role === "staff"
     ? { href: "/staff", label: "nav.staffArea", icon: UserRound, match: (p) => p.startsWith("/staff") }
-    : role === "resident"
-      ? { href: "/me", label: "nav.dashboard", icon: UserRound, match: (p) => p.startsWith("/me") }
-      : { href: "/signin", label: "nav.signIn", icon: UserRound, match: (p) => p.startsWith("/signin") };
+    : { href: "/signin", label: "nav.signIn", icon: UserRound, match: (p) => p.startsWith("/signin") };
 
 // Phone: a bar fixed to the bottom, within thumb reach. Larger screens: the same links in the header.
 export function BottomNav({ variant, role = "none" }: { variant: "bar" | "inline"; role?: Role }) {

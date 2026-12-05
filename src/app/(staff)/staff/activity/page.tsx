@@ -1,8 +1,8 @@
-// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { getDemoStore } from "@/lib/demo/store";
-import { requireStaff } from "@/lib/demo/session";
+import { requireStaff } from "@/lib/auth/staff";
+import { activity } from "@/lib/data/staffReports";
 import { getT } from "@/lib/i18n/server";
 
 // The office's own history, from the append-only events. It is a record, not a score:
@@ -10,7 +10,7 @@ import { getT } from "@/lib/i18n/server";
 export default async function StaffActivityPage() {
   const staff = await requireStaff();
   const { t } = await getT();
-  const items = getDemoStore().activity(staff);
+  const items = await activity(staff);
   const format = new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
 
   return (

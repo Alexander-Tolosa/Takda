@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { logout } from "@/app/(staff)/staff/actions";
-import { getRole } from "@/lib/demo/session";
+import { getRole } from "@/lib/auth/staff";
 import { HILIGAYNON_READY } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
 import { BottomNav } from "./BottomNav";

@@ -20,7 +20,7 @@ const en = {
   "footer.emergency": "Takda is not an emergency line. In an emergency, call 911.",
   "footer.credits":
     "Map data © OpenStreetMap contributors. Map by Leaflet. Icons by Lucide. Fonts: Lexend and Public Sans.",
-  "footer.demo": "Demo mode: sample data, not real reports.",
+  "footer.demo": "Sample data for judging, not real reports.",
 
   "status.received": "Received",
   "status.acknowledged": "Acknowledged",

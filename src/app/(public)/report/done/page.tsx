@@ -1,15 +1,15 @@
-// FEATURE: report-filing | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: report-filing | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import { CircleCheck } from "lucide-react";
 import { LiveClock } from "@/components/LiveClock";
-import { getDemoStore } from "@/lib/demo/store";
+import { getReport } from "@/lib/data/publicReports";
 import { getT } from "@/lib/i18n/server";
 
 export default async function ReportDonePage({ searchParams }: { searchParams: Promise<{ id?: string; merged?: string }> }) {
   const { id, merged } = await searchParams;
   const { t } = await getT();
   // Only link to a report that exists, so a made-up address cannot produce a broken link.
-  const report = id ? getDemoStore().getReport(id) : null;
+  const report = id ? await getReport(id) : null;
 
   // Opened without a report (a bookmark, a made-up address): do not claim one was received.
   if (!report) {

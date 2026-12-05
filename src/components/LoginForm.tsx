@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: staff-login | OWNER: Alexander | STATUS: built (demo data)
+// FEATURE: staff-login | OWNER: Alexander | STATUS: built
 import { useActionState } from "react";
 import { LogIn } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
@@ -10,7 +10,7 @@ export type DemoAccount = { email: string; name: string };
 
 // One sign-in for everyone. The demo accounts sign in with one tap: the server fills in the
 // demo password, so it is never typed or sent from the page.
-export function LoginForm({ residents, offices, password }: { residents: DemoAccount[]; offices: DemoAccount[]; password: string }) {
+export function LoginForm({ offices, password }: { offices: DemoAccount[]; password: string }) {
   const t = useT();
   const [state, action, pending] = useActionState<LoginState, FormData>(login, { error: false });
 
@@ -61,7 +61,6 @@ export function LoginForm({ residents, offices, password }: { residents: DemoAcc
           <h2 id="demo" className="text-2xl font-semibold">{t("login.demo.title")}</h2>
           <p className="help">{t("signin.demo.help")}</p>
         </div>
-        {group("signin.residents", residents)}
         {group("signin.offices", offices)}
         <p className="help">{t("login.demo.password", { password })}</p>
       </section>

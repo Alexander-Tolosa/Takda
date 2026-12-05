@@ -1,11 +1,11 @@
-// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import { Eye } from "lucide-react";
 import { ReferForm } from "@/components/ReferForm";
 import { ReportRow } from "@/components/ReportRow";
 import { SubmitButton } from "@/components/SubmitButton";
-import { getDemoStore } from "@/lib/demo/store";
-import { requireStaff } from "@/lib/demo/session";
+import { requireStaff } from "@/lib/auth/staff";
+import { listHeld, listReferredIn, officeSummary } from "@/lib/data/staffReports";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
 import { flashMessage } from "./act";
@@ -38,10 +38,7 @@ export default async function StaffDashboardPage({
   // An unknown tab falls back to the to-do list.
   const tab: Tab = params.tab === "referred" || params.tab === "done" ? params.tab : "todo";
   const flash = flashMessage(params.flash);
-  const store = getDemoStore();
-  const summary = store.officeSummary(staff);
-  const referredIn = store.listReferredIn(staff);
-  const held = store.listHeld(staff);
+  const [summary, referredIn, held] = await Promise.all([officeSummary(staff), listReferredIn(staff), listHeld(staff)]);
   const reports = tab === "referred" ? referredIn : tab === "done" ? held.filter((r) => r.status === "fixed") : held.filter((r) => r.status !== "fixed");
 
   return (

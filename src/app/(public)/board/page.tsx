@@ -1,4 +1,4 @@
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import { List, Map as MapIcon, PlusCircle } from "lucide-react";
 import { AutoRefresh } from "@/components/AutoRefresh";
@@ -6,7 +6,7 @@ import { BarangayFilter } from "@/components/BarangayFilter";
 import { ReportMap, type MapPin } from "@/components/ReportMap";
 import { ReportRow } from "@/components/ReportRow";
 import { STATUS_LABEL_KEY } from "@/components/StatusStamp";
-import { getDemoStore } from "@/lib/demo/store";
+import { countByStatus, listBarangays, listBoard } from "@/lib/data/publicReports";
 import { getT } from "@/lib/i18n/server";
 import { ReportStatus } from "@/lib/schemas/report";
 
@@ -17,8 +17,7 @@ const STATUSES = ReportStatus.options;
 export default async function PublicBoardPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const { t } = await getT();
-  const store = getDemoStore();
-  const barangays = store.listBarangays();
+  const barangays = await listBarangays();
 
   // Unknown values in the address fall back to "no filter" rather than failing.
   const barangayId = barangays.some((b) => b.id === params.barangay) ? params.barangay : undefined;
@@ -26,8 +25,7 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
   const status = parsedStatus.success ? parsedStatus.data : undefined;
   const view = params.view === "map" ? "map" : "list";
 
-  const reports = store.listBoard({ barangayId, status });
-  const counts = store.countByStatus(barangayId);
+  const [reports, counts] = await Promise.all([listBoard({ barangayId, status }), countByStatus(barangayId)]);
 
   const link = (change: { status?: string; view?: string }) => {
     const query = new URLSearchParams();

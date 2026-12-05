@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: barangay-filter | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: barangay-filter | OWNER: Nizon | STATUS: built
 import { useT } from "@/lib/i18n/client";
 
 // A plain GET form, so it works without JavaScript and the choice lives in the address. With

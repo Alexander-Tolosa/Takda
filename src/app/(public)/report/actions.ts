@@ -1,9 +1,10 @@
-// FEATURE: report-filing | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: report-filing | OWNER: Nizon | STATUS: built
 "use server";
 
 import { redirect } from "next/navigation";
-import { getDemoStore, StoreError } from "@/lib/demo/store";
-import { currentDeviceHash } from "@/lib/demo/session";
+import { currentDeviceHash } from "@/lib/reports/device";
+import { fileReport, RateLimitedError } from "@/lib/reports/fileReport";
+import { uploadPhoto } from "@/lib/photos/uploadPhoto";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { distanceMeters } from "@/lib/rules/geo";
 import { PhotoData } from "@/lib/schemas/photo";
@@ -61,9 +62,11 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
 
   let outcome: { id: string; mergedInto: string | null };
   try {
-    outcome = getDemoStore().file(parsed.data, await currentDeviceHash(), photo.data, photoInApp, photoDistance);
+    // Upload first: a report must never point at a photo that was not stored.
+    const photoPath = await uploadPhoto(photo.data);
+    outcome = await fileReport(parsed.data, await currentDeviceHash(), photoPath, photoInApp, photoDistance);
   } catch (error) {
-    if (error instanceof StoreError && error.code === "rate_limited") return { errors: { form: "error.rate_limited" } };
+    if (error instanceof RateLimitedError) return { errors: { form: "error.rate_limited" } };
     // Anything else is a bug, not a user mistake: let Next.js show its error page and log it.
     throw error;
   }

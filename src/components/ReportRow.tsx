@@ -1,8 +1,8 @@
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronRight, Users } from "lucide-react";
-import type { BoardReport } from "@/lib/demo/store";
+import type { BoardReport } from "@/lib/schemas/report";
 import type { T } from "@/lib/i18n/server";
 import { CategoryIcon } from "./CategoryIcon";
 import { LiveClock } from "./LiveClock";

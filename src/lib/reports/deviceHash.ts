@@ -1,4 +1,4 @@
-// FEATURE: spam-limit | OWNER: Alexander | STATUS: built (demo data)
+// FEATURE: spam-limit | OWNER: Alexander | STATUS: built
 // Server only. Never log or return the raw device id or the hash.
 import { createHmac } from "node:crypto";
 

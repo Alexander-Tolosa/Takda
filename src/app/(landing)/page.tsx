@@ -1,4 +1,4 @@
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import {
   BadgeCheck,
@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { ReportRow } from "@/components/ReportRow";
 import { STATUS_LABEL_KEY } from "@/components/StatusStamp";
-import { getDemoStore } from "@/lib/demo/store";
+import { countByStatus, listBoard } from "@/lib/data/publicReports";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
 import { ReportStatus } from "@/lib/schemas/report";
@@ -65,13 +65,12 @@ const FAQ: { q: DictionaryKey; a: DictionaryKey }[] = [
 
 // The front door, laid out like a national service page (after e.gov.ph): a plain hero with three
 // facts, the problem, the answer, what it does, three steps, why to trust it, questions, one last call
-// to act. The numbers and the sample report come from the store, never typed here.
+// to act. The numbers and the sample report come from the database, never typed here.
 export default async function LandingPage() {
   const { t } = await getT();
-  const store = getDemoStore();
-  const counts = store.countByStatus();
+  const counts = await countByStatus();
   // The report that has waited longest, so the sample clock is the most telling one.
-  const sample = store.listBoard({}).find((report) => report.status !== "fixed");
+  const sample = (await listBoard()).find((report) => report.status !== "fixed");
 
   return (
     <div className="space-y-20 md:space-y-28">

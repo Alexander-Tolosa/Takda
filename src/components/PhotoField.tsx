@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: photos | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: photos | OWNER: Nizon | STATUS: built
 import { useEffect, useId, useRef, useState } from "react";
 import { Camera, ImageUp, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
