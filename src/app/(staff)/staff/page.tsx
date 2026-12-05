@@ -45,7 +45,7 @@ export default async function StaffDashboardPage({
   const reports = tab === "referred" ? referredIn : tab === "done" ? held.filter((r) => r.status === "fixed") : held.filter((r) => r.status !== "fixed");
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div>
           <h1 className="text-3xl font-semibold md:text-5xl">{t("staff.title")}</h1>

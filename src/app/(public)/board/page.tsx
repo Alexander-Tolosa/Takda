@@ -50,7 +50,7 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
   }));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <AutoRefresh />
       <header className="grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
         <h1 className="max-w-2xl text-3xl font-semibold md:text-5xl">{t("board.title")}</h1>
@@ -60,6 +60,7 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
         </Link>
       </header>
 
+      <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <BarangayFilter barangays={barangays} selected={barangayId} keep={{ status, view: view === "map" ? "map" : undefined }} />
         <nav aria-label={t("board.view")}>
@@ -99,6 +100,8 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
             ))}
           </ul>
         </nav>
+      </div>
+
       </div>
 
       {reports.length === 0 ? (
