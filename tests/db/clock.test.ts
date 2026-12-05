@@ -18,7 +18,7 @@ async function insertReport(columns: string, values: string): Promise<string> {
     db,
     "service_role",
     `insert into reports (category, location, barangay_id, device_hash, ${columns})
-     values ('pothole', extensions.st_geogfromtext('SRID=4326;POINT(122.56 10.72)'), $1, 'hash', ${values})
+     values ('pothole', extensions.st_geogfromtext('SRID=4326;POINT(122.56 10.72)'), $1, gen_random_uuid()::text, ${values})
      returning id`,
     [barangay],
   );
@@ -76,5 +76,5 @@ it("returns event history in the shape the app expects", async () => {
     "select row_to_json(e) as row from public_report_events e where report_id = $1",
     [id],
   );
-  expect(rows.map((r) => PublicReportEvent.parse(r.row).kind)).toEqual(["filed"]);
+  expect(rows.map((r) => PublicReportEvent.parse(r.row).kind)).toEqual(["filed", "merged"]); // every fixture shares one spot and category, so this one merges into an earlier report
 });

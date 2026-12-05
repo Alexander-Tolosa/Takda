@@ -242,7 +242,7 @@ Demo mode needs none of these values. The device hash falls back to a demo salt 
 
 | Variable | Used for |
 | :--- | :--- |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase connection. Safe for the browser. |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase connection. Safe for the browser. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only. Never put it in a `NEXT_PUBLIC_` variable. |
 | `DEVICE_HASH_SALT` | A long random string used to hash device ids for rate limiting. |
 | `AI_ENABLED`, `AI_API_KEY` | Optional AI features. Leave `AI_ENABLED=false` and the app works fully. |
