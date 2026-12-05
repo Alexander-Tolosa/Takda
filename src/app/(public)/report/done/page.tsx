@@ -14,7 +14,7 @@ export default async function ReportDonePage({ searchParams }: { searchParams: P
   return (
     <div className="mx-auto max-w-xl space-y-5 py-6">
       <CircleCheck aria-hidden="true" size={56} className="text-moss-deep" />
-      <h1 className="text-4xl font-semibold">{t("done.title")}</h1>
+      <h1 className="text-3xl font-semibold">{t("done.title")}</h1>
       <p className="text-lg">{t("done.body")}</p>
       {merged === "1" ? <p className="border-2 border-cobalt bg-cobalt-tint px-3 py-2">{t("done.merged")}</p> : null}
       {report ? (

@@ -8,7 +8,7 @@ export default async function ReportPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <header>
-        <h1 className="text-4xl font-semibold md:text-5xl">{t("report.title")}</h1>
+        <h1 className="text-3xl font-semibold md:text-5xl">{t("report.title")}</h1>
         <p className="mt-2 text-lg text-soft">{t("report.lede")}</p>
       </header>
       <ReportForm barangays={getDemoStore().listBarangays()} />
