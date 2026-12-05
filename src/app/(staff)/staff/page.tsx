@@ -83,7 +83,7 @@ export default async function StaffDashboardPage({
         <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
           {TABS.map(({ value, label }) => (
             <li key={value}>
-              <Link href={value === "todo" ? "/staff" : `/staff?tab=${value}`} aria-current={tab === value ? "true" : undefined} className={`btn ${tab === value ? "btn-selected" : "btn-quiet"}`}>
+              <Link href={value === "todo" ? "/staff" : `/staff?tab=${value}`} aria-current={tab === value ? "true" : undefined} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-4 font-bold ${tab === value ? "border-ink bg-ink text-paper" : "border-rule bg-transparent text-ink hover:bg-paper"}`}>
                 {t(label)}
                 {value === "referred" ? <span className="clock-digits text-lg">{referredIn.length}</span> : null}
               </Link>
