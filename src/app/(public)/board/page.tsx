@@ -60,18 +60,18 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
         </Link>
       </header>
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 md:max-w-3xl">
         <BarangayFilter barangays={barangays} selected={barangayId} keep={{ status, view: view === "map" ? "map" : undefined }} />
         <nav aria-label={t("board.view")}>
-          <ul className="flex gap-2">
+          <ul className="flex gap-0.5 rounded-full bg-paper p-0.5">
             <li>
-              <Link href={link({ view: "list" })} aria-current={view === "list" ? "true" : undefined} className={`btn ${view === "list" ? "btn-selected" : "btn-quiet"}`}>
+              <Link href={link({ view: "list" })} aria-current={view === "list" ? "true" : undefined} className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 font-semibold ${view === "list" ? "bg-ink text-paper" : "text-ink"}`}>
                 <List aria-hidden="true" size={18} />
                 <span className="sr-only sm:not-sr-only">{t("board.view.list")}</span>
               </Link>
             </li>
             <li>
-              <Link href={link({ view: "map" })} aria-current={view === "map" ? "true" : undefined} className={`btn ${view === "map" ? "btn-selected" : "btn-quiet"}`}>
+              <Link href={link({ view: "map" })} aria-current={view === "map" ? "true" : undefined} className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 font-semibold ${view === "map" ? "bg-ink text-paper" : "text-ink"}`}>
                 <MapIcon aria-hidden="true" size={18} />
                 <span className="sr-only sm:not-sr-only">{t("board.view.map")}</span>
               </Link>
@@ -84,14 +84,14 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
         <nav aria-label={t("board.counts")}>
           <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
             <li>
-              <Link href={link({ status: undefined })} aria-current={!status ? "true" : undefined} className={`btn ${!status ? "btn-selected" : "btn-quiet"}`}>
+              <Link href={link({ status: undefined })} aria-current={!status ? "true" : undefined} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-4 font-bold ${!status ? "border-ink bg-ink text-paper" : "border-rule bg-transparent text-ink hover:bg-paper"}`}>
                 {t("common.all")}
                 <span className="clock-digits text-lg">{counts.received + counts.acknowledged + counts.fixed}</span>
               </Link>
             </li>
             {STATUSES.map((value) => (
               <li key={value}>
-                <Link href={link({ status: value })} aria-current={status === value ? "true" : undefined} className={`btn ${status === value ? "btn-selected" : "btn-quiet"}`}>
+                <Link href={link({ status: value })} aria-current={status === value ? "true" : undefined} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-4 font-bold ${status === value ? "border-ink bg-ink text-paper" : "border-rule bg-transparent text-ink hover:bg-paper"}`}>
                   {t(STATUS_LABEL_KEY[value])}
                   <span className="clock-digits text-lg">{counts[value]}</span>
                 </Link>
@@ -118,7 +118,7 @@ export default async function PublicBoardPage({ searchParams }: { searchParams: 
       ) : view === "map" ? (
         <ReportMap pins={pins} />
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-8 md:max-w-3xl">
           {[
             { key: "open", heading: t("board.group.open"), items: reports.filter((report) => report.status !== "fixed") },
             { key: "fixed", heading: t("board.group.fixed"), items: reports.filter((report) => report.status === "fixed") },

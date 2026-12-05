@@ -76,14 +76,16 @@ function RunningClock({ report, size = "row" }: Props) {
   }
 
   return (
-    <span className="clock-digits text-2xl text-ink sm:text-3xl">
+    <span className="clock-digits font-display text-2xl font-extrabold text-ink sm:text-3xl">
       <span aria-hidden="true">
         {days}
         {unit("clock.d")}
         {pad(hours)}
         {unit("clock.h")}
-        {pad(minutes)}
-        {unit("clock.m")}
+        <span className="hidden sm:inline">
+          {pad(minutes)}
+          {unit("clock.m")}
+        </span>
       </span>
       <span className="sr-only">{spoken}</span>
     </span>
