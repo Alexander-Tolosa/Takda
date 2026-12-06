@@ -68,8 +68,8 @@ The screens and the database rules are both built but NOT connected.
 10. Staff may change only reports their own responder holds. Barangay staff only in their own barangay.
 11. Stats are by category only. Never show response times by responder, office or company.
 12. Takda is not an emergency line. Electrical reports show a warning to stay away from the wire and call the utility.
-13. Resident photos use the in-app camera. If it cannot start, the phone's camera app opens through a capture input. Staff closing a report may pick a file.
-14. Location checks warn staff and never block: pin over 500 m from the barangay centre, or photo taken over 150 m from the pin. Store the flag and the distance, never the phone's position.
+13. Resident photos are taken live with a camera and never chosen from files or the gallery. The in-app camera opens first; if it cannot start, the phone's camera app opens through a capture input, which also captures directly. A device with no usable camera cannot file a report, and the form says so. Staff closing a report may still pick a file (open question for Theodore). A live capture cannot stop someone photographing a screen, so rules 14 and 15 stay as extra warnings.
+14. Filing a report requires the phone's location, taken when the photo is taken and accurate to 1 km or better, so the office never has to search for the problem. The server refuses a report without it. The pin is placed at that location unless the resident already placed one. Distance checks warn staff and never block: pin over 500 m from the barangay centre, or photo taken over 150 m from the pin. Store the flag and the distance, never the phone's position.
 15. Reused-photo detection (planned, not built) flags and never blocks. Do not add an AI detector for fake images.
 
 ## AI rules
@@ -102,7 +102,7 @@ The screens and the database rules are both built but NOT connected.
 - Colors, fonts, and spacing come from the design tokens in src/app/globals.css. Do not hard-code them. Read DESIGN.md before changing a screen.
 - Mobile first. Must work from 320 px wide. Touch targets at least 44 px. Text contrast meets WCAG AA.
 - Avoid Inter, Roboto, and Arial. No purple gradients. No generic card grids.
-- Labels support English and Hiligaynon through a dictionary file, not hard-coded strings. The language toggle stays hidden while the Hiligaynon dictionary is empty.
+- Labels come from the dictionary file, not hard-coded strings. Hiligaynon is cut (BUILD-GUIDE.md decision D9): the app ships in English only, the `hil` dictionary stays empty and the language toggle stays hidden.
 - Low-signal mode: the report flow must work on a slow network and on an old school computer.
 - Stats are neutral: show median days open by category. Never rank barangays or officials. No red "worst" labels. The rules ban political themes.
 
@@ -115,7 +115,7 @@ The screens and the database rules are both built but NOT connected.
 
 ## Scope
 Must ship: file a report with pin and photo; public board with live clocks; staff acknowledge and close with photo; duplicate merging; neutral stats.
-Should ship: Hiligaynon toggle; offline report queue (BUILD-GUIDE.md decision D6 cuts it); barangay filter; referral to the right responder; photo checks (in-app camera, location warning, reused-photo hash); AI suggestions and stats summary (behind the flag).
+Should ship: offline report queue (BUILD-GUIDE.md decision D6 cuts it); barangay filter; referral to the right responder; photo checks (in-app camera, location warning, reused-photo hash); AI suggestions and stats summary (behind the flag).
 Do not build: SMS or push alerts, AI that sets urgency alone, AI photo checking, barangay rankings, citizen accounts, multiple cities.
 Ask Theodore before adding anything outside Must and Should.
 

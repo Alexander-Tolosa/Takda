@@ -70,3 +70,30 @@ export const PublicReportEvent = z.object({
   created_at: timestamp,
 });
 export type PublicReportEvent = z.infer<typeof PublicReportEvent>;
+
+// One row of the public_board view: an original report with its barangay name and how many
+// neighbours confirmed it. It has no photos, so the board stays small.
+export const BoardReport = PublicReport.omit({ before_photo: true, after_photo: true }).extend({
+  barangay_name: z.string(),
+  confirmations: z.number().int().nonnegative(),
+});
+export type BoardReport = z.infer<typeof BoardReport>;
+
+// A single report for its own page: the board row plus the proof photo paths.
+export const DetailReport = BoardReport.extend({
+  before_photo: z.string().nullable(),
+  after_photo: z.string().nullable(),
+});
+export type DetailReport = z.infer<typeof DetailReport>;
+
+// A barangay with the centre the form and the location check use.
+export const Barangay = z.object({ id: z.uuid(), name: z.string(), lat: z.number(), lng: z.number() });
+export type Barangay = z.infer<typeof Barangay>;
+
+// One row of the public_category_stats view. Categories only: never a barangay, office or company.
+export const CategoryStat = z.object({
+  category: ReportCategory,
+  median_days: z.number().nonnegative(),
+  reports: z.number().int().positive(),
+});
+export type CategoryStat = z.infer<typeof CategoryStat>;

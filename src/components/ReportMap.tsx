@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 // Shows reports as pins. The map loads only when asked for, so the default list stays light on a slow network.
 import { useEffect, useRef } from "react";
 import { useT } from "@/lib/i18n/client";

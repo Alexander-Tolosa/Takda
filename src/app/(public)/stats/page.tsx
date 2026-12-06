@@ -1,6 +1,6 @@
-// FEATURE: stats | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: stats | OWNER: Nizon | STATUS: built
 import { CategoryIcon } from "@/components/CategoryIcon";
-import { getDemoStore } from "@/lib/demo/store";
+import { categoryStats } from "@/lib/data/stats";
 import { getT } from "@/lib/i18n/server";
 import { describeDays } from "@/lib/rules/stats";
 
@@ -8,7 +8,7 @@ import { describeDays } from "@/lib/rules/stats";
 // Never sorted by "worst", never by barangay, office or company.
 export default async function StatsPage() {
   const { t } = await getT();
-  const rows = getDemoStore().stats();
+  const rows = await categoryStats();
   const longest = Math.max(1, ...rows.map((row) => row.medianDays));
 
   return (
