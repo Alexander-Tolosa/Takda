@@ -27,16 +27,16 @@ Where each feature lives, so you know which file to open when something needs fi
 | :--- | :--- | :--- | :--- | :--- |
 | Database and status rules | Must | Alexander | Built, not yet applied to Supabase | Nov 28 |
 | Clock | Must | Alexander, Nizon | Rules built, screen skeleton | Dec 2 |
-| Report filing | Must | Nizon, Alexander | Built, demo data | Nov 30 |
-| Photos | Must | Nizon, Alexander | Built, demo data | |
-| Location check | Must | Nizon | Built, demo data | Dec 3 |
+| Report filing | Must | Nizon, Alexander | Built | Nov 30 |
+| Photos | Must | Nizon, Alexander | Built | |
+| Location check | Must | Nizon | Built | Dec 3 |
 | Public board | Must | Nizon | Skeleton | Dec 2 |
 | Staff login | Must | Alexander | Skeleton | |
-| Staff dashboard | Must | Nizon | Built, demo data | Dec 2 |
+| Staff dashboard | Must | Nizon | Built | Dec 2 |
 | Duplicate merging | Must | Alexander | Skeleton | Dec 3 |
 | Spam limit | Must | Alexander | Skeleton | Dec 3 |
 | Neutral stats | Must | Nizon | Skeleton | Dec 5 |
-| Referral | Should | Nizon, Alexander | Built, demo data | Dec 3 |
+| Referral | Should | Nizon, Alexander | Built | Dec 3 |
 | Barangay filter | Should | Nizon | Skeleton | |
 | Hiligaynon labels | Should | Nizon, Herminio | Skeleton | Dec 6 |
 | Offline queue | Should | Nizon | Skeleton | |
@@ -68,11 +68,11 @@ A resident picks a category and barangay, drops a pin, adds a photo and a note.
 
 - Screen at `/report`: [page](../src/app/%28public%29/report/page.tsx), [form](../src/app/%28public%29/report/ReportForm.tsx), [done](../src/app/%28public%29/report/done/page.tsx), [pin picker](../src/components/PinPicker.tsx), [electrical warning](../src/components/ElectricalWarning.tsx)
 - Map helper: [Leaflet setup](../src/components/map/leafletBase.ts), [Iloilo box](../src/lib/rules/geo.ts)
-- Server: [action](../src/app/%28public%29/report/actions.ts), [insert](../src/lib/reports/fileReport.ts)
+- Server: [action](../src/app/%28public%29/report/actions.ts), [insert](../src/lib/reports/fileReport.ts), [device hash](../src/lib/reports/device.ts)
 
 ## Photos `photos`
 
-- [Photo field with the in-app camera](../src/components/PhotoField.tsx), [server check](../src/lib/schemas/photo.ts), [size rules](../src/lib/photos/fit.ts)
+- [Photo field with the in-app camera](../src/components/PhotoField.tsx), [server check](../src/lib/schemas/photo.ts), [size rules](../src/lib/photos/fit.ts), [storage path](../src/lib/photos/photoUrl.ts)
 - Residents filing a report use the in-app camera only. Staff closing a report can still pick a photo from their phone.
 - The in-app camera needs a secure page. When it cannot start (a plain `http://` address, a refused camera or no webcam), the resident can open the phone's own camera app through a `capture` input, which is still the camera, not the gallery.
 - The camera reads the phone's position at the shutter; only the distance to the pin is stored, and staff see whether the photo was taken where the report says. [Migration](../supabase/migrations/20261204000000_photo_location.sql)
@@ -91,7 +91,7 @@ a warning; the resident is never blocked.
 
 ## Public board `public-board`
 
-- Landing page at `/`: [page](../src/app/%28landing%29/page.tsx). Landing, sign-in, public pages and dashboards each use their own shell, so the public menu never appears on the landing page: [shell](../src/components/SiteShell.tsx), layouts for [landing](../src/app/%28landing%29/layout.tsx), [auth](../src/app/%28auth%29/layout.tsx), [public](../src/app/%28public%29/layout.tsx), [staff](../src/app/%28staff%29/layout.tsx) and [resident](../src/app/%28resident%29/layout.tsx). Board at `/board`: [page](../src/app/%28public%29/board/page.tsx), [row](../src/components/ReportRow.tsx), [map](../src/components/ReportMap.tsx), [status stamp](../src/components/StatusStamp.tsx), [category icon](../src/components/CategoryIcon.tsx), [bottom nav](../src/components/BottomNav.tsx), [not found](../src/app/not-found.tsx), [loading](../src/app/loading.tsx), [auto refresh](../src/components/AutoRefresh.tsx)
+- Landing page at `/`: [page](../src/app/%28landing%29/page.tsx). Landing, sign-in, public pages and dashboards each use their own shell, so the public menu never appears on the landing page: [shell](../src/components/SiteShell.tsx), layouts for [landing](../src/app/%28landing%29/layout.tsx), [auth](../src/app/%28auth%29/layout.tsx), [public](../src/app/%28public%29/layout.tsx) and [staff](../src/app/%28staff%29/layout.tsx). Board at `/board`: [page](../src/app/%28public%29/board/page.tsx), [row](../src/components/ReportRow.tsx), [map](../src/components/ReportMap.tsx), [status stamp](../src/components/StatusStamp.tsx), [category icon](../src/components/CategoryIcon.tsx), [bottom nav](../src/components/BottomNav.tsx), [not found](../src/app/not-found.tsx), [auto refresh](../src/components/AutoRefresh.tsx)
 - [Data](../src/lib/data/publicReports.ts)
 - Open: live updates need a design. The public cannot read the `reports` table, so a Realtime subscription to it delivers nothing. Until then the board re-reads itself every minute.
 
@@ -99,23 +99,17 @@ a warning; the resident is never blocked.
 
 - Screen at `/reports/[id]`: [page](../src/app/%28public%29/reports/%5Bid%5D/page.tsx), [timeline](../src/components/Timeline.tsx), [photos](../src/components/ProofPhotos.tsx)
 
-## Demo data `demo-data`
-
-An in-memory stand-in for Supabase, so every screen works today. Not the source of truth; it resets on restart. Replace the calls to it with Supabase queries to go live.
-
-- [Store](../src/lib/demo/store.ts), [demo sign-in and device cookie](../src/lib/demo/session.ts)
-
 ## Resident dashboard `resident-dashboard`
 
-A signed-in resident sees the reports filed from this phone, found by the scrambled device code. No name or number is kept.
+A resident sees the reports filed from this phone, found by the scrambled device code. No name or number is kept.
 
 - Dashboard menu: [dashboard nav](../src/components/DashboardNav.tsx).
-- Screen at `/me`: [page](../src/app/%28resident%29/me/page.tsx)
+- Screen at `/me`: [page](../src/app/%28public%29/me/page.tsx), [data](../src/lib/data/residentReports.ts)
 
 ## Staff login `staff-login`
 
 - One sign-in for residents and offices at `/signin`: [page](../src/app/%28auth%29/signin/page.tsx), [form](../src/components/LoginForm.tsx). Demo accounts sign in with one tap. `/staff/login` redirects there: [old address](../src/app/%28staff%29/staff/login/page.tsx).
-- Clients: [server](../src/lib/supabase/server.ts), [browser](../src/lib/supabase/browser.ts)
+- Clients: [server](../src/lib/supabase/server.ts), [browser](../src/lib/supabase/browser.ts). Session refresh: [proxy](../src/proxy.ts). Account lookup and sign-in: [staff auth](../src/lib/auth/staff.ts), [demo accounts](../src/lib/auth/demoAccounts.ts).
 - A login can act only if it has a row in the `profiles` table.
 
 ## Staff dashboard `staff-dashboard`
@@ -123,10 +117,13 @@ A signed-in resident sees the reports filed from this phone, found by the scramb
 Acknowledge, pass on, and close with proof.
 
 - Screen at `/staff`: [page](../src/app/%28staff%29/staff/page.tsx), [report](../src/app/%28staff%29/staff/reports/%5Bid%5D/page.tsx), [close form](../src/app/%28staff%29/staff/reports/%5Bid%5D/CloseForm.tsx), [shared action helper](../src/app/%28staff%29/staff/act.ts), [submit button](../src/components/SubmitButton.tsx)
-- [Data](../src/lib/data/staffReports.ts), [actions](../src/app/%28staff%29/staff/actions.ts)
+- [Data](../src/lib/data/staffReports.ts), [error codes](../src/lib/data/staffErrors.ts), [actions](../src/app/%28staff%29/staff/actions.ts)
 - Database functions `acknowledge_report` and `close_report` are built.
 - Each dashboard row has the same folded referral form as the report page: [refer form](../src/components/ReferForm.tsx).
-- Every office uses the same dashboard with its own scope line, tabs (To do, Passed to us, Done) and four counts. [Activity log](../src/app/%28staff%29/staff/activity/page.tsx) lists the office's own steps from the events. There are no response times and no comparison between offices.
+- Frame: a full-height sidebar with the logo, three groups and who you are, plus a top bar with breadcrumb, search and the waiting count ([shell](../src/components/DashboardShell.tsx)). CSV export of the office's reports with the list filters: [route](../src/app/%28staff%29/staff/export/route.ts), [CSV rules](../src/lib/rules/csv.ts).
+- Layout: a sidebar in three groups (Work, Insights, Records) with a count badge on Reports ([nav](../src/components/DashboardNav.tsx)), and a breadcrumb above each page ([crumbs](../src/components/DashboardCrumbs.tsx)). The overview shows a weekly chart ([chart](../src/components/WeeklyChart.tsx)) and open reports by category ([bars](../src/components/CategoryBars.tsx)).
+- Sidebar pages, all limited to the reports the office holds: [overview](../src/app/%28staff%29/staff/page.tsx), [reports with filters](../src/app/%28staff%29/staff/reports/page.tsx) ([filter form](../src/components/ReportFilterForm.tsx), [filter rules](../src/lib/rules/reportFilter.ts)), [map](../src/app/%28staff%29/staff/map/page.tsx), [analytics](../src/app/%28staff%29/staff/analytics/page.tsx) ([data](../src/lib/data/officeStats.ts), SQL functions `office_category_stats` and `office_weekly`), [audit log](../src/app/%28staff%29/staff/audit/page.tsx) ([filter rules](../src/lib/rules/auditFilter.ts)). `/staff/activity` redirects to the audit log: [old address](../src/app/%28staff%29/staff/activity/page.tsx).
+- Every office uses the same dashboard with its own scope line, tabs (To do, Passed to us, Done) and four counts. The audit log lists the office's own steps from the append-only events. There are no response times and no comparison between offices.
 
 ## Referral between responders `referral`
 

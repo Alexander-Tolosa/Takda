@@ -1,9 +1,9 @@
-// FEATURE: staff-login | OWNER: Alexander | STATUS: built (demo data)
+// FEATURE: staff-login | OWNER: Alexander | STATUS: built
 import { LoginForm } from "@/components/LoginForm";
-import { DEMO_ACCOUNTS, DEMO_PASSWORD, DEMO_RESIDENT } from "@/lib/demo/store";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/lib/auth/demoAccounts";
 import { getT } from "@/lib/i18n/server";
 
-// One door for residents and offices. Each account lands on its own dashboard.
+// One door for the offices. Residents do not sign in: they file anonymously.
 export default async function SignInPage() {
   const { t } = await getT();
   return (
@@ -13,7 +13,6 @@ export default async function SignInPage() {
         <p className="text-lg text-soft">{t("signin.lede")}</p>
       </header>
       <LoginForm
-        residents={[{ email: DEMO_RESIDENT.email, name: DEMO_RESIDENT.name }]}
         offices={DEMO_ACCOUNTS.map(({ email, name }) => ({ email, name }))}
         password={DEMO_PASSWORD}
       />

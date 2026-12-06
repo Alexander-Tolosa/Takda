@@ -1,5 +1,6 @@
-// FEATURE: report-detail | OWNER: Nizon | STATUS: built (demo data)
-import type { BoardReport } from "@/lib/demo/store";
+// FEATURE: report-detail | OWNER: Nizon | STATUS: built
+import { photoUrl } from "@/lib/photos/photoUrl";
+import type { DetailReport } from "@/lib/schemas/report";
 import type { T } from "@/lib/i18n/server";
 
 // The label sits on the picture, so a photo and its meaning can never be separated.
@@ -7,8 +8,8 @@ function Photo({ src, label }: { src: string; label: string }) {
   return (
     <figure className="relative min-w-0">
       <div className="aspect-[4/3] w-full overflow-hidden border-2 border-ink bg-paper">
-        {/* eslint-disable-next-line @next/next/no-img-element -- demo data URLs and storage URLs are not optimised by next/image */}
-        <img src={src} alt={label} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- storage URLs are not optimised by next/image */}
+        <img src={photoUrl(src)} alt={label} loading="lazy" decoding="async" className="h-full w-full object-cover" />
       </div>
       <figcaption className="absolute left-0 top-0 bg-ink px-3 py-1 text-sm font-bold uppercase tracking-wide text-paper">
         {label}
@@ -27,7 +28,7 @@ function Missing({ label, text }: { label: string; text: string }) {
   );
 }
 
-export function ProofPhotos({ report, t }: { report: BoardReport; t: T }) {
+export function ProofPhotos({ report, t }: { report: DetailReport; t: T }) {
   const before = report.before_photo;
   const after = report.after_photo;
   return (

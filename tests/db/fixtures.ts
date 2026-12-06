@@ -26,7 +26,7 @@ export async function fileReport(
     db,
     "service_role",
     `insert into reports (category, location, barangay_id, device_hash, before_photo, duplicate_of)
-     values ($1, extensions.st_geogfromtext('SRID=4326;POINT(122.56 10.72)'), $2, 'hash', $3, $4)
+     values ($1, extensions.st_geogfromtext('SRID=4326;POINT(122.56 10.72)'), $2, gen_random_uuid()::text, $3, $4)
      returning id`,
     [category, barangayId, beforePhoto, duplicateOf],
   );

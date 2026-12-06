@@ -1,19 +1,12 @@
 // FEATURE: public-board | OWNER: Nizon | STATUS: built
-import Link from "next/link";
+import { NotFoundMessage } from "@/components/NotFoundMessage";
 import { SiteShell } from "@/components/SiteShell";
-import { getT } from "@/lib/i18n/server";
 
-export default async function NotFound() {
-  const { t } = await getT();
+// Unknown addresses have no route group, so this page brings its own shell.
+export default function NotFound() {
   return (
     <SiteShell variant="app">
-    <div className="mx-auto max-w-xl space-y-4 py-8">
-      <h1 className="text-4xl font-semibold">{t("notfound.title")}</h1>
-      <p className="text-lg text-soft">{t("detail.notFound")}</p>
-      <Link href="/board" className="btn btn-primary">
-        {t("detail.back")}
-      </Link>
-    </div>
+      <NotFoundMessage href="/board" label="detail.back" />
     </SiteShell>
   );
 }

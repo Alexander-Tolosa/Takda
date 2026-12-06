@@ -1,4 +1,4 @@
-// FEATURE: staff-login | OWNER: Alexander | STATUS: built (demo data)
+// FEATURE: staff-login | OWNER: Alexander | STATUS: built
 import { redirect } from "next/navigation";
 
 // The old address still works: sign-in now lives in one place for residents and offices.
