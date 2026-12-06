@@ -13,3 +13,6 @@ supabase/.temp/
 # Local design-critique snapshots and scratch notes, not shared.
 .impeccable/critique/
 .impeccable/doc.txt
+
+# graphify output
+graphify-out/
