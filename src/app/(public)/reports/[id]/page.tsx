@@ -8,17 +8,24 @@ import { LiveClock } from "@/components/LiveClock";
 import { ReportMap } from "@/components/ReportMap";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { Timeline } from "@/components/Timeline";
+import { countStillBroken, flagState } from "@/lib/data/fixFlags";
 import { getEvents, getReport } from "@/lib/data/publicReports";
+import { existingDeviceHash } from "@/lib/reports/device";
+import { StillBroken } from "@/components/StillBroken";
 import { getT } from "@/lib/i18n/server";
 import { ProofPhotos } from "@/components/ProofPhotos";
 
-export default async function ReportDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ReportDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ checked?: string }> }) {
   const { id } = await params;
+  const { checked } = await searchParams;
   const { t, lang } = await getT();
   const report = await getReport(id);
   if (!report) notFound();
   const events = await getEvents(id);
   const fixed = report.status === "fixed";
+  // Only a fixed original can be checked. Everyone sees the count; only a phone that filed or
+  // confirmed it gets the button.
+  const check = fixed && report.duplicate_of === null ? { count: await countStillBroken(id), state: await flagState(id, await existingDeviceHash()) } : null;
 
   return (
     <article className="space-y-8">
@@ -55,6 +62,8 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
           <ProofPhotos report={report} t={t} />
         </>
       ) : null}
+
+      {check ? <StillBroken reportId={id} count={check.count} state={check.state} justFlagged={checked === "1"} t={t} /> : null}
 
       {report.note ? (
         <section aria-labelledby="note">
