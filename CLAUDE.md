@@ -35,6 +35,7 @@ Package manager: npm. Node 22 or newer (CI uses 24).
 - npm test: Vitest over src/**/*.test.ts and tests/**/*.test.ts. Database tests run the migrations on in-memory PGlite with PostGIS, so no Supabase or Docker is needed.
 - npx vitest run src/lib/rules/geo.test.ts: one file. Add -t "name" for one test.
 - On Windows, run from a path with an uppercase drive letter (D:\, not d:\), or Vitest fails.
+- CI (.github/workflows/ci.yml) runs lint, typecheck, test and build as four separate jobs, plus a commit check that fails on `@anthropic.com` emails, a `Claude <` author, `Co-authored-by: ...claude` or "Generated with [Claude Code]". Run all four locally before pushing.
 - npx supabase db push: apply migrations (never run against production without telling Alexander)
 
 `next dev` writes AGENTS.md. Read the guides in node_modules/next/dist/docs/ before using a Next.js API you are unsure of.
