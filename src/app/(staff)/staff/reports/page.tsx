@@ -105,7 +105,7 @@ export default async function StaffReportsPage({ searchParams }: { searchParams:
             {reports.map((report) => (
               <ReportRow key={`${report.id}:${report.age_seconds}`} report={report} t={t} href={`/staff/reports/${report.id}`}>
                 {report.status === "received" ? (
-                  <form action={acknowledgeReport} className="px-1 pb-2 sm:px-3">
+                  <form action={acknowledgeReport}>
                     <input type="hidden" name="id" value={report.id} />
                     <input type="hidden" name="back" value="reports" />
                     <SubmitButton className="btn btn-primary" pendingLabel={t("action.sending")}>
@@ -115,7 +115,7 @@ export default async function StaffReportsPage({ searchParams }: { searchParams:
                   </form>
                 ) : null}
                 {report.status !== "fixed" ? (
-                  <details className="px-1 pb-4 sm:px-3">
+                  <details className="open:basis-full">
                     <summary className="flex min-h-11 cursor-pointer items-center font-bold">{t("action.referDetails")}</summary>
                     <div className="pt-3">
                       <ReferForm id={report.id} responder={report.responder} back="reports" t={t} />

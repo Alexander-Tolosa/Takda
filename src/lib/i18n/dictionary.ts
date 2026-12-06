@@ -420,6 +420,7 @@ const en = {
   "action.title": "Your next step",
   "action.more": "Where it is and what the resident sent",
   "action.referDetails": "Pass this report to another responder",
+  "action.referShort": "Pass on",
   "action.ack.help": "Let everyone see that someone has this report.",
   "action.close.title": "Close with proof",
   "action.close.help": "Closing stops the clock and publishes both photos. It cannot be undone.",

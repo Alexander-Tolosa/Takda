@@ -131,7 +131,7 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
               {waiting.map((report) => (
                 <ReportRow key={`${report.id}:${report.age_seconds}`} report={report} t={t} href={`/staff/reports/${report.id}`}>
                   {/* The first job is one tap here; closing needs photos, so it stays on the report page. */}
-                  <form action={acknowledgeReport} className="px-1 pb-4 sm:px-3">
+                  <form action={acknowledgeReport}>
                     <input type="hidden" name="id" value={report.id} />
                     <input type="hidden" name="back" value="dashboard" />
                     <SubmitButton className="btn btn-primary" pendingLabel={t("action.sending")}>

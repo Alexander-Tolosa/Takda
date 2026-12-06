@@ -92,12 +92,12 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
 
       <fieldset id="f-category" tabIndex={-1} className="space-y-3">
         <legend className="font-display text-2xl font-semibold"><span className="block font-body text-sm font-bold text-soft">{t("report.stepOf", { n: 1 })}</span>{t("report.step1")}</legend>
-        <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-invalid={Boolean(errors.category)}>
+        <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-invalid={Boolean(errors.category)}>
           {ReportCategory.options.map((value) => (
             <label
               key={value}
-              className={`flex min-h-16 cursor-pointer items-center gap-3 border-2 p-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cobalt ${
-                category === value ? "border-cobalt bg-cobalt-tint" : "border-ink bg-paper"
+              className={`flex min-h-16 cursor-pointer items-center gap-3 rounded-[var(--radius-card)] px-3.5 py-3 last:col-span-2 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cobalt ${
+                category === value ? "border-[3px] border-cobalt bg-cobalt-tint" : "border-[1.5px] border-rule bg-paper"
               }`}
             >
               <input
@@ -111,10 +111,13 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
                 }}
                 className="sr-only"
               />
-              <CategoryIcon category={value} size={26} />
+              <span className="text-cobalt">
+                <CategoryIcon category={value} size={24} />
+              </span>
               <span>
-                <span className="block font-bold">{t(`category.${value}`)}</span>
-                <span className="block text-sm text-soft">{t(`category.${value}.hint`)}</span>
+                <span className="block font-display font-semibold leading-tight">{t(`category.${value}`)}</span>
+                {/* The hint stays for screen readers; sighted users get the name and the icon. */}
+                <span className="sr-only">{t(`category.${value}.hint`)}</span>
               </span>
             </label>
           ))}

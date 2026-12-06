@@ -7,9 +7,9 @@ import { getT } from "@/lib/i18n/server";
 export default async function SignInPage() {
   const { t } = await getT();
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="mx-auto max-w-5xl space-y-6">
       <header className="max-w-2xl space-y-2">
-        <h1 className="text-4xl font-semibold md:text-5xl">{t("signin.title")}</h1>
+        <h1 className="text-3xl font-semibold md:text-5xl">{t("signin.title")}</h1>
         <p className="text-lg text-soft">{t("signin.lede")}</p>
       </header>
       <LoginForm
