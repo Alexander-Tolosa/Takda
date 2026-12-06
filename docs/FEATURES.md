@@ -99,6 +99,15 @@ a warning; the resident is never blocked.
 
 - Screen at `/reports/[id]`: [page](../src/app/%28public%29/reports/%5Bid%5D/page.tsx), [timeline](../src/components/Timeline.tsx), [photos](../src/components/ProofPhotos.tsx)
 
+## Fix check `fix-check`
+
+Staff close reports with proof. A resident who filed or confirmed a fixed report can say it is still broken. It adds to a public count and nothing else: no reopening, no status change, the clock stays stopped.
+
+- Screen: the "Did the fix hold?" block on [report detail](../src/app/%28public%29/reports/%5Bid%5D/page.tsx), from [the component](../src/components/StillBroken.tsx)
+- Server: [action](../src/app/%28public%29/reports/%5Bid%5D/actions.ts), [data](../src/lib/data/fixFlags.ts)
+- Database: [migration](../supabase/migrations/20261206000000_still_broken.sql), with [tests](../tests/db/stillBroken.test.ts). The database decides who may flag.
+- Open: needs Theodore's approval (outside the Must and Should lists), and it is a count only, so it never ranks an office.
+
 ## Resident dashboard `resident-dashboard`
 
 A resident sees the reports filed from this phone, found by the scrambled device code. No name or number is kept.
