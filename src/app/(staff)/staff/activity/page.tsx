@@ -20,7 +20,7 @@ export default async function StaffActivityPage() {
         {t("staff.back")}
       </Link>
       <header className="max-w-2xl">
-        <h1 className="text-4xl font-semibold md:text-5xl">{t("activity.title")}</h1>
+        <h1 className="text-3xl font-semibold md:text-5xl">{t("activity.title")}</h1>
         <p className="mt-2 text-lg text-soft">{t("activity.lede")}</p>
       </header>
 

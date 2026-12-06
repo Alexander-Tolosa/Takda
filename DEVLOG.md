@@ -2,6 +2,11 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Sat, Dec 5
+
+- **Built:** a calmer pass on the board, category picker, stats and staff dashboard, from the design canvas. Rows show the category, a text-only status chip, the place and the clock, with "Held by" only when it is not the barangay. The category picker is two columns, icon and name. Stats are one ledger row per category. The staff dashboard has two big numbers and one weekly line, and Acknowledge and Pass on share a row.
+- **Decided:** the board intro line and the category hints are not shown (the hints stay for screen readers). The barangay filter applies on change; Apply shows only without JavaScript. Dictionary: added `action.referShort`.
+
 ## Fri, Dec 4
 
 - **Built:** River Map teal tokens with Bricolage Grotesque and Figtree (PR #11). In-app camera with a fallback to the phone's camera app, location checks that warn staff, and referral from dashboard rows (PR #13, which replaced #12). Then a landing page, the board moved to `/board`, one sign-in at `/signin`, a resident page at `/me`, office dashboard tabs and an activity log, with Lexend and Public Sans (PR #14). All still on the demo store. 183 tests, typecheck, lint and build pass on `main`.
