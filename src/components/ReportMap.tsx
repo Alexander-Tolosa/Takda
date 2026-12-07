@@ -8,5 +8,5 @@ import type { MapPin } from "./map/mapTypes";
 export type { MapPin } from "./map/mapTypes";
 
 export function ReportMap({ pins, height = "h-[26rem]" }: { pins: MapPin[]; height?: string }) {
-  return <ClockMap key={pins.length === 1 ? "single" : "city"} pins={pins} mode={pins.length === 1 ? "single" : "city"} className={`w-full ${height} border border-bakelite bg-steel-2`} />;
+  return <ClockMap key={pins.length === 1 ? "single" : "city"} pins={pins} mode={pins.length === 1 ? "single" : "city"} className={`w-full ${height} overflow-hidden rounded-field border border-line bg-tint`} />;
 }

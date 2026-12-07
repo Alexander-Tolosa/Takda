@@ -53,9 +53,8 @@ export function LoginForm({ offices, password }: { offices: DemoAccount[]; passw
 
   return (
     <form action={action} className="grid items-start gap-6 md:grid-cols-[1fr_1.1fr]">
-      {/* Two nameplate cards on the steel: a bakelite plate carries each title. */}
       <section aria-labelledby="signin-form" className="panel panel-lift overflow-hidden">
-        <h2 id="signin-form" className="housing rounded-none px-4 py-2 text-(length:--text-nameplate)">{t("signin.form")}</h2>
+        <h2 id="signin-form" className="px-4 pt-4 pb-1 text-(length:--text-nameplate)">{t("signin.form")}</h2>
         <div className="space-y-4 p-4 md:p-6">
           {state.error ? <Notice tone="error">{t("login.error")}</Notice> : null}
           <div>
@@ -74,7 +73,7 @@ export function LoginForm({ offices, password }: { offices: DemoAccount[]; passw
       </section>
 
       <section aria-labelledby="demo" className="panel panel-lift overflow-hidden">
-        <h2 id="demo" className="housing rounded-none px-4 py-2 text-(length:--text-nameplate)">{t("login.demo.title")}</h2>
+        <h2 id="demo" className="px-4 pt-4 pb-1 text-(length:--text-nameplate)">{t("login.demo.title")}</h2>
         <div className="space-y-5 pb-4 pt-4">
           <p className="help px-4">{t("signin.demo.help")}</p>
           {group("signin.offices", offices)}

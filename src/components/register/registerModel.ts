@@ -1,12 +1,12 @@
 // FEATURE: live-clock | OWNER: Alexander | STATUS: built
-// Which wheels a register shows for a given age. Pure, so the React component and the map pins agree.
+// Which units a clock shows for a given age. Pure, so the React component and the map pins agree.
 import { splitDuration } from "../../lib/rules/clock";
 
 export type RegisterSize = "large" | "row" | "compact";
 export type RegisterUnit = "d" | "h" | "m" | "s";
 export type RegisterGroup = {
   unit: RegisterUnit;
-  /** The digits to show, one character per wheel. */
+  /** The digits to show, as text. */
   text: string;
   /** Hidden below 640 px, so a row stays short on a phone. */
   smUp: boolean;
@@ -32,12 +32,3 @@ export function registerGroups(size: RegisterSize, totalSeconds: number, open: b
   if (size === "large" && open) groups.push({ unit: "s", text: pad(seconds), smUp: false });
   return groups;
 }
-
-// The wheel after a roll: a 9 turning into 0 rolls forward onto a spare 0 (position 10) instead of
-// spinning back through every digit.
-export function wheelPosition(previous: number, next: number): number {
-  return previous === 9 && next === 0 ? 10 : next;
-}
-
-// Milliseconds after which the spare 0 is swapped for the real 0 without a transition.
-export const WHEEL_SNAP_MS = 320;

@@ -65,7 +65,7 @@ export default async function AboutPage() {
             <PlusCircle aria-hidden="true" size={20} />
             {t("nav.report")}
           </Link>
-          <Link href="/" className="map-link">
+          <Link href="/board" className="map-link">
             {t("landing.cta.board")}
           </Link>
         </div>

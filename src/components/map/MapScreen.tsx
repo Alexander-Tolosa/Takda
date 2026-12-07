@@ -1,6 +1,6 @@
 // FEATURE: public-board | OWNER: Nizon | STATUS: built
 // The server half of the map screens: reads the board, builds the filters, the list and the pins, and
-// hands them to MapApp. Both / (map leads) and /board (list open) use it, so they never drift apart.
+// hands them to MapApp. It is the screen at /board; the front door at / is the landing page.
 import Link from "next/link";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { BarangayFilter } from "@/components/BarangayFilter";
@@ -16,8 +16,9 @@ import type { MapPin } from "./mapTypes";
 type SearchParams = Promise<{ barangay?: string; status?: string; view?: string }>;
 
 const STATUSES = ReportStatus.options;
+const BOARD = "/board";
 
-export async function MapScreen({ searchParams, basePath, home }: { searchParams: SearchParams; basePath: "/" | "/board"; home: boolean }) {
+export async function MapScreen({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const { t } = await getT();
   const barangays = await listBarangays();
@@ -40,7 +41,7 @@ export async function MapScreen({ searchParams, basePath, home }: { searchParams
     const text = query.toString();
     return text ? `${path}?${text}` : path;
   };
-  const here = (change: { status?: string }) => address(basePath, { ...change, list: listOnly });
+  const here = (change: { status?: string }) => address(BOARD, { ...change, list: listOnly });
 
   const pins: MapPin[] = reports.map((report) => ({
     id: report.id,
@@ -91,7 +92,7 @@ export async function MapScreen({ searchParams, basePath, home }: { searchParams
       <div className="map-empty">
         <p>{t("map.empty")}</p>
         {barangayId || status ? (
-          <Link href={address(basePath, { list: listOnly })} className="btn btn-quiet">
+          <Link href={address(BOARD, { list: listOnly })} className="btn btn-quiet">
             {t("board.clear")}
           </Link>
         ) : (
@@ -124,15 +125,15 @@ export async function MapScreen({ searchParams, basePath, home }: { searchParams
       <MapApp
         pins={pins}
         counts={counts}
-        heading={home ? t("brand.name") : t("board.title")}
-        lede={home ? t("brand.tagline") : t("board.lede")}
+        heading={t("board.title")}
+        lede={t("board.lede")}
         filters={filters}
         list={list}
-        initialSheetOpen={!home}
+        initialSheetOpen={false}
         listOnly={listOnly}
         fitKey={`${barangayId ?? ""}|${status ?? ""}`}
-        listHref={address("/board", { list: true })}
-        mapHref={address(basePath, {})}
+        listHref={address(BOARD, { list: true })}
+        mapHref={address(BOARD, {})}
       />
     </>
   );

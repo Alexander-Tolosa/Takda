@@ -34,7 +34,7 @@ export function DashboardCrumbs() {
             {crumb.href ? (
               <Link href={crumb.href} className="inline-flex min-h-11 items-center font-bold">{crumb.label}</Link>
             ) : (
-              <span aria-current="page" className="font-bold text-bakelite">{crumb.label}</span>
+              <span aria-current="page" className="font-bold text-ink">{crumb.label}</span>
             )}
           </li>
         ))}

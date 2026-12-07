@@ -9,7 +9,7 @@ export function ReadoutStrip({ items }: { items: { label: string; value: number;
         <div key={item.label} className="readout-cell">
           <dt className="readout-label">{item.label}</dt>
           <dd>
-            <Readout groups={[{ value: item.value, digits: 2 }]} size={item.size ?? "lg"} spoken={String(item.value)} />
+            <Readout groups={[{ value: item.value }]} size={item.size ?? "lg"} spoken={String(item.value)} />
           </dd>
         </div>
       ))}

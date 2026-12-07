@@ -1,9 +1,9 @@
 // FEATURE: live-clock | OWNER: Alexander | STATUS: built
 // The register as plain DOM, for Leaflet pins, where one React tree per pin would be heavy.
-// It uses the same CSS classes as Register.tsx, so both look identical. Only textContent, classes
-// and a CSS variable are written, never HTML built from data.
+// It uses the same CSS classes as Register.tsx. Only textContent and classes are written, never HTML
+// built from data.
 import type { ReportStatus } from "@/lib/schemas/report";
-import { registerGroups, wheelPosition, WHEEL_SNAP_MS, type RegisterGroup, type RegisterSize, type RegisterUnit } from "./registerModel";
+import { registerGroups, type RegisterGroup, type RegisterSize, type RegisterUnit } from "./registerModel";
 
 export { liveAgeFromTick, subscribeTick } from "./tickStore";
 
@@ -29,39 +29,10 @@ export type RegisterElement = {
   destroy(): void;
 };
 
-type Wheel = { frame: HTMLElement; strip: HTMLElement; shown: number; timer?: ReturnType<typeof setTimeout> };
-
-function make(tag: "span", className: string): HTMLElement {
-  const node = document.createElement(tag);
+function make(className: string): HTMLElement {
+  const node = document.createElement("span");
   node.className = className;
   return node;
-}
-
-function buildWheel(): Wheel {
-  const frame = make("span", "reg-digit");
-  const strip = make("span", "reg-strip");
-  for (const digit of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]) {
-    const cell = make("span", "reg-cell");
-    cell.textContent = String(digit);
-    strip.append(cell);
-  }
-  strip.style.setProperty("--d", "0");
-  frame.append(strip);
-  return { frame, strip, shown: 0 };
-}
-
-function rollWheel(wheel: Wheel, value: number) {
-  if (value === wheel.shown) return;
-  clearTimeout(wheel.timer);
-  delete wheel.strip.dataset.snap;
-  wheel.strip.style.setProperty("--d", String(wheelPosition(wheel.shown, value)));
-  if (wheel.shown === 9 && value === 0) {
-    wheel.timer = setTimeout(() => {
-      wheel.strip.dataset.snap = "true";
-      wheel.strip.style.setProperty("--d", "0");
-    }, WHEEL_SNAP_MS);
-  }
-  wheel.shown = value;
 }
 
 export function createRegisterElement(options: RegisterElementOptions): RegisterElement {
@@ -69,53 +40,43 @@ export function createRegisterElement(options: RegisterElementOptions): Register
   let status = options.status;
   let lastAge = options.ageSeconds;
   let signature = "";
-  let wheels: Wheel[][] = [];
+  let figures: HTMLElement[] = [];
 
-  const el = make("span", "reg");
-  const face = make("span", "reg-face");
+  const el = make("reg");
+  const face = make("reg-face");
   face.setAttribute("aria-hidden", "true");
   el.append(face);
 
   const size = (): RegisterSize => (compact ? "compact" : (options.size ?? "row"));
-  const open = () => status !== "fixed";
 
-  function applyFrame() {
-    el.className = `reg reg-${size()}`;
-    el.dataset.status = status;
-    el.dataset.open = String(open());
-  }
-
-  // Rebuilt only when the shape changes (compact switch, a new unit, a longer day count), never per tick.
+  // Rebuilt only when the shape changes (compact switch or a new unit), never per tick.
   function rebuild(groups: RegisterGroup[]) {
-    for (const group of wheels) for (const wheel of group) clearTimeout(wheel.timer);
-    const disc = make("span", "reg-disc");
-    disc.append(make("span", "reg-disc-turn"));
-    const nodes: Node[] = [disc];
-    wheels = groups.map((group) => {
-      const groupEl = make("span", group.smUp ? "reg-group reg-sm-up" : "reg-group");
-      const wheelsEl = make("span", "reg-wheels");
-      const built = [...group.text].map(() => buildWheel());
-      for (const wheel of built) wheelsEl.append(wheel.frame);
-      const unit = make("span", "reg-unit");
-      unit.textContent = options.labels[group.unit];
-      groupEl.append(wheelsEl, unit);
-      nodes.push(groupEl);
-      return built;
-    });
-    face.replaceChildren(...nodes);
+    figures = [];
+    face.replaceChildren(
+      ...groups.map((group) => {
+        const groupEl = make(group.smUp ? "reg-group reg-sm-up" : "reg-group");
+        const figure = make("reg-num");
+        const unit = make("reg-unit");
+        unit.textContent = options.labels[group.unit];
+        groupEl.append(figure, unit);
+        figures.push(figure);
+        return groupEl;
+      }),
+    );
   }
 
   function render() {
-    const groups = registerGroups(size(), lastAge, open());
-    const next = `${size()}|${groups.map((g) => `${g.unit}${g.text.length}${g.smUp ? "s" : ""}`).join(",")}`;
+    const groups = registerGroups(size(), lastAge, status !== "fixed");
+    const next = `${size()}|${groups.map((g) => g.unit).join(",")}`;
     if (next !== signature) {
       signature = next;
       rebuild(groups);
     }
-    groups.forEach((group, groupIndex) => {
-      [...group.text].forEach((char, index) => rollWheel(wheels[groupIndex][index], Number(char)));
+    groups.forEach((group, index) => {
+      figures[index].textContent = group.text;
     });
-    applyFrame();
+    el.className = `reg reg-${size()}`;
+    el.dataset.status = status;
   }
 
   render();
@@ -138,7 +99,6 @@ export function createRegisterElement(options: RegisterElementOptions): Register
       render();
     },
     destroy() {
-      for (const group of wheels) for (const wheel of group) clearTimeout(wheel.timer);
       el.remove();
     },
   };

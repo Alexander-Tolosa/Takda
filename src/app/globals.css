@@ -4,76 +4,66 @@
 @import "./styles/map.css";
 @import "./styles/report.css" layer(components);
 @import "./styles/staff.css" layer(components);
+@import "./styles/landing.css" layer(components);
 
 /* Design tokens. Colours, fonts and spacing come from here, never from a component.
-   The look is a utility meter on a house post: galvanized steel ground, black bakelite housings,
-   white register wheels with black digits, an aluminium disc, crimped seal tags. The meter is the
-   material only; the words stay "clock", "waiting" and the three status words.
+   Black and white map product: white floating panels over the map, black text and buttons, and
+   colour only where it means a report's status.
 
-   Contrast (WCAG ratios, computed):
-   bakelite on steel 14.3, on wheel 17.3, on steel-2 12.4; soft on steel 6.7, on steel-2 5.8, on wheel 8.1;
-   wheel on bakelite 17.3; alu on bakelite 8.7 (units and hairlines on dark).
-   Seal tags: bakelite on received 8.0, white on acknowledged 7.3, white on fixed 5.4, white on brick 6.1.
-   Tints with bakelite text: received-tint 15.1, acknowledged-tint 14.3, fixed-tint 14.8; brick on brick-tint 4.7.
-   Graphics: fixed edge on bakelite 3.3; brick on wheel 5.9. The blue focus ring is 5.8 on steel and 7.0 on
-   wheel, but only 2.5 on bakelite, so dark surfaces switch the ring to wheel (17.3). */
+   Contrast on white: ink 19.7, soft 6.5, received 5.9, acknowledged 6.4, fixed 5.9, danger 6.5.
+   White on each status colour is the same ratio, so pins and buttons pass AA both ways. */
 @theme {
-  --color-steel: #e3e7e6;
-  --color-steel-2: #d2d8d7;
-  --color-wheel: #fbfbfa;
-  --color-bakelite: #151817;
-  --color-bakelite-2: #2a2f2e;
-  --color-soft: #44504f;
-  --color-alu: #aeb6b7;
-  /* Text on the strong fills (acknowledged, fixed, brick, bakelite). Pure white keeps AA on all of them. */
+  --color-surface: #ffffff;
+  --color-tint: #f3f4f5;
+  --color-line: #e3e4e8;
+  --color-ink: #0b0b0d;
+  --color-ink-2: #2b2c31;
+  --color-soft: #5b5d66;
   --color-on-strong: #fff;
 
-  /* Status seals. Colour is never the only signal: each also has an icon and its exact word. */
-  --color-received: #e3a200;
-  --color-received-tint: #fbebb9;
-  --color-acknowledged: #2155a3;
-  --color-acknowledged-tint: #dce7f6;
-  --color-fixed: #157a3c;
-  --color-fixed-tint: #d8efdf;
-  /* Brick is for errors and hazards only. */
-  --color-brick: #b3342b;
-  --color-brick-tint: #f6dcd9;
+  /* Status. Colour is never the only signal: each also has an icon and its exact word. */
+  --color-received: #a34a00;
+  --color-received-tint: #fbeee2;
+  --color-acknowledged: #1d54d6;
+  --color-acknowledged-tint: #e8eefc;
+  --color-fixed: #0a7350;
+  --color-fixed-tint: #e2f2ec;
+  /* Errors and hazards only. */
+  --color-danger: #b3261e;
+  --color-danger-tint: #fbeae9;
 
-  --radius-housing: 6px;
-  --radius-wheel: 2px;
-  --radius-control: 6px;
-  /* Old name for the housing radius, kept for screens not migrated yet. */
+  --radius-housing: 16px;
+  --radius-wheel: 8px;
+  --radius-control: 999px;
+  --radius-field: 12px;
   --radius-card: var(--radius-housing);
 
-  /* Type scale. The clock scales with the viewport but stays inside 288 px wide phone screens. */
-  --text-clock: clamp(1.625rem, 8.2vw, 4.25rem);
-  --text-h1: clamp(2rem, 6.5vw, 3.25rem);
-  --text-h2: clamp(1.5rem, 4.5vw, 2rem);
-  --text-nameplate: 1.375rem;
+  --text-clock: clamp(2.25rem, 11vw, 4rem);
+  --text-h1: clamp(1.75rem, 5vw, 2.5rem);
+  --text-h2: clamp(1.25rem, 3.5vw, 1.5rem);
+  --text-nameplate: 1.125rem;
 
-  /* One shadow: a soft drop with a vertical offset, tinted with bakelite. */
-  --shadow-lift: 0 1px 0 rgb(21 24 23 / 0.08), 0 12px 22px -14px rgb(21 24 23 / 0.5);
+  --shadow-lift: 0 1px 2px rgb(11 11 13 / 0.08), 0 12px 32px -12px rgb(11 11 13 / 0.26);
 }
 
 @theme inline {
-  --font-display: var(--font-barlow-condensed), system-ui, sans-serif;
-  --font-digits: var(--font-barlow-semi), system-ui, sans-serif;
-  --font-body: var(--font-public-sans), system-ui, sans-serif;
+  --font-display: var(--font-figtree), system-ui, sans-serif;
+  --font-digits: var(--font-figtree), system-ui, sans-serif;
+  --font-body: var(--font-figtree), system-ui, sans-serif;
 }
 
 :root {
   --focus: var(--color-acknowledged);
   /* Height of the phone bottom bar, so full-bleed screens can leave room for it. */
   --bottom-nav-h: calc(3.5rem + env(safe-area-inset-bottom));
-  accent-color: var(--color-bakelite);
-  caret-color: var(--color-bakelite);
-  scrollbar-color: var(--color-soft) var(--color-steel-2);
+  accent-color: var(--color-ink);
+  caret-color: var(--color-ink);
 }
 
 @layer base {
   html {
-    background: var(--color-steel);
-    color: var(--color-bakelite);
+    background: var(--color-surface);
+    color: var(--color-ink);
     font-family: var(--font-body);
     font-size: 100%;
     -webkit-text-size-adjust: 100%;
@@ -84,13 +74,8 @@
     overflow-x: clip;
   }
   ::selection {
-    background: var(--color-bakelite);
-    color: var(--color-wheel);
-  }
-  /* Selected text on a dark surface inverts, so it never vanishes into the housing. */
-  .surface-dark ::selection {
-    background: var(--color-wheel);
-    color: var(--color-bakelite);
+    background: var(--color-ink);
+    color: var(--color-surface);
   }
   /* No single word left alone on the last line of a paragraph. */
   p,
@@ -98,29 +83,22 @@
   figcaption {
     text-wrap: pretty;
   }
-  /* Headings are stamped nameplates: condensed caps with a little tracking. */
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
     font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   a {
-    color: var(--color-bakelite);
+    color: var(--color-ink);
     text-underline-offset: 3px;
   }
   /* A visible focus ring on every control, for keyboard users. */
   :focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
-  }
-  /* Dark surfaces (header, footer, bottom bar, housings) need a light ring to reach 3:1. */
-  .surface-dark {
-    --focus: var(--color-wheel);
   }
   button,
   [role="button"],
@@ -159,8 +137,7 @@
 }
 
 @layer components {
-  /* Every tappable control is at least 44 px tall. Hover, selected and pressed states change instantly, with no fade; the press is a
-     1 px drop, a clunk and not a scale. */
+  /* Every tappable control is at least 44 px tall. */
   .btn {
     display: inline-flex;
     min-height: 2.75rem;
@@ -168,14 +145,11 @@
     justify-content: center;
     gap: 0.5rem;
     border-radius: var(--radius-control);
-    border: 1px solid var(--color-bakelite);
-    padding: 0.5rem 1rem;
-    font-family: var(--font-display);
-    font-size: 1.0625rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    line-height: 1.1;
+    border: 1px solid var(--color-ink);
+    padding: 0.5rem 1.25rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
     text-decoration: none;
   }
   .btn:active:not(:disabled):not([aria-disabled="true"]) {
@@ -186,34 +160,26 @@
     opacity: 0.5;
     cursor: not-allowed;
   }
-  .btn-primary {
-    background: var(--color-bakelite);
-    border-color: var(--color-bakelite);
-    color: var(--color-wheel);
+  .btn-primary,
+  .btn-selected {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-surface);
   }
   .btn-primary:hover:not(:disabled) {
-    background: var(--color-bakelite-2);
-    border-color: var(--color-bakelite-2);
-  }
-  /* The chosen filter or view: bakelite with a stamped aluminium inner line, so it reads as set
-     while the one plain bakelite button on a screen stays the main action. */
-  .btn-selected {
-    background: var(--color-bakelite);
-    border-color: var(--color-bakelite);
-    color: var(--color-wheel);
-    box-shadow: inset 0 0 0 1px var(--color-bakelite), inset 0 0 0 2px var(--color-alu);
+    background: var(--color-ink-2);
   }
   .btn-quiet {
-    background: var(--color-wheel);
-    border-color: var(--color-bakelite);
-    color: var(--color-bakelite);
+    background: var(--color-surface);
+    border-color: var(--color-line);
+    color: var(--color-ink);
   }
   .btn-quiet:hover:not(:disabled) {
-    background: var(--color-steel);
+    background: var(--color-tint);
   }
   .btn-danger {
-    background: var(--color-brick);
-    border-color: var(--color-brick);
+    background: var(--color-danger);
+    border-color: var(--color-danger);
     color: var(--color-on-strong);
   }
 
@@ -221,14 +187,13 @@
     display: block;
     width: 100%;
     min-height: 2.75rem;
-    border-radius: var(--radius-control);
-    border: 1px solid var(--color-bakelite);
-    background: var(--color-wheel);
+    border-radius: var(--radius-field);
+    /* Soft grey (not the hairline) so the field edge reaches 3:1. */
+    border: 1px solid var(--color-soft);
+    background: var(--color-surface);
     padding: 0.5rem 0.75rem;
     font-size: 1rem; /* 16 px stops iOS from zooming into the field */
-    color: var(--color-bakelite);
-    /* A window cut into the housing: a soft inner shade at the top edge. */
-    box-shadow: inset 0 2px 3px -2px rgb(21 24 23 / 0.3);
+    color: var(--color-ink);
   }
   .field::placeholder {
     color: var(--color-soft);
@@ -240,13 +205,13 @@
     outline-offset: 2px;
   }
   .field[aria-invalid="true"] {
-    border-color: var(--color-brick);
-    box-shadow: inset 0 0 0 1px var(--color-brick);
+    border-color: var(--color-danger);
+    box-shadow: inset 0 0 0 1px var(--color-danger);
   }
   .label {
     display: block;
     margin-bottom: 0.25rem;
-    font-weight: 700;
+    font-weight: 600;
   }
   .help {
     margin-top: 0.25rem;
@@ -257,41 +222,30 @@
     margin-top: 0.25rem;
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--color-brick);
+    color: var(--color-danger);
   }
 
-  /* Surfaces. A housing is the black case; a panel is a white card on the steel ground. */
-  .housing {
-    border-radius: var(--radius-housing);
-    background: var(--color-bakelite);
-    color: var(--color-wheel);
-    --focus: var(--color-wheel);
-  }
+  /* Surfaces: white panels with a hairline and a soft corner. */
+  .housing,
   .panel {
     border-radius: var(--radius-housing);
-    border: 1px solid var(--color-alu);
-    background: var(--color-wheel);
-    color: var(--color-bakelite);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    color: var(--color-ink);
   }
   .panel-lift {
     box-shadow: var(--shadow-lift);
   }
-  /* A stamped nameplate: condensed caps, tracked. */
   .nameplate {
-    font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    line-height: 1.1;
+    line-height: 1.2;
   }
 
-  /* A ledger: rows divided by hairlines under a heavy housing-like top edge. */
   .ledger {
-    border-top: 4px solid var(--color-bakelite);
-    border-radius: var(--radius-housing) var(--radius-housing) 0 0;
+    border-top: 1px solid var(--color-line);
   }
   .ledger > * + * {
-    border-top: 1px solid var(--color-alu);
+    border-top: 1px solid var(--color-line);
   }
 
   /* Small ring inside a button that is waiting on the server. Under reduced motion it stays a
@@ -316,192 +270,94 @@
     }
   }
 
-  /* Seal tags: a small notch bitten out of the leading edge, an icon and the exact word in display
-     caps. The notch is a mask, so whatever is behind the tag shows through it. */
-
+  /* Status label: icon and exact word in the status colour. */
   .stamp {
     display: inline-flex;
-    min-height: 1.75rem;
     align-items: center;
     gap: 0.375rem;
-    border-radius: var(--radius-wheel) var(--radius-control) var(--radius-control) var(--radius-wheel);
-    padding: 0.125rem 0.75rem 0.125rem 1rem;
-    font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: 0.875rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    line-height: 1.1;
-    text-transform: uppercase;
+    line-height: 1.2;
     white-space: nowrap;
-    -webkit-mask-image: radial-gradient(circle 0.3125rem at 0 50%, transparent 0.3125rem, #000 calc(0.3125rem + 0.5px));
-    mask-image: radial-gradient(circle 0.3125rem at 0 50%, transparent 0.3125rem, #000 calc(0.3125rem + 0.5px));
   }
   .stamp-received {
-    background: var(--color-received);
-    color: var(--color-bakelite);
+    color: var(--color-received);
   }
   .stamp-acknowledged {
-    background: var(--color-acknowledged);
-    color: var(--color-on-strong);
+    color: var(--color-acknowledged);
   }
   .stamp-fixed {
-    background: var(--color-fixed);
-    color: var(--color-on-strong);
+    color: var(--color-fixed);
   }
 
   .clock-digits {
-    font-family: var(--font-digits);
     font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
     font-weight: 700;
     line-height: 1;
-    letter-spacing: 0;
+    letter-spacing: -0.01em;
   }
 
-  /* The Register: a bakelite capsule holding a turning disc and white wheel windows. Every digit is
-     a window onto a vertical strip of 0-9 plus a spare 0, and the strip slides to the current digit
-     (the odometer roll). Sizes: reg-large, reg-row, reg-compact. State: data-status, data-open.
-     Shared by the React component and the plain-DOM pins, so both look identical. */
+  /* The clock: plain tabular figures. Large shows each number over its unit word in the status
+     colour; row and compact are one short line. Shared by Register.tsx and the map pins. */
   .reg {
-    position: relative;
     display: inline-flex;
-    align-items: center;
     max-width: 100%;
-    padding: 0.28em 0.42em;
-    border-radius: var(--radius-housing);
-    background: var(--color-bakelite);
-    color: var(--color-wheel);
-    font-family: var(--font-digits);
-    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1;
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: 0;
+    letter-spacing: -0.025em;
     white-space: nowrap;
   }
   .reg-face {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 0.3em;
+  }
+  .reg-group {
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .reg-unit {
+    letter-spacing: 0;
   }
   .reg-large {
     font-size: var(--reg-size, var(--text-clock));
   }
+  .reg-large .reg-face {
+    gap: 0.32em;
+  }
+  .reg-large .reg-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  .reg-large .reg-unit {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-soft);
+  }
+  .reg-large[data-status="received"] {
+    color: var(--color-received);
+  }
+  .reg-large[data-status="acknowledged"] {
+    color: var(--color-acknowledged);
+  }
+  .reg-large[data-status="fixed"] {
+    color: var(--color-fixed);
+  }
   .reg-row {
-    font-size: 1.375rem;
+    font-size: 1.5rem;
   }
   .reg-compact {
-    padding: 0.2em 0.35em;
-    font-size: 1rem;
+    font-size: 0.9375rem;
   }
-  @media (min-width: 40rem) {
-    .reg-row {
-      font-size: 1.625rem;
-    }
-  }
-  /* Fixed: the clock has stopped, so the housing wears a green seal edge (3.3:1 on bakelite). */
-  .reg[data-status="fixed"] {
-    box-shadow: inset 0 0 0 2px var(--color-fixed);
-  }
-  .reg-group {
-    display: inline-flex;
-    align-items: center;
-  }
-  .reg-group + .reg-group {
-    margin-inline-start: 0.28em;
-  }
-  .reg-wheels {
-    display: inline-flex;
-    gap: 0.06em;
-  }
-  /* Narrow screens drop the minutes wheel; from 640 px up it returns. */
+  /* Narrow screens drop the minutes; from 640 px up they return. */
   .reg-sm-up {
     display: none;
   }
   @media (min-width: 40rem) {
     .reg-sm-up {
       display: inline-flex;
-    }
-  }
-  /* One wheel window: 1.14em tall, with a soft shade at the top and bottom edge so it reads as a drum. */
-  .reg-digit {
-    position: relative;
-    display: block;
-    width: 0.62em;
-    height: 1.14em;
-    overflow: hidden;
-    border-radius: var(--radius-wheel);
-    background: var(--color-wheel);
-    color: var(--color-bakelite);
-    box-shadow: inset 0 0.14em 0.12em -0.1em rgb(21 24 23 / 0.35), inset 0 -0.14em 0.12em -0.1em rgb(21 24 23 / 0.35);
-  }
-  /* Eleven cells (0-9 and a spare 0), so a 9 can roll forward into 0 and then snap back unseen. */
-  .reg-strip {
-    display: block;
-    transform: translateY(calc(var(--d, 0) * -100% / 11));
-  }
-  .reg-cell {
-    display: block;
-    height: 1.14em;
-    line-height: 1.14em;
-    text-align: center;
-  }
-  .reg-unit {
-    margin-inline-start: 0.12em;
-    font-family: var(--font-display);
-    font-size: max(0.4em, 0.75rem);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-alu);
-  }
-  .reg-disc {
-    position: relative;
-    flex: none;
-    width: 0.9em;
-    height: 0.9em;
-    border-radius: 9999px;
-    background: var(--color-alu);
-    box-shadow: inset 0 0 0 0.06em rgb(251 251 250 / 0.55);
-  }
-  .reg-compact .reg-disc {
-    width: 0.7em;
-    height: 0.7em;
-  }
-  .reg-disc-turn {
-    position: absolute;
-    inset: 0;
-    border-radius: 9999px;
-  }
-  /* The one black mark on the disc. */
-  .reg-disc-turn::after {
-    content: "";
-    position: absolute;
-    top: 0.1em;
-    left: 50%;
-    width: 0.1em;
-    height: 0.3em;
-    margin-inline-start: -0.05em;
-    border-radius: 1px;
-    background: var(--color-bakelite);
-  }
-  /* Motion is opt-in: only with no reduced-motion preference, and not when the visitor paused it
-     with the Pause motion button (html[data-motion="paused"]). Digits still change when it is off. */
-  @media (prefers-reduced-motion: no-preference) {
-    html:not([data-motion="paused"]) .reg-strip {
-      transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    /* After a 9 rolls into the spare 0, the strip jumps back to the real 0 without a transition. */
-    html:not([data-motion="paused"]) .reg-strip[data-snap="true"] {
-      transition: none;
-    }
-    html:not([data-motion="paused"]) .reg[data-open="true"] .reg-disc-turn {
-      animation: reg-turn 14s linear infinite;
-    }
-  }
-  @keyframes reg-turn {
-    to {
-      transform: rotate(360deg);
     }
   }
 

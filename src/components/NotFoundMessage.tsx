@@ -11,7 +11,7 @@ export async function NotFoundMessage({ href, label }: { href: string; label: Di
   return (
     <div className="mx-auto max-w-xl space-y-5 py-8">
       {/* A register stuck at zero, with its disc standing still: nothing is counting here. */}
-      <Readout groups={[{ value: 0, digits: 2, unit: t("clock.d") }, { value: 0, digits: 2, unit: t("clock.h") }]} disc spoken="" />
+      <Readout groups={[{ value: 0, unit: t("clock.d") }, { value: 0, unit: t("clock.h") }]} spoken="" />
       <h1 className="text-(length:--text-h1)">{t("notfound.title")}</h1>
       <p className="text-lg text-soft">{t("detail.notFound")}</p>
       <Link href={href} className="btn btn-primary">

@@ -127,9 +127,8 @@ export type GroupElement = {
   destroy(): void;
 };
 
-// A group register: several reports whose pins would overlap, drawn as ONE larger register. A second
-// housing edge peeks out behind it (the CSS ::before), the register shows the oldest open member's
-// age, a wheel window shows how many, and one seal per distinct status sits at the left.
+// A group pin: several reports whose pins would overlap, drawn as ONE black pill. It shows one icon
+// per distinct status, the oldest open member's age and how many reports it holds.
 export function createGroupElement(options: { status: ReportStatus; ageSeconds: number; labels: RegisterLabels }): GroupElement {
   const el = document.createElement("span");
   el.className = "pin pin-group";

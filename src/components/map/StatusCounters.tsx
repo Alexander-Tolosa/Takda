@@ -1,7 +1,7 @@
 "use client";
 // FEATURE: public-board | OWNER: Nizon | STATUS: built
-// Three small wheel readouts: how many reports are Received, Acknowledged and Fixed. Each carries its
-// seal icon and its exact word, so colour is never the only signal. Counts come from the server.
+// Three small counts: how many reports are Received, Acknowledged and Fixed. Each carries its
+// status icon and its exact word, so colour is never the only signal. Counts come from the server.
 import { BadgeCheck, Eye, Inbox, type LucideIcon } from "lucide-react";
 import { STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { useT } from "@/lib/i18n/client";
@@ -19,9 +19,7 @@ export function StatusCounters({ counts }: { counts: Record<ReportStatus, number
           <div key={status} className="counter" data-status={status}>
             <dt className="counter-word">{t(STATUS_LABEL_KEY[status])}</dt>
             <dd className="counter-body">
-              <span className="counter-seal">
-                <Icon aria-hidden="true" size={16} strokeWidth={2.25} />
-              </span>
+              <Icon aria-hidden="true" size={16} strokeWidth={2.5} />
               <span className="counter-wheel clock-digits">{counts[status]}</span>
             </dd>
           </div>

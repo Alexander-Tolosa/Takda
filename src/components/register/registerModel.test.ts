@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { registerGroups, wheelPosition } from "./registerModel";
+import { registerGroups } from "./registerModel";
 
 const texts = (size: "large" | "row" | "compact", seconds: number, open = true) =>
   registerGroups(size, seconds, open).map((g) => `${g.text}${g.unit}`);
@@ -21,13 +21,5 @@ describe("registerGroups", () => {
     expect(texts("compact", 17 * 3_600 + 100)).toEqual(["17h"]);
     expect(texts("compact", 5 * 60 + 3)).toEqual(["5m"]);
     expect(texts("compact", 40)).toEqual(["40s"]);
-  });
-});
-
-describe("wheelPosition", () => {
-  it("rolls 9 forward onto the spare 0 and every other change straight to the digit", () => {
-    expect(wheelPosition(9, 0)).toBe(10);
-    expect(wheelPosition(3, 4)).toBe(4);
-    expect(wheelPosition(0, 1)).toBe(1);
   });
 });

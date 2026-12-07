@@ -1,0 +1,21 @@
+{
+  "brand": "Takda",
+  "tagline": "Every report gets a clock, and the clock stops only with proof.",
+  "brief": "A public response clock for civic reports in Iloilo City. Residents report from a phone; the clock stops only with before and after photo proof.",
+  "adjectives": ["plain", "public", "neutral", "time-bound"],
+  "criteria": "Success: reads at 16 px, works in one colour, belongs beside the map pins, and never borrows a status colour.",
+  "mockups": ["favicon-tab", "app-icon", "website", "signage", "sticker", "tshirt"],
+  "nav": ["Board", "About", "Sign in"],
+  "brand_color": "#0b0b0d",
+  "greyscale": false,
+  "final": true,
+  "concepts": [
+    {
+      "name": "Clock pin",
+      "symbol": "takda-symbol.svg",
+      "lockup": "takda-horizontal.svg",
+      "idea": "A clock inside the map pin: this place has been waiting this long.",
+      "rationale": ["Same 45 degree pointed tail as the board's pins", "Black and white, so orange, blue and green keep meaning status", "A heavier small cut keeps the hands readable in a browser tab"]
+    }
+  ]
+}

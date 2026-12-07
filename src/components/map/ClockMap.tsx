@@ -41,8 +41,8 @@ const NONE: [number, number] = [0, 0];
 // A group register is the widest: three seals, the age and the count.
 // From 640 px the register also shows minutes, so rows and groups are wider.
 const BOXES = {
-  phone: { compact: { w: 84, h: 46 }, row: { w: 128, h: 46 }, group: { w: 216, h: 52 } },
-  wide: { compact: { w: 84, h: 46 }, row: { w: 176, h: 46 }, group: { w: 262, h: 52 } },
+  phone: { compact: { w: 76, h: 46 }, row: { w: 100, h: 46 }, group: { w: 188, h: 50 } },
+  wide: { compact: { w: 76, h: 46 }, row: { w: 100, h: 46 }, group: { w: 188, h: 50 } },
 };
 const GAP = 4;
 type Box = { l: number; r: number; t: number; b: number };
@@ -58,7 +58,7 @@ const zOffset = (entry: Entry, selected: boolean) => (selected ? 1_000_000 : ent
 const weight = (entry: Entry) => (entry.data.status === "fixed" ? 0 : 1_000_000_000) + (entry.data.age_seconds ?? 0);
 
 const motionAllowed = () =>
-  window.matchMedia("(prefers-reduced-motion: no-preference)").matches && document.documentElement.dataset.motion !== "paused";
+  window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
 
 // The accessible name of a pin, built from dictionary strings. Rebuilt about once a minute.
 function nameFor(tt: T, entry: Entry): string {
@@ -95,7 +95,6 @@ export function ClockMap({ pins, mode = "city", selectedId = null, onSelect, fit
   // Re-runs the screen-space collision pass. Set once the map exists; called after every marker sync.
   const layout = useRef<(() => void) | null>(null);
   const compact = useRef(false);
-  const entered = useRef(false);
   const fitted = useRef<string | null>(null);
   // Latest values for code that outlives a render (map events, the timer), updated in an effect.
   const latest = useRef({ t, onSelect, selectedId, insets });
@@ -307,7 +306,6 @@ export function ClockMap({ pins, mode = "city", selectedId = null, onSelect, fit
         for (const group of groupEntries.values()) group.el.destroy();
         pinEntries.clear();
         groupEntries.clear();
-        entered.current = false;
         fitted.current = null;
         map.remove();
         setReady(null);
@@ -331,14 +329,13 @@ export function ClockMap({ pins, mode = "city", selectedId = null, onSelect, fit
     const pinEntries = entries.current;
     const now = performance.now();
     const interactive = mode === "city";
-    const firstBatch = !entered.current && interactive && motionAllowed();
 
     // Oldest open report gets the highest rank (and the top z-index).
     const openByAge = pins.filter((pin) => pin.status !== "fixed").sort((a, b) => (a.age_seconds ?? 0) - (b.age_seconds ?? 0));
     const rankOf = (pin: MapPin) => Math.max(0, openByAge.indexOf(pin));
 
     const seen = new Set<string>();
-    pins.forEach((pin, index) => {
+    pins.forEach((pin) => {
       seen.add(pin.id);
       const existing = pinEntries.get(pin.id);
       if (existing) {
@@ -373,12 +370,6 @@ export function ClockMap({ pins, mode = "city", selectedId = null, onSelect, fit
           latest.current.onSelect?.(pin.id);
         });
       }
-      if (firstBatch) {
-        // The page's one entrance: pins clunk into place with a short stagger, on first load only.
-        pinEl.el.dataset.enter = "true";
-        pinEl.el.style.setProperty("--i", String(Math.min(index, 14)));
-        pinEl.el.addEventListener("animationend", () => delete pinEl.el.dataset.enter, { once: true });
-      }
     });
     for (const [id, entry] of pinEntries) {
       if (seen.has(id)) continue;
@@ -386,7 +377,6 @@ export function ClockMap({ pins, mode = "city", selectedId = null, onSelect, fit
       entry.pin.destroy();
       pinEntries.delete(id);
     }
-    entered.current = true;
 
     // Frame the pins: once on load, and again only when the filter changes, never on a refresh.
     if (pins.length > 0) {

@@ -1,0 +1,913 @@
+/* FEATURE: public-board | OWNER: Deghne
+   The landing page at /, in the app's own look: the city map with white floating cards over it,
+   black buttons, and colour only for status (DESIGN.md, Landing page).
+   Every rule is scoped to .landing or an lp-/st- class, so no app screen changes.
+   Selectors that override a shared class (.btn) carry one more class, because the shared rules load
+   after this file.
+
+   The page is complete without motion. Pinning and scroll animation are added only at the bottom, for
+   browsers with scroll timelines and visitors who have not asked for reduced motion. */
+
+.landing {
+  --lp-header: 3.75rem;
+  --lp-gutter: clamp(1rem, 5vw, 5rem);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--color-surface);
+}
+
+/* Header */
+.lp-demo {
+  background: var(--color-tint);
+  padding: 0.25rem 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--color-soft);
+}
+.lp-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  height: var(--lp-header);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+  padding-inline: var(--lp-gutter);
+}
+.landing .lp-brand,
+.lp-nav a:not(.btn) {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+.lp-brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.lp-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.lp-nav a:not(.btn) {
+  justify-content: center;
+  border-radius: var(--radius-control);
+  padding-inline: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.lp-nav a:not(.btn):hover {
+  background: var(--color-tint);
+}
+.lp-nav .btn.lp-nav-cta {
+  margin-inline-start: 0.5rem;
+}
+/* On phones the report button stays in reach through the whole page. It opens the board, so the
+   Board link makes way for it; About is linked again at the end of the page. */
+@media (max-width: 47.99rem) {
+  .lp-nav a:not(.btn)[href="/board"],
+  .lp-nav a[href="/about"] {
+    display: none;
+  }
+  .lp-nav .btn.lp-nav-cta {
+    margin-inline-start: 0.25rem;
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+  }
+}
+
+.lp-nav a {
+  white-space: nowrap;
+}
+/* At 320 px the words fit only without the button's icon. */
+@media (max-width: 22.5rem) {
+  .lp-nav .btn.lp-nav-cta svg {
+    display: none;
+  }
+  .lp-nav a:not(.btn) {
+    padding-inline: 0.375rem;
+  }
+}
+
+/* Buttons and links */
+.landing .btn.lp-cta-large {
+  min-height: 3.5rem;
+  padding-inline: 2rem;
+  font-size: 1.0625rem;
+}
+.lp-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-weight: 600;
+}
+
+/* Type */
+.lp-title {
+  font-size: clamp(2.25rem, 4.5vw + 1.5rem, 5.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.lp-title span {
+  display: block;
+  color: var(--color-soft);
+}
+.lp-h2 {
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+.lp-lede {
+  max-width: 34rem;
+  font-size: clamp(1.0625rem, 1.6vw, 1.3125rem);
+  color: var(--color-soft);
+}
+.lp-note {
+  font-size: 0.875rem;
+  color: var(--color-soft);
+}
+
+/* The city */
+.lp-sky {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--color-tint);
+  perspective: 1400px;
+}
+.lp-plane {
+  position: absolute;
+  top: calc(var(--cy) - var(--w) * 0.964 * var(--py));
+  left: calc(var(--cx) - var(--w) * var(--px));
+  width: var(--w);
+  aspect-ratio: 2000 / 1928;
+  transform: rotateX(var(--tilt));
+  transform-origin: calc(var(--px) * 100%) calc(var(--py) * 100%);
+  transform-style: preserve-3d;
+}
+.lp-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+/* An open report, drawn like the pins on the board: status colour, white edge, a point on the spot. */
+.lp-pin {
+  --c: var(--color-received);
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.lp-pin[data-status="acknowledged"] {
+  --c: var(--color-acknowledged);
+}
+.lp-pin::after {
+  content: "";
+  position: absolute;
+  width: 1.125rem;
+  height: 1.125rem;
+  translate: -50% -50%;
+  /* Lifted first, or the upright dot cuts into the tilted map and the streets paint over it. */
+  transform: translateZ(1rem) rotateX(calc(-1 * var(--tilt)));
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: var(--shadow-lift);
+}
+.lp-pin-tag {
+  position: absolute;
+  bottom: 1rem;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  translate: -50% 0;
+  /* Same lift as the dot below, so the label is never painted under it. */
+  transform: translateZ(1.25rem) rotateX(calc(-1 * var(--tilt)));
+  transform-origin: bottom;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-control);
+  background: var(--c);
+  padding: 0.25rem 0.625rem;
+  color: var(--color-on-strong);
+  box-shadow: var(--shadow-lift);
+}
+
+/* The board's "6d 06h", in white on the status colour. */
+.lp-pin-tag .reg,
+.lp-pin-tag .reg * {
+  font-size: 0.875rem;
+  line-height: 1.2;
+  color: inherit;
+  white-space: nowrap;
+}
+.lp-pin-tag .reg-sm-up {
+  display: none;
+}
+.lp-pin-tag::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  border: 0.375rem solid transparent;
+  border-top-color: var(--c);
+  border-bottom: 0;
+}
+
+/* The floating white card, as on the board. */
+.lp-card {
+  position: relative;
+  z-index: 1;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-housing);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lift);
+}
+
+/* 1. Hero */
+.lp-hero {
+  --w: 52rem;
+  --cx: 50%;
+  --cy: 28%;
+  --tilt: 46deg;
+  position: relative;
+  display: flex;
+  min-height: max(36rem, calc(100svh - 5.5rem));
+  align-items: flex-end;
+  overflow: clip;
+  isolation: isolate;
+}
+.lp-hero-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  margin: 0.75rem;
+  padding: 1.5rem;
+}
+.lp-hero-copy .lp-title {
+  max-width: 12ch;
+}
+@media (max-width: 63.99rem) {
+  .lp-hero-copy .lp-title {
+    max-width: none;
+    font-size: clamp(2rem, 8.5vw, 3rem);
+  }
+}
+/* Small laptops: a narrower card, so the pins stay in view. */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .lp-hero-copy .lp-title {
+    font-size: 3.25rem;
+  }
+}
+/* Short phones: lift the city and tighten the copy so the words never sit on the pins. */
+@media (max-width: 63.99rem) and (max-height: 44rem) {
+  .lp-hero {
+    --cy: 17%;
+  }
+  .lp-hero-copy {
+    gap: 0.625rem;
+    padding: 1rem;
+  }
+  .lp-hero-copy .lp-title {
+    font-size: 2rem;
+  }
+  .lp-hero-copy .lp-lede {
+    font-size: 1rem;
+  }
+}
+@media (min-width: 64rem) {
+  .lp-hero {
+    --w: max(125vw, 90rem);
+    --cx: 83%;
+    --cy: 46%;
+    align-items: center;
+  }
+  .lp-hero-copy {
+    margin-inline-start: var(--lp-gutter);
+    padding: 2.5rem;
+  }
+}
+
+/* Scenes */
+.lp-scene {
+  position: relative;
+}
+.lp-stage {
+  position: relative;
+  min-height: calc(100svh - var(--lp-header));
+  overflow: clip;
+  isolation: isolate;
+}
+
+/* 2. The longest wait */
+.lp-wait .lp-stage {
+  --w: 130rem;
+  --cx: 50%;
+  --cy: 13%;
+  --tilt: 38deg;
+  display: grid;
+  place-items: end center;
+}
+.lp-wait .lp-pin-target::after {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.lp-wait .lp-pin-tag {
+  bottom: 1.5rem;
+}
+.lp-wait-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  margin: 1rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  text-align: center;
+}
+.lp-wait-copy .lp-h2 {
+  max-width: 18ch;
+}
+.lp-wait-clock {
+  --reg-size: clamp(2.5rem, 11vw, 7.5rem);
+}
+.lp-wait-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.lp-wait-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.lp-wait-after {
+  max-width: 34rem;
+  font-size: clamp(1.0625rem, 1.8vw, 1.375rem);
+  color: var(--color-soft);
+}
+
+@media (min-width: 64rem) {
+  .lp-wait .lp-stage {
+    --cx: 80%;
+    --cy: 50%;
+    place-items: center start;
+  }
+  .lp-wait-copy {
+    margin-inline-start: var(--lp-gutter);
+  }
+}
+
+/* 3. Proof */
+.lp-proof .lp-stage {
+  display: grid;
+  grid-template-rows: minmax(12rem, 1fr) auto;
+}
+.lp-pictures {
+  position: relative;
+  overflow: clip;
+}
+.lp-after,
+.lp-seam {
+  position: absolute;
+  inset: 0;
+}
+/* At rest (no scroll animation) half is "after" and half "before", split through the pothole. */
+.lp-after {
+  clip-path: inset(0 50% 0 0);
+}
+.lp-street {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 63.99rem) and (max-height: 44rem) {
+  /* The finished line already says it; the picture needs the room. */
+  .lp-proof-copy .lp-lede {
+    display: none;
+  }
+}
+.lp-seam {
+  /* The wipe edge: an inset shadow, so the full-size box can still be moved by percentage. */
+  box-shadow: inset 3px 0 0 var(--color-ink);
+  translate: 50% 0;
+}
+@media (min-width: 64rem) {
+  /* The card takes the left side, so the drawing and its resting split move right of it. */
+  .lp-street {
+    width: 130%;
+  }
+  .lp-after {
+    clip-path: inset(0 35% 0 0);
+  }
+  .lp-seam {
+    translate: 65% 0;
+  }
+}
+.lp-picture-label {
+  position: absolute;
+  top: 1rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  padding: 0.25rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.lp-picture-after {
+  left: var(--lp-gutter);
+}
+.lp-picture-before {
+  right: var(--lp-gutter);
+}
+.lp-proof-copy {
+  display: grid;
+  justify-items: start;
+  gap: 0.625rem;
+  margin: 0.75rem;
+  padding: 1.25rem;
+}
+@media (min-width: 64rem) {
+  .lp-proof .lp-stage {
+    grid-template-rows: none;
+    align-items: center;
+  }
+  .lp-pictures {
+    position: absolute;
+    inset: 0;
+  }
+
+  .lp-proof-copy {
+    width: min(38%, 34rem);
+    margin-inline-start: var(--lp-gutter);
+    gap: 1.25rem;
+    padding: 2.5rem;
+  }
+  .lp-picture-after {
+    left: 46%;
+  }
+}
+
+/* The example clock: one number of hours, shown as days and hours by CSS counters. */
+@property --lp-hours {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 102;
+}
+.lp-example-clock {
+  --lp-hours: 102;
+  display: flex;
+  gap: 0.3em;
+  counter-reset: lpd round(down, calc(var(--lp-hours) / 24), 1) lph mod(var(--lp-hours), 24);
+  font-size: clamp(3rem, 10vw, 7rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--color-fixed);
+}
+.lp-example-days::before {
+  content: counter(lpd);
+}
+.lp-example-hours::before {
+  content: counter(lph, decimal-leading-zero);
+}
+.lp-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+/* 4. Duplicates */
+.lp-merge .lp-stage {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2.5rem;
+  padding: 3rem var(--lp-gutter);
+  background: var(--color-tint) url("/landing/streets.svg") center / max(160%, 90rem);
+}
+.lp-merge-copy {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+.lp-merge-copy .lp-h2 {
+  max-width: 14ch;
+}
+.lp-ring {
+  position: relative;
+  width: min(100%, 30rem, 52svh);
+  aspect-ratio: 1;
+  border: 2px dashed color-mix(in srgb, var(--color-soft) 45%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  container-type: size;
+}
+/* "30 metres" is measured from the first report outwards, so it labels a radius line. */
+.lp-ring::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 50%;
+  left: 50%;
+  border-left: 2px dashed var(--color-soft);
+}
+.lp-ring-label {
+  position: absolute;
+  top: 33%;
+  left: 50%;
+  translate: 0.5rem -50%;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  padding-inline: 0.625rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--color-soft);
+}
+.lp-repeat,
+.lp-first {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-received);
+  color: var(--color-surface);
+}
+.lp-repeat {
+  width: 3.25rem;
+  height: 3.25rem;
+  transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqh));
+}
+.lp-first {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+.lp-merged {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% -50%;
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
+  padding: 0.375rem 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--color-surface);
+}
+@media (min-width: 64rem) {
+  .lp-merge .lp-stage {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    justify-items: start;
+  }
+  .lp-merge .lp-ring {
+    justify-self: center;
+  }
+}
+
+/* 5. Offices */
+.lp-office {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-tint);
+  padding: clamp(5rem, 14vh, 9rem) var(--lp-gutter);
+}
+.lp-office .lp-h2 {
+  max-width: 16ch;
+}
+.lp-relay {
+  position: relative;
+  display: grid;
+  width: 100%;
+  gap: 1.75rem;
+  margin-block: 2rem;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+/* One line runs through all four offices: the same clock, handed on. */
+.lp-relay::before {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.4375rem;
+  width: 2px;
+  background: var(--color-ink);
+  transform-origin: top left;
+}
+.lp-relay li {
+  position: relative;
+  padding-left: 2.25rem;
+}
+.lp-relay li::before {
+  content: "";
+  position: absolute;
+  top: 0.4em;
+  left: 0;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-tint);
+}
+@media (min-width: 64rem) {
+  .lp-relay {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+  .lp-relay::before {
+    top: 0.4375rem;
+    right: calc((100% - 4.5rem) / 4 - 1rem);
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 2px;
+  }
+  .lp-relay li {
+    padding: 2.25rem 0 0;
+  }
+  .lp-relay li::before {
+    top: 0;
+  }
+}
+.lp-promises {
+  display: grid;
+  width: 100%;
+  max-width: 52rem;
+}
+.lp-promises > div {
+  display: grid;
+  gap: 0.25rem 2rem;
+  border-top: 1px solid var(--color-line);
+  padding-block: 1.25rem;
+}
+.lp-promises dt {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.lp-promises dd {
+  color: var(--color-soft);
+}
+@media (min-width: 48rem) {
+  .lp-promises > div {
+    grid-template-columns: 16rem 1fr;
+  }
+}
+
+/* 6. Close */
+.lp-close {
+  --w: max(110vw, 60rem);
+  --cx: 50%;
+  --cy: 42%;
+  --tilt: 40deg;
+  position: relative;
+  display: grid;
+  min-height: max(36rem, calc(100svh - var(--lp-header)));
+  place-items: end center;
+  overflow: clip;
+  isolation: isolate;
+}
+.lp-close-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  margin: 1rem 1rem clamp(2rem, 8vh, 5rem);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  text-align: center;
+}
+.lp-footer {
+  display: grid;
+  gap: 0.5rem;
+  border-top: 1px solid var(--color-line);
+  padding: 2rem var(--lp-gutter) calc(2rem + env(safe-area-inset-bottom));
+  font-size: 0.875rem;
+  color: var(--color-soft);
+}
+.lp-emergency {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+/* The drawn road, in the greys of the map. */
+.st-sky { fill: var(--color-tint); }
+.st-far { fill: color-mix(in srgb, var(--color-line) 60%, var(--color-tint)); }
+.st-near { fill: var(--color-line); }
+.st-window { fill: var(--color-surface); }
+.st-wire { fill: none; stroke: color-mix(in srgb, var(--color-soft) 45%, transparent); stroke-width: 3; }
+.st-walk { fill: color-mix(in srgb, var(--color-line) 80%, var(--color-soft)); }
+.st-road { fill: color-mix(in srgb, var(--color-soft) 55%, var(--color-line)); }
+.st-mark { fill: var(--color-surface); }
+.st-hole { fill: var(--color-ink); }
+.st-rim { fill: none; stroke: var(--color-soft); stroke-width: 8; stroke-linejoin: round; }
+.st-patch { fill: color-mix(in srgb, var(--color-ink) 18%, var(--color-line)); stroke: var(--color-surface); stroke-width: 6; stroke-linejoin: round; }
+.st-done { fill: var(--color-fixed); }
+.st-tick { fill: none; stroke: var(--color-surface); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.st-cone { fill: var(--color-ink); }
+.st-cone-band { fill: var(--color-surface); }
+
+/* ---------------------------------------------------------------- Motion */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* On arrival: the pins appear, longest wait first. */
+  .lp-hero .lp-pin {
+    animation: lp-pin-in 700ms var(--ease-out-expo) backwards;
+    animation-delay: calc(250ms + var(--i) * 90ms);
+  }
+  .lp-hero-copy {
+    animation: lp-rise 900ms var(--ease-out-expo);
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    /* Leaving the hero: the camera sinks into the city, nearer layers moving less than far ones. */
+    .lp-hero {
+      view-timeline: --lp-hero block;
+    }
+    .lp-hero .lp-plane,
+    .lp-hero .lp-layer-water,
+    .lp-hero .lp-layer-streets {
+      animation: lp-sink linear both;
+      animation-timeline: --lp-hero;
+      animation-range: exit 0% exit 100%;
+    }
+    .lp-hero .lp-plane { --to-scale: 1.35; --to-y: 0; }
+    .lp-hero .lp-layer-water { --to-scale: 1; --to-y: 90px; }
+    .lp-hero .lp-layer-streets { --to-scale: 1; --to-y: 40px; }
+
+    /* The line through the offices draws as the section arrives. */
+    .lp-relay {
+      view-timeline: --lp-relay block;
+    }
+    .lp-relay::before {
+      animation: lp-draw-down linear both;
+      animation-timeline: --lp-relay;
+      animation-range: entry 20% cover 50%;
+    }
+    @media (min-width: 64rem) {
+      .lp-relay::before {
+        animation-name: lp-draw-across;
+      }
+    }
+
+    /* The city pulls back behind the closing call. */
+    .lp-close {
+      view-timeline: --lp-close block;
+    }
+    .lp-close .lp-plane {
+      animation: lp-pull-back linear both;
+      animation-timeline: --lp-close;
+      animation-range: entry 0% entry 100%;
+    }
+
+    /* Pinned scenes need enough height to hold their content. */
+    @media (min-height: 36rem) {
+      .lp-scene {
+        view-timeline: --lp-scene block;
+        view-timeline-inset: var(--lp-header) 0;
+      }
+      .lp-wait { height: 230svh; }
+      .lp-proof { height: 380svh; }
+      .lp-merge { height: 220svh; }
+      .lp-stage {
+        position: sticky;
+        top: var(--lp-header);
+        height: calc(100svh - var(--lp-header));
+        min-height: 0;
+      }
+      .lp-wait .lp-plane,
+      .lp-wait-after,
+      .lp-after,
+      .lp-seam,
+      .lp-picture-after,
+      .lp-picture-before,
+      .lp-example-clock,
+      .lp-steps li,
+      .lp-stopped,
+      .lp-repeat,
+      .lp-first,
+      .lp-merged {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-duration: auto;
+        animation-timeline: --lp-scene;
+        animation-range: contain 0% contain 100%;
+      }
+      .lp-wait .lp-plane { animation-name: lp-push-in; }
+      .lp-wait-after { animation-name: lp-second-beat; }
+      .lp-after { animation-name: lp-wipe; }
+      .lp-seam { animation-name: lp-seam; }
+      .lp-picture-after { animation-name: lp-label-after; }
+      .lp-picture-before { animation-name: lp-label-before; }
+      .lp-example-clock { animation-name: lp-count, lp-clock-colour; }
+      .lp-steps li[data-step="acknowledged"] { animation-name: lp-step-two; }
+      .lp-steps li[data-step="fixed"],
+      .lp-stopped { animation-name: lp-step-three; }
+      .lp-repeat { animation-name: lp-join; }
+      .lp-first { animation-name: lp-grow; }
+      .lp-merged { animation-name: lp-merged; }
+    }
+  }
+}
+
+@keyframes lp-pin-in {
+  from { opacity: 0; scale: 0.4; }
+}
+@keyframes lp-rise {
+  from { translate: 0 1.5rem; }
+}
+@keyframes lp-sink {
+  to { scale: var(--to-scale); translate: 0 var(--to-y); }
+}
+@keyframes lp-draw-down {
+  from { transform: scaleY(0); }
+}
+@keyframes lp-draw-across {
+  from { transform: scaleX(0); }
+}
+@keyframes lp-pull-back {
+  from { scale: 2; }
+}
+@keyframes lp-push-in {
+  from { scale: 0.7; }
+  to { scale: 1.5; }
+}
+@keyframes lp-second-beat {
+  0%, 35% { opacity: 0; translate: 0 1rem; }
+  60%, 100% { opacity: 1; translate: 0 0; }
+}
+/* The proof timeline: the clock climbs to 70%, the "after" picture crosses from 40% to 70%,
+   and from 70% on nothing moves. */
+@keyframes lp-count {
+  0% { --lp-hours: 0; }
+  70%, 100% { --lp-hours: 102; }
+}
+@keyframes lp-clock-colour {
+  0%, 21.9% { color: var(--color-received); }
+  22%, 69.9% { color: var(--color-acknowledged); }
+  70%, 100% { color: var(--color-fixed); }
+}
+@keyframes lp-wipe {
+  0%, 40% { clip-path: inset(0 100% 0 0); }
+  70%, 100% { clip-path: inset(0 0 0 0); }
+}
+@keyframes lp-seam {
+  0%, 39% { translate: 0 0; opacity: 0; }
+  40% { translate: 0 0; opacity: 1; }
+  70% { translate: 100% 0; opacity: 1; }
+  71%, 100% { translate: 100% 0; opacity: 0; }
+}
+@keyframes lp-label-after {
+  0%, 52% { opacity: 0; }
+  60%, 100% { opacity: 1; }
+}
+@keyframes lp-label-before {
+  0%, 62% { opacity: 1; }
+  70%, 100% { opacity: 0; }
+}
+@keyframes lp-step-two {
+  0%, 21% { opacity: 0; }
+  23%, 100% { opacity: 1; }
+}
+@keyframes lp-step-three {
+  0%, 69% { opacity: 0; }
+  73%, 100% { opacity: 1; }
+}
+@keyframes lp-join {
+  0%, 18% { transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqh)); opacity: 1; }
+  62% { opacity: 1; }
+  68%, 100% { transform: translate(0, 0); opacity: 0; }
+}
+@keyframes lp-grow {
+  0%, 60% { scale: 1; }
+  72%, 100% { scale: 1.2; }
+}
+@keyframes lp-merged {
+  0%, 64% { opacity: 0; translate: -50% -20%; }
+  76%, 100% { opacity: 1; translate: -50% -50%; }
+}

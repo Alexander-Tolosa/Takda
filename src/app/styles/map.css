@@ -1,27 +1,21 @@
-/* Area stylesheet: the live clock map, its pins, the nameplate, the list panel and sheet, and the
-   About card (public-board). Unlayered on purpose, so it can override Leaflet's own CSS.
-   Motion here is opt-in: only with no reduced-motion preference and not paused (html[data-motion]). */
+/* Area stylesheet: the live map, its pins, the floating list panel and sheet, and About
+   (public-board). Unlayered on purpose, so it can override Leaflet's own CSS. */
 
-/* ---------- The ground: Leaflet, restyled as galvanized steel ---------- */
+/* ---------- Map ---------- */
 .leaflet-container {
   font-family: var(--font-body);
   z-index: 0;
-  background: var(--color-steel-2);
+  background: var(--color-tint);
   outline-offset: -3px;
 }
-/* The city is drawn in galvanized steel: fully desaturated (no colour cast), then darkened and
-   re-contrasted so land reads as light steel (about #e2e5e4) and roads as near white, with a 4% steel
-   cast. The credit is a control, not a
-   tile, so it is never filtered. */
+/* A calm map, so status colour is the loudest thing on it. The credit is not a tile, so it is not filtered. */
 .leaflet-tile-pane {
-  filter: grayscale(1) brightness(0.73) contrast(2.1) sepia(0.04) hue-rotate(110deg);
+  filter: saturate(0.45) brightness(1.05) contrast(0.93);
 }
-
-/* Zoom buttons: bakelite keys, 44 px, bottom right. */
 .leaflet-bar,
 .leaflet-touch .leaflet-bar {
-  border: 1px solid var(--color-bakelite);
-  border-radius: var(--radius-housing);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-field);
   box-shadow: var(--shadow-lift);
   overflow: hidden;
 }
@@ -32,48 +26,43 @@
   width: 2.75rem;
   height: 2.75rem;
   line-height: 1;
-  background: var(--color-bakelite);
-  color: var(--color-wheel);
-  border-bottom: 1px solid var(--color-alu);
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 700;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-line);
+  font-size: 1.5rem;
+  font-weight: 500;
 }
 .leaflet-bar a:last-child {
   border-bottom: 0;
 }
-.leaflet-bar a:hover,
-.leaflet-bar a:focus {
-  background: var(--color-bakelite-2);
-  color: var(--color-wheel);
+.leaflet-bar a:hover {
+  background: var(--color-tint);
 }
 .leaflet-bar a:focus-visible {
-  outline: 3px solid var(--color-wheel);
-  outline-offset: -5px;
+  outline: 3px solid var(--focus);
+  outline-offset: -4px;
 }
 .leaflet-bar a.leaflet-disabled {
-  background: var(--color-bakelite-2);
-  color: var(--color-alu);
+  color: var(--color-soft);
+  background: var(--color-tint);
 }
-
 /* The required OpenStreetMap credit stays visible, with links large enough to tap. */
 .leaflet-control-attribution {
-  background: rgb(251 251 250 / 0.94);
-  color: var(--color-bakelite);
+  background: rgb(255 255 255 / 0.92);
+  color: var(--color-ink);
   font-size: 0.75rem;
   padding: 0 0.375rem;
-  border-radius: var(--radius-housing) 0 0 0;
 }
 .leaflet-control-attribution a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
   padding: 0 0.25rem;
-  color: var(--color-bakelite);
+  color: var(--color-ink);
   text-decoration: underline;
 }
 
-/* ---------- Pins: a seal and a register on a stem whose tip is the exact place ---------- */
+/* ---------- Pins: a solid pill in the status colour, whose tail is the exact place ---------- */
 .takda-marker {
   width: 0;
   height: 0;
@@ -83,6 +72,9 @@
 .takda-marker:focus {
   outline: none;
 }
+.takda-marker.is-grouped {
+  display: none;
+}
 .pin {
   position: absolute;
   left: 0;
@@ -91,15 +83,35 @@
   flex-direction: column;
   align-items: center;
   transform: translate(-50%, -100%);
+  --pin: var(--color-ink);
+}
+.pin[data-status="received"] {
+  --pin: var(--color-received);
+}
+.pin[data-status="acknowledged"] {
+  --pin: var(--color-acknowledged);
+}
+.pin[data-status="fixed"] {
+  --pin: var(--color-fixed);
+}
+/* A group holds mixed statuses, so it is black and carries one icon per status. */
+.pin.pin-group {
+  --pin: var(--color-ink);
 }
 .pin-cap {
   position: relative;
   display: inline-flex;
-  align-items: stretch;
-  border-radius: var(--radius-housing);
-  box-shadow: 0 0 0 1.5px var(--color-wheel), var(--shadow-lift);
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  padding: 0 0.625rem;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-control);
+  background: var(--pin);
+  color: var(--color-on-strong);
+  box-shadow: var(--shadow-lift);
 }
-/* A larger touch area than the capsule itself (44 px or more). */
+/* A larger touch area than the pill itself (44 px or more). */
 .pin-cap::after {
   content: "";
   position: absolute;
@@ -108,47 +120,32 @@
 .pin-seal {
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  min-height: 2.25rem;
-  border-radius: var(--radius-housing) 0 0 var(--radius-housing);
-}
-.pin[data-bare] .pin-seal {
-  border-radius: var(--radius-housing);
 }
 .pin-seal svg {
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1rem;
+  height: 1rem;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.25;
+  stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* Seal colours are the status colours; each also has its own icon, and the pin's name says the word. */
-.pin[data-status="received"] .pin-seal {
-  background: var(--color-received);
-  color: var(--color-bakelite);
-}
-.pin[data-status="acknowledged"] .pin-seal {
-  background: var(--color-acknowledged);
-  color: var(--color-on-strong);
-}
-.pin[data-status="fixed"] .pin-seal {
-  background: var(--color-fixed);
-  color: var(--color-on-strong);
-}
-.pin-cap .reg {
-  border-radius: 0 var(--radius-housing) var(--radius-housing) 0;
-}
+.pin-cap .reg-row,
 .pin-cap .reg-compact {
-  font-size: 1rem;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
 }
-.pin-cap .reg-row {
-  font-size: 1.125rem;
+.pin-cap .reg-sm-up {
+  display: none;
+}
+.pin[data-bare] .pin-cap {
+  width: 2.25rem;
+  padding: 0;
+  justify-content: center;
 }
 .pin-count {
   position: absolute;
-  top: -0.5rem;
+  top: -0.625rem;
   right: -0.5rem;
   display: grid;
   place-items: center;
@@ -156,11 +153,10 @@
   height: 1.25rem;
   padding: 0 0.25rem;
   border-radius: 9999px;
-  border: 1.5px solid var(--color-bakelite);
-  background: var(--color-wheel);
-  color: var(--color-bakelite);
-  font-family: var(--font-digits);
-  font-size: 0.75rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.6875rem;
   font-weight: 700;
   line-height: 1;
 }
@@ -168,135 +164,71 @@
   display: none;
 }
 .pin-stem {
-  position: relative;
-  width: 3px;
-  height: 0.5rem;
-  background: var(--color-bakelite);
-  box-shadow: 0 0 0 1px var(--color-wheel);
-}
-/* The foot of the stem marks the exact spot. */
-.pin-stem::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -4px;
-  width: 8px;
-  height: 8px;
-  margin-left: -4px;
-  border-radius: 9999px;
-  background: var(--color-bakelite);
-  box-shadow: 0 0 0 1.5px var(--color-wheel);
-}
-/* A group register: reports whose pins would overlap, drawn as one bigger register. The second
-   housing edge peeking out behind the case reads as "a stack"; it is a layer, not a shadow. */
-.takda-marker.is-grouped {
-  display: none;
-}
-.pin-group .pin-cap {
-  isolation: isolate;
-}
-.pin-group .pin-cap::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  translate: 6px -6px;
-  border-radius: var(--radius-housing);
-  background: var(--color-bakelite-2);
-  box-shadow: 0 0 0 1.5px var(--color-wheel);
+  width: 0;
+  height: 0;
+  margin-top: -1px;
+  border-inline: 6px solid transparent;
+  border-top: 7px solid var(--pin);
 }
 .pin-seals {
   display: flex;
+  gap: 2px;
 }
 .pin-seals .pin-seal {
-  width: 1.5rem;
-  border-radius: 0;
-}
-.pin-seals .pin-seal:first-child {
-  border-radius: var(--radius-housing) 0 0 var(--radius-housing);
-}
-.pin-seals .pin-seal:only-child {
-  width: 2.25rem;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 9999px;
+  background: var(--color-surface);
 }
 .pin-seals .pin-seal svg {
-  width: 1rem;
-  height: 1rem;
+  width: 0.875rem;
+  height: 0.875rem;
 }
-.pin-group .pin-seal[data-status="received"] {
-  background: var(--color-received);
-  color: var(--color-bakelite);
+.pin-seal[data-status="received"] {
+  color: var(--color-received);
 }
-.pin-group .pin-seal[data-status="acknowledged"] {
-  background: var(--color-acknowledged);
-  color: var(--color-on-strong);
+.pin-seal[data-status="acknowledged"] {
+  color: var(--color-acknowledged);
 }
-.pin-group .pin-seal[data-status="fixed"] {
-  background: var(--color-fixed);
-  color: var(--color-on-strong);
+.pin-seal[data-status="fixed"] {
+  color: var(--color-fixed);
 }
-.pin-group .pin-cap .reg {
-  border-radius: 0;
-}
-/* The count sits in a wheel window, like the counters. */
 .pin-total {
-  display: grid;
-  place-items: center;
-  min-width: 2.25rem;
-  padding: 0 0.375rem;
-  border-radius: 0 var(--radius-housing) var(--radius-housing) 0;
-  border-left: 1px solid var(--color-bakelite);
-  background: var(--color-wheel);
-  color: var(--color-bakelite);
-  font-family: var(--font-digits);
-  font-size: 1.125rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1;
-  box-shadow: inset 0 0.14em 0.12em -0.1em rgb(21 24 23 / 0.35), inset 0 -0.14em 0.12em -0.1em rgb(21 24 23 / 0.35);
+  padding-left: 0.375rem;
+  border-left: 1px solid rgb(255 255 255 / 0.4);
 }
-/* Selected: a double ring, a taller stem and the full row. Not colour alone. */
+/* Selected: bigger with a white halo, so it does not rely on colour. */
 .pin[data-selected="true"] .pin-cap {
-  box-shadow: 0 0 0 3px var(--color-wheel), 0 0 0 5px var(--color-bakelite), var(--shadow-lift);
+  height: 2.875rem;
+  padding: 0 0.875rem;
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.9), 0 0 0 5px var(--color-ink), var(--shadow-lift);
 }
-.pin[data-selected="true"] .pin-stem {
-  height: 0.875rem;
+.pin[data-selected="true"] .reg {
+  font-size: 1.1875rem;
 }
 .takda-marker:focus-visible .pin-cap {
   outline: 3px solid var(--color-acknowledged);
-  outline-offset: 5px;
-}
-
-/* The page's one entrance: pins clunk into place with a short stagger, on first load only. */
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="paused"]) .pin[data-enter="true"] {
-    animation: pin-clunk 240ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
-    animation-delay: calc(var(--i, 0) * 45ms);
-  }
-}
-@keyframes pin-clunk {
-  from {
-    opacity: 0;
-    translate: 0 -1.25rem;
-  }
-  70% {
-    opacity: 1;
-    translate: 0 0.15rem;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
+  outline-offset: 4px;
 }
 
 /* ---------- The map app layout ---------- */
-/* Phone first: the map above, a bottom sheet over its lower edge. The map stops where the sheet
-   starts, so the credit and zoom buttons are never covered. */
+/* Phone first: the map above, a bottom sheet under it, so the credit and zoom are never covered. */
 .map-app {
-  --sheet-h: 8.75rem;
+  --sheet-h: 16rem;
   position: absolute;
   inset: 0 0 var(--bottom-nav-h) 0;
 }
+/* At 320 px the status drops to its own line, so the peek needs one more. */
+@media (max-width: 22.5rem) {
+  .map-app {
+    --sheet-h: 17.25rem;
+  }
+}
 .map-app[data-card="true"] {
-  --sheet-h: min(17.5rem, 62%);
+  --sheet-h: min(18rem, 70%);
 }
 .map-app[data-sheet="open"] {
   --sheet-h: 70%;
@@ -306,17 +238,18 @@
     bottom: 0;
   }
 }
+/* The map runs under the sheet's rounded corners, so they never show white wedges. */
 .map-stage {
   position: absolute;
-  inset: 0 0 var(--sheet-h) 0;
+  inset: 0 0 calc(var(--sheet-h) - var(--radius-housing)) 0;
 }
-.map-nameplate,
+.map-stage .leaflet-bottom {
+  bottom: var(--radius-housing);
+}
 .map-tab {
   display: none;
 }
-
 .map-aside {
-  --focus: var(--color-wheel);
   position: absolute;
   inset: auto 0 0 0;
   z-index: 5;
@@ -324,34 +257,31 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--color-bakelite);
-  color: var(--color-wheel);
-  border-top: 1px solid var(--color-alu);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+  border-radius: var(--radius-housing) var(--radius-housing) 0 0;
+  box-shadow: var(--shadow-lift);
 }
-/* Phone peek: the promise on one line, so the first screen says every report gets a clock. */
 .map-peek-line {
-  padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left));
-  font-family: var(--font-display);
-  font-size: 0.875rem;
+  padding: 0.75rem 3.75rem 0 max(0.75rem, env(safe-area-inset-left));
+  font-size: 0.8125rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.1;
-  white-space: nowrap;
-  color: var(--color-wheel);
+  line-height: 1.3;
+  color: var(--color-soft);
 }
 .map-app[data-sheet="open"] .map-peek-line,
 .map-app[data-card="true"] .map-peek-line {
   display: none;
 }
 .map-head {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left));
+  position: absolute;
+  top: 0.5rem;
+  right: max(0.5rem, env(safe-area-inset-right));
+  z-index: 1;
 }
-.map-head .counters {
-  flex: 1;
-  min-width: 0;
+/* The selected card has its own close button in that corner. */
+.map-app[data-card="true"] .map-head {
+  display: none;
 }
 .map-handle {
   flex: none;
@@ -359,10 +289,8 @@
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border: 1px solid var(--color-alu);
   border-radius: var(--radius-control);
-  background: var(--color-bakelite-2);
-  color: var(--color-wheel);
+  background: var(--color-tint);
 }
 .map-cta {
   padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0.5rem max(0.75rem, env(safe-area-inset-left));
@@ -370,131 +298,92 @@
 .map-cta .btn {
   width: 100%;
 }
-/* On the dark sheet and nameplate the one main action is inverted: wheel white on bakelite. */
-.map-cta .btn-primary,
-.map-nameplate .btn-primary {
-  background: var(--color-wheel);
-  border-color: var(--color-wheel);
-  color: var(--color-bakelite);
-}
-.map-cta .btn-primary:hover:not(:disabled),
-.map-nameplate .btn-primary:hover:not(:disabled) {
-  background: var(--color-steel);
-  border-color: var(--color-steel);
-}
 .map-body {
-  --focus: var(--color-acknowledged);
   flex: 1 1 0;
   min-height: 0;
-  margin-top: 0.5rem;
+  margin-top: 0.25rem;
   overflow-y: auto;
-  background: var(--color-steel);
-  color: var(--color-bakelite);
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
-/* Folded down: only the peek shows, and the list is out of the tab order. */
 .map-app[data-sheet="peek"] .map-body {
   display: none;
 }
 
-/* ---------- PC: nameplate over the left of the map, list panel as a column on the right ---------- */
-@media (min-width: 64rem) {
+/* A sideways phone has no height to spare: the folded sheet keeps only the main action and the handle. */
+@media (max-width: 63.99rem) and (max-height: 30rem) {
   .map-app {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: minmax(0, 1fr);
+    --sheet-h: 4.25rem;
   }
+  .map-peek-line,
+  .map-app[data-sheet="peek"] .map-longest {
+    display: none;
+  }
+  .map-cta {
+    padding-right: 3.75rem;
+  }
+}
+
+/* ---------- PC: one floating panel over the left of the map ---------- */
+@media (min-width: 64rem) {
   .map-stage {
-    position: relative;
-    inset: auto;
-    grid-column: 1;
-    grid-row: 1;
+    inset: 0;
+  }
+  .map-stage .leaflet-bottom {
+    bottom: 0;
   }
   .map-aside {
-    --focus: var(--color-acknowledged);
-    position: relative;
-    inset: auto;
-    grid-column: 2;
-    grid-row: 1;
-    width: 26rem;
+    inset: 1rem auto 1rem 1rem;
+    width: 24rem;
     height: auto;
-    overflow: visible;
-    background: var(--color-steel);
-    color: var(--color-bakelite);
-    border-top: 0;
-    border-left: 1px solid var(--color-bakelite);
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-housing);
   }
   .map-app[data-collapsed="true"] .map-aside {
-    width: 0;
-    border-left: 0;
+    bottom: auto;
+    width: auto;
   }
-  .map-app[data-collapsed="true"] .map-body,
-  .map-app[data-collapsed="true"] .map-card {
+  .map-app[data-collapsed="true"] .map-aside > :not(.map-tab) {
     display: none;
-  }
-  /* The sheet's peek belongs to phones. The list is always an open column here. */
-  .map-head,
-  .map-cta,
-  .map-peek-line {
-    display: none;
-  }
-  .map-app[data-sheet="peek"] .map-body {
-    display: block;
-  }
-  .map-body {
-    margin-top: 0.5rem;
-    padding-bottom: 1rem;
   }
   .map-tab {
     position: absolute;
-    right: 100%;
-    top: 0.75rem;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 1;
     display: grid;
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border: 1px solid var(--color-bakelite);
-    border-right: 0;
-    border-radius: var(--radius-control) 0 0 var(--radius-control);
-    background: var(--color-bakelite);
-    color: var(--color-wheel);
-    --focus: var(--color-bakelite);
+    border-radius: var(--radius-control);
+    background: var(--color-tint);
   }
-  .map-tab:focus-visible {
-    outline-offset: -5px;
-    outline-color: var(--color-wheel);
+  .map-app[data-collapsed="true"] .map-tab {
+    position: static;
+    background: var(--color-surface);
   }
-  .map-nameplate {
-    --focus: var(--color-wheel);
-    position: absolute;
-    left: 0.75rem;
-    top: 0.75rem;
-    z-index: 5;
-    display: grid;
-    gap: 0.875rem;
-    width: 19rem;
-    max-height: calc(100% - 1.5rem);
-    overflow-y: auto;
-    padding: 1rem;
-    box-shadow: var(--shadow-lift);
+  .map-peek-line,
+  .map-app[data-sheet="open"] .map-peek-line,
+  .map-app[data-card="true"] .map-peek-line {
+    display: block;
+    padding: 1rem 4rem 0.25rem 1rem;
+    font-size: 0.9375rem;
   }
-  .map-foot-phone {
+  .map-head {
     display: none;
+  }
+  .map-cta {
+    padding: 0.75rem 1rem 0.25rem;
+  }
+  .map-app[data-sheet="peek"] .map-body {
+    display: block;
   }
 }
 
-.map-wordmark {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
 .map-lede {
   font-size: 0.9375rem;
   line-height: 1.4;
-  color: var(--color-alu);
+  color: var(--color-soft);
 }
 .map-actions {
   display: flex;
@@ -512,11 +401,11 @@
   text-underline-offset: 3px;
 }
 .map-emergency {
-  border-top: 1px solid rgb(174 182 183 / 0.4);
+  border-top: 1px solid var(--color-line);
   padding-top: 0.625rem;
   font-size: 0.8125rem;
   line-height: 1.4;
-  color: var(--color-alu);
+  color: var(--color-soft);
 }
 .map-noscript {
   position: absolute;
@@ -525,214 +414,197 @@
   top: 0.75rem;
   z-index: 6;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-bakelite);
-  border-radius: var(--radius-housing);
-  background: var(--color-wheel);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
 }
 
-/* ---------- Status counters: small wheel readouts, each with its seal icon and word ---------- */
+/* ---------- The longest wait: the biggest figure on the screen ---------- */
+.map-longest {
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
+  width: 100%;
+  flex: none;
+  padding: 0.75rem 1rem 0.875rem;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-ink);
+  text-decoration: none;
+  container-type: inline-size;
+}
+.map-longest:hover {
+  background: var(--color-tint);
+}
+.map-longest .reg-large {
+  --reg-size: min(13cqi, 3rem);
+}
+
+/* ---------- Status counts ---------- */
 .counters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
   gap: 0.5rem;
 }
 .counter {
   display: flex;
   flex-direction: column-reverse;
-  gap: 0.2rem;
+  gap: 0.125rem;
   min-width: 0;
 }
 .counter-word {
-  overflow: hidden;
-  font-family: var(--font-display);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--counter-ink, var(--color-alu));
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
 }
 .counter-body {
   display: flex;
-  align-items: stretch;
-  overflow: hidden;
-  border-radius: var(--radius-control);
-}
-.counter-seal {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 1.625rem;
-}
-.counter[data-status="received"] .counter-seal {
-  background: var(--color-received);
-  color: var(--color-bakelite);
-}
-.counter[data-status="acknowledged"] .counter-seal {
-  background: var(--color-acknowledged);
-  color: var(--color-on-strong);
-}
-.counter[data-status="fixed"] .counter-seal {
-  background: var(--color-fixed);
-  color: var(--color-on-strong);
+  align-items: center;
+  gap: 0.375rem;
 }
 .counter-wheel {
-  flex: 1;
-  min-width: 0;
-  padding: 0.3rem 0.25rem;
-  background: var(--color-wheel);
-  color: var(--color-bakelite);
-  text-align: center;
-  font-size: 1.125rem;
-  box-shadow: inset 0 0.14em 0.12em -0.1em rgb(21 24 23 / 0.35), inset 0 -0.14em 0.12em -0.1em rgb(21 24 23 / 0.35);
+  font-size: 1.375rem;
+  color: var(--color-ink);
 }
-.map-nameplate .counter-wheel {
-  font-size: 1.75rem;
-  padding: 0.4rem 0.25rem;
+.counter[data-status="received"] {
+  color: var(--color-received);
 }
-.map-nameplate .counter-seal {
-  width: 2rem;
+.counter[data-status="acknowledged"] {
+  color: var(--color-acknowledged);
+}
+.counter[data-status="fixed"] {
+  color: var(--color-fixed);
 }
 
 /* ---------- Filters, list, empty state ---------- */
 .map-filters {
   display: grid;
   gap: 0.5rem;
-  padding: 0 0.75rem;
+  padding: 0.5rem 1rem 0;
+  border-top: 1px solid var(--color-line);
 }
+/* One segmented control: a grey track with the chosen filter raised in white. */
 .map-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.375rem;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 1.5rem;
+  background: var(--color-tint);
+}
+.map-chips > * {
+  display: flex;
+  flex: 1 1 auto;
 }
 .map-chip {
-  padding: 0.25rem 0.75rem;
-  font-size: 0.9375rem;
+  flex: 1 1 auto;
+  gap: 0.25rem;
+  padding: 0.25rem 0.375rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 0.75rem;
+}
+.map-chip.btn-selected {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lift);
 }
 .map-chip .clock-digits {
-  font-size: 1rem;
+  font-size: 0.75rem;
+  color: var(--color-soft);
 }
 .map-groups {
   display: grid;
   gap: 1rem;
-  padding: 0.75rem;
+  padding: 0.75rem 0;
 }
 .map-group-title {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
-  margin-bottom: 0.375rem;
-  font-size: 1.125rem;
-  letter-spacing: 0.06em;
+  padding: 0 1rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
 }
 .map-group-title .clock-digits {
-  font-size: 1.125rem;
+  font-size: 0.875rem;
   color: var(--color-soft);
 }
 .map-row-link {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.5rem 0.75rem;
-  min-height: 4.5rem;
-  padding: 0.625rem 0.5rem;
-  color: var(--color-bakelite);
+  gap: 0.25rem 0.75rem;
+  min-height: 4.25rem;
+  padding: 0.625rem 1rem;
+  color: var(--color-ink);
   text-decoration: none;
 }
-.map-row-link:hover,
+.map-row-link:hover {
+  background: var(--color-tint);
+}
 .map-row-link:focus-visible {
-  background: var(--color-wheel);
+  outline-offset: -3px;
 }
 .map-row-main {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.25rem;
 }
 .map-row-name {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 600;
+  line-height: 1.2;
 }
 .map-row-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.5rem;
-  font-size: 0.875rem;
+  gap: 0.25rem 0.625rem;
+  font-size: 0.8125rem;
   color: var(--color-soft);
 }
 .map-row-clock {
   justify-self: end;
   text-align: right;
 }
-.map-row-clock .reg-row {
-  font-size: 1.25rem;
-}
 .map-row-caption {
   display: block;
-  font-family: var(--font-display);
   font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 500;
   color: var(--color-soft);
 }
-/* The row of the selected pin is inverted: wheel on bakelite, never a coloured edge. */
 .map-row[data-selected="true"] .map-row-link {
-  --focus: var(--color-wheel);
-  background: var(--color-bakelite);
-  color: var(--color-wheel);
-}
-.map-row[data-selected="true"] .map-row-meta,
-.map-row[data-selected="true"] .map-row-caption {
-  color: var(--color-alu);
-}
-.map-row[data-selected="true"] .reg {
-  box-shadow: 0 0 0 1px var(--color-alu);
+  background: var(--color-tint);
+  box-shadow: inset 0 0 0 2px var(--color-ink);
 }
 .map-empty {
   display: grid;
   gap: 0.75rem;
   justify-items: start;
-  margin: 0.75rem;
+  margin: 0.75rem 1rem;
   padding: 1rem;
-  border: 1px solid var(--color-bakelite);
-  border-radius: var(--radius-housing);
-  background: var(--color-wheel);
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.15;
-  text-transform: uppercase;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-field);
+  font-weight: 600;
 }
 .map-foot {
   display: grid;
   justify-items: start;
   gap: 0.25rem;
-  padding: 0 0.75rem;
-}
-.map-foot .map-emergency {
-  color: var(--color-soft);
-  border-top-color: var(--color-alu);
+  padding: 0 1rem;
 }
 
 /* ---------- The selected report's card ---------- */
 .map-card {
-  --focus: var(--color-acknowledged);
+  min-height: 0;
+  overflow-y: auto;
   display: grid;
-  gap: 0.375rem;
-  margin: 0.5rem 0.75rem 0;
-  padding: 0.5rem 0.75rem 0.75rem;
-  border: 1px solid var(--color-alu);
-  border-radius: var(--radius-housing);
-  background: var(--color-wheel);
-  color: var(--color-bakelite);
-  box-shadow: var(--shadow-lift);
+  gap: 0.5rem;
+  padding: 0.75rem 1rem 1rem;
+  border-top: 1px solid var(--color-line);
+  container-type: inline-size;
 }
 .map-card-head {
   display: flex;
@@ -744,7 +616,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1.375rem;
+  font-size: 1.125rem;
 }
 .map-card-close {
   flex: none;
@@ -752,10 +624,8 @@
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  margin-right: -0.375rem;
-  border: 1px solid var(--color-bakelite);
   border-radius: var(--radius-control);
-  background: var(--color-wheel);
+  background: var(--color-tint);
 }
 .map-card-meta {
   display: flex;
@@ -766,28 +636,17 @@
   color: var(--color-soft);
 }
 .map-card-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
+  display: grid;
+  gap: 0.75rem;
 }
 .map-card-caption {
   margin-bottom: 0.25rem;
-  font-family: var(--font-display);
   font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--color-soft);
 }
 .map-card .reg-large {
-  --reg-size: clamp(1.125rem, 5vw, 1.5rem);
-}
-@media (min-width: 64rem) {
-  .map-card .reg-large {
-    --reg-size: 2.25rem;
-  }
+  --reg-size: min(15cqi, 3.625rem);
 }
 
 /* ---------- Plain list (view=list): no map, a full-width column ---------- */
@@ -795,7 +654,6 @@
   position: absolute;
   inset: 0 0 var(--bottom-nav-h) 0;
   overflow-y: auto;
-  background: var(--color-steel);
 }
 @media (min-width: 48rem) {
   .map-listview {
@@ -803,32 +661,27 @@
   }
 }
 .map-listview-inner {
-  --counter-ink: var(--color-soft);
   display: grid;
   gap: 1rem;
-  max-width: 56rem;
+  max-width: 48rem;
   margin: 0 auto;
   padding: 1rem 1rem 3rem;
 }
 .map-listview-title {
   font-size: var(--text-h1);
 }
-.map-listview .map-lede,
-.map-listview .map-emergency {
-  color: var(--color-soft);
-}
-.map-listview .map-emergency {
-  border-top-color: var(--color-alu);
-}
 .map-listview .map-filters,
-.map-listview .map-groups {
-  padding: 0;
+.map-listview .map-groups,
+.map-listview .map-group-title,
+.map-listview .map-row-link {
+  padding-inline: 0;
 }
-.map-listview .counter-body {
-  border: 1px solid var(--color-bakelite);
+.map-listview .counters {
+  justify-content: start;
+  gap: 2rem;
 }
 
-/* ---------- /about: the printed instruction card ---------- */
+/* ---------- /about ---------- */
 .about {
   display: grid;
   gap: 3rem;
@@ -838,7 +691,7 @@
 .about-section {
   display: grid;
   gap: 1rem;
-  border-top: 4px solid var(--color-bakelite);
+  border-top: 1px solid var(--color-line);
   padding-top: 1rem;
 }
 .about-section > h2 {
@@ -849,7 +702,7 @@
   color: var(--color-soft);
 }
 .about-rows > * + * {
-  border-top: 1px solid var(--color-alu);
+  border-top: 1px solid var(--color-line);
 }
 .about-row {
   display: grid;
@@ -864,12 +717,12 @@
   gap: 0.25rem;
   min-height: 2.75rem;
   padding: 0.875rem 0.5rem;
-  color: var(--color-bakelite);
+  color: var(--color-ink);
   text-decoration: none;
 }
 .about-row-link:hover,
 .about-row-link:focus-visible {
-  background: var(--color-wheel);
+  background: var(--color-surface);
 }
 .about-row-link h3 {
   font-size: 1.375rem;
@@ -884,12 +737,11 @@
   display: grid;
   place-items: center;
   width: 2.5rem;
-  height: 3rem;
-  border-radius: var(--radius-housing);
-  background: var(--color-bakelite);
-  color: var(--color-wheel);
-  font-family: var(--font-digits);
-  font-size: 1.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: var(--color-tint);
+  color: var(--color-ink);
+  font-size: 1.25rem;
   font-weight: 700;
 }
 .about-step > div {
@@ -907,14 +759,12 @@
 .about-solution {
   padding: 1.5rem 1.25rem;
   border-radius: var(--radius-housing);
-  background: var(--color-bakelite);
-  color: var(--color-wheel);
+  background: var(--color-tint);
+  color: var(--color-ink);
   font-family: var(--font-display);
   font-size: var(--text-h2);
   font-weight: 700;
   line-height: 1.1;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 .about-faq summary {
   display: flex;
@@ -929,23 +779,14 @@
   color: var(--color-soft);
 }
 .about-cta {
-  --focus: var(--color-wheel);
   display: grid;
   gap: 0.75rem;
   justify-items: start;
   padding: 1.5rem 1.25rem;
   border-radius: var(--radius-housing);
-  background: var(--color-bakelite);
-  color: var(--color-wheel);
+  background: var(--color-tint);
+  color: var(--color-ink);
 }
 .about-cta p {
-  color: var(--color-alu);
-}
-.about-cta .btn-primary {
-  background: var(--color-wheel);
-  border-color: var(--color-wheel);
-  color: var(--color-bakelite);
-}
-.about-cta .map-link {
-  color: var(--color-wheel);
+  color: var(--color-soft);
 }

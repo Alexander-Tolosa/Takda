@@ -38,7 +38,7 @@ export function BarangayFilter({
             </option>
           ))}
         </select>
-        <ChevronDown aria-hidden="true" size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-bakelite" />
+        <ChevronDown aria-hidden="true" size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink" />
       </div>
       {/* With JavaScript the choice applies on change, so Apply only shows on setups without it. */}
       <noscript>

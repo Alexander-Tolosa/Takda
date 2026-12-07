@@ -2,8 +2,22 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Mon, Dec 7 (logo)
+
+- **Built:** new logo and favicon (a clock inside the map pin, black and white), with files and rules in `design/logo/`.
+- **Open:** Milestone 1 went in with the earlier logo. Theodore to confirm the change before the poster.
+
+## Mon, Dec 7 (landing page)
+
+- **Built:** a landing page at `/` with a map of Iloilo drawn from OpenStreetMap, live report pins, the longest wait and a scroll scene where the clock stops with proof. CSS only, no new package.
+- **Changed:** the live map moved from `/` to `/board`. At Demo Day, point the projector at `/board`.
+- **Decided:** the landing page keeps the app's light look (a dark version was tried and dropped). Its drawn pothole is labelled as an example, not a real report.
+
 ## Mon, Dec 7
 
+- **Built:** new look on `feat/maps-look`: black and white map product, floating panel, large plain-figure clock, solid status pins, Figtree. The earlier meter look stays on `new-design` (PR #22).
+- **Broke:** the desktop map briefly lost the emergency line during the rebuild; restored.
+- **Decided:** colour means status only. The Pause motion button is removed because nothing animates on its own except the digits.
 - **Built:** a full visual overhaul ("The Meter"): every report is a register whose wheels roll as it ages, and the live map is now the home page. New pieces: `Register` and `registerDom`, `ClockMap`, which creates the map once and updates pins by id, the `(map)` route group for `/` and `/board`, and `/about` for the old landing story. Barlow Condensed and Barlow Semi Condensed join Public Sans. Every screen is restyled. 188 tests, typecheck, lint and build pass.
 - **Broke, then fixed:** the board map was rebuilt on every 60 s refresh, losing pan and zoom. Acknowledged and Fixed pins were the same colour.
 - **Decided:** stats bars were removed, because a bar scaled to the longest row reads as a ranking. The meter is the look, never the wording: the copy still says clock, waiting and the three status words. A Pause motion button stops the rolling wheels and turning discs. Open: Theodore's OK on landing this so close to the feature freeze; Hiligaynon labels for the new keys.

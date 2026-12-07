@@ -113,8 +113,8 @@ export default async function StaffReportPage({
               )}
 
               {/* Passing a report on is the less common step, so it stays folded away. */}
-              <details className="border-t border-alu pt-4">
-                <summary className="flex min-h-11 items-center font-display text-xl font-bold uppercase tracking-[0.04em]">{t("action.referDetails")}</summary>
+              <details className="border-t border-line pt-4">
+                <summary className="flex min-h-11 items-center font-display text-xl font-bold">{t("action.referDetails")}</summary>
                 <div className="pt-3">
                   <ReferForm id={id} responder={report.responder} back="report" t={t} />
                 </div>

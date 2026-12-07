@@ -11,7 +11,7 @@ export function ElectricalWarning() {
     <div role="note" className="hazard-note">
       <TriangleAlert aria-hidden="true" size={28} />
       <div>
-        <p className="font-display text-xl font-bold uppercase tracking-wide">{t("report.warn.electrical.title")}</p>
+        <p className="font-display text-xl font-bold">{t("report.warn.electrical.title")}</p>
         <p>{t("report.warn.electrical.body")}</p>
       </div>
     </div>

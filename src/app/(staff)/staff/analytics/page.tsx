@@ -29,7 +29,7 @@ export default async function StaffAnalyticsPage() {
             <h2 id="by-category" className="text-2xl">{t("analytics.byCategory")}</h2>
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b-2 border-bakelite">
+                <tr className="border-b-2 border-ink">
                   <th scope="col" className="py-2 pr-3">{t("stats.col.category")}</th>
                   <th scope="col" className="py-2 pr-3 text-right">{t("analytics.col.open")}</th>
                   <th scope="col" className="py-2 pr-3 text-right">{t("analytics.col.fixed")}</th>
@@ -40,7 +40,7 @@ export default async function StaffAnalyticsPage() {
                 {rows.map((row) => {
                   const shown = describeDays(row.medianDays);
                   return (
-                    <tr key={row.category} className="border-b border-alu align-middle">
+                    <tr key={row.category} className="border-b border-line align-middle">
                       <th scope="row" className="py-3 pr-3 font-bold">
                         <span className="flex items-center gap-2">
                           <CategoryIcon category={row.category} />
