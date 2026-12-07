@@ -207,7 +207,7 @@ const en = {
   "done.none.board": "See open reports",
   "done.joinedStatus": "The report you joined is already {status}.",
 
-  "landing.title.a": "Report a problem in Iloilo City. Watch the clock.",
+  "landing.title.a": "Report a problem. Watch the clock.",
   "landing.title.b": "See it fixed.",
   "landing.lede": "Takda is a public clock for problems in Iloilo City, like potholes, broken streetlights and blocked drains. The clock starts when you report it. It stops only when staff close the report with before and after photos.",
   "landing.cta.board": "See open reports",
@@ -285,6 +285,7 @@ const en = {
   "landing.roles.office.title": "I work for an office",
   "landing.roles.office.body": "Barangay, city, electric or water. Sign in to see the reports your office holds.",
   "landing.badge": "Public response clock for Iloilo City",
+  "landing.city": "Iloilo City",
   "landing.how.step": "Step {n}",
   "landing.trust.lede": "Built so residents can trust what they see.",
   "landing.f.title": "Everything you need to report and follow a problem",
