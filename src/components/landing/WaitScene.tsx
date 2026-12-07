@@ -18,7 +18,7 @@ export function WaitScene({ report, t }: { report: BoardReport; t: T }) {
             <span className="lp-pin lp-pin-target" data-status={report.status} style={placeOnCity(report)}>
               <span className="lp-pin-tag">
                 {report.status === "acknowledged" ? <Eye size={14} /> : <Inbox size={14} />}
-                <Register report={report} size="row" />
+                <Register report={report} size="live" />
               </span>
             </span>
           </CityPlane>

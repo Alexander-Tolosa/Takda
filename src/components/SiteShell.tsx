@@ -36,9 +36,7 @@ export async function SiteShell({ variant, children }: { variant: ShellVariant; 
 
   return (
     <div className={isMap ? "shell-map" : undefined}>
-      {/* The demo notice, then the logo and menu. */}
       <header className="shrink-0 border-b border-line bg-surface text-ink">
-        <p className="bg-tint px-4 py-1 text-center text-xs font-medium leading-snug text-soft">{t("footer.demo")}</p>
         <div className={`flex items-center justify-between gap-3 py-1.5 ${isMap ? "px-4" : "mx-auto max-w-6xl px-4"}`}>
           <Link href="/" className="flex min-h-11 items-center gap-2 text-ink no-underline" aria-label={t("brand.name")}>
             <LogoMark />

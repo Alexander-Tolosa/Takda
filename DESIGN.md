@@ -70,6 +70,8 @@ A clock inside the map pin, in ink or white only, never a status colour. Files a
 
 `/` uses the same colours, type, cards and buttons as the board, with pins drawn like the board's. Its own parts: the city drawn from OpenStreetMap behind floating white cards, headings sized up for a first visit, and scroll scenes in `src/app/styles/landing.css`. The drawn pothole is always labelled as an example.
 
+The hero map is alive: the city comes into focus, the open reports land oldest first with a ripple on the street, then the map drifts slowly and each pin pulses on its own beat. The oldest waits carry a running clock with seconds (`live` register size), chosen so labels never overlap (`src/components/landing/labels.ts`). A Pause motion button in the hero card stops the drift and pulses; the clocks keep running. Under reduced motion everything rests.
+
 ## Do not
 
 - Black title bands, boxed digits, notched tags (the earlier "Meter" look).
