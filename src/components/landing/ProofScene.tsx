@@ -1,24 +1,27 @@
 // FEATURE: public-board | OWNER: Deghne | STATUS: built
+import Image from "next/image";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import type { T } from "@/lib/i18n/server";
 import { ReportStatus } from "@/lib/schemas/report";
-import { StreetArt } from "./StreetArt";
 
-// The peak of the page. As the visitor scrolls, an example clock climbs; the "after" picture wipes
-// across, the pothole is patched, and from there the clock no longer moves. All of it is CSS (landing.css),
+// The peak of the page. As the visitor scrolls, an example clock climbs; the "after" photo drops
+// on top of the "before" one like a print, and from there the clock no longer moves. All of it is CSS (landing.css),
 // and without scroll animation the scene rests on its finished state.
 export function ProofScene({ t }: { t: T }) {
   return (
     <section className="lp-scene lp-proof" aria-labelledby="lp-proof-title">
       <div className="lp-stage">
-        <div className="lp-pictures" aria-hidden="true">
-          <StreetArt fixed={false} />
-          <div className="lp-after">
-            <StreetArt fixed />
+        <div className="lp-pictures">
+          <div className="lp-prints">
+            <figure className="lp-photo lp-before">
+              <Image src="/landing/proof-before.jpg" alt={t("home.proof.beforeAlt")} fill sizes="(min-width: 64rem) 45vw, 80vw" />
+              <figcaption className="lp-picture-label">{t("home.proof.before")}</figcaption>
+            </figure>
+            <figure className="lp-photo lp-after">
+              <Image src="/landing/proof-after.jpg" alt={t("home.proof.afterAlt")} fill sizes="(min-width: 64rem) 45vw, 80vw" />
+              <figcaption className="lp-picture-label">{t("home.proof.after")}</figcaption>
+            </figure>
           </div>
-          <span className="lp-seam" />
-          <span className="lp-picture-label lp-picture-after">{t("home.proof.after")}</span>
-          <span className="lp-picture-label lp-picture-before">{t("home.proof.before")}</span>
         </div>
 
         <div className="lp-card lp-proof-copy">
