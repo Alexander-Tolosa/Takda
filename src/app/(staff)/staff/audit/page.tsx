@@ -21,7 +21,7 @@ export default async function StaffAuditPage({ searchParams }: { searchParams: P
   return (
     <div className="space-y-6">
       <header className="max-w-2xl">
-        <h1 className="text-4xl font-semibold md:text-5xl">{t("audit.title")}</h1>
+        <h1 className="text-(length:--text-h1)">{t("audit.title")}</h1>
         <p className="mt-2 text-lg text-soft">{t("audit.lede")}</p>
       </header>
 
@@ -64,7 +64,7 @@ export default async function StaffAuditPage({ searchParams }: { searchParams: P
       </p>
 
       {shown.length === 0 ? (
-        <p className="border-2 border-dashed border-ink p-8 text-center text-lg">{t("audit.empty")}</p>
+        <p className="panel p-8 text-center text-lg">{t("audit.empty")}</p>
       ) : (
         <ol className="ledger panel px-5">
           {shown.map((item) => (
@@ -73,7 +73,7 @@ export default async function StaffAuditPage({ searchParams }: { searchParams: P
                 {t(`activity.${item.kind}`, { category: t(`category.${item.category}`), barangay: item.barangay_name, other: item.other ? t(`responder.${item.other}`) : "" })}
               </p>
               {/* Public notes are staff text: plain text only, never HTML. */}
-              {item.public_note ? <p className="mt-1 border-2 border-cobalt bg-cobalt-tint px-3 py-1">{item.public_note}</p> : null}
+              {item.public_note ? <p className="mt-1 rounded-control bg-acknowledged-tint px-3 py-1">{item.public_note}</p> : null}
               <p className="text-sm text-soft">
                 <time dateTime={item.created_at}>{format.format(new Date(item.created_at))}</time>
                 {" · "}

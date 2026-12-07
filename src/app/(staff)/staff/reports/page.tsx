@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Download, Eye } from "lucide-react";
 import { ReferForm } from "@/components/ReferForm";
 import { ReportFilterForm } from "@/components/ReportFilterForm";
+import { Notice } from "@/components/Notice";
 import { ReportRow } from "@/components/ReportRow";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireStaff } from "@/lib/auth/staff";
@@ -54,7 +55,7 @@ export default async function StaffReportsPage({ searchParams }: { searchParams:
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
-          <h1 className="text-4xl font-semibold md:text-5xl">{t("reports.title")}</h1>
+          <h1 className="text-(length:--text-h1)">{t("reports.title")}</h1>
           <p className="mt-2 text-lg text-soft">{t("reports.lede")}</p>
         </div>
         {/* The export carries the same filters, so the file matches the list on screen. */}
@@ -65,9 +66,7 @@ export default async function StaffReportsPage({ searchParams }: { searchParams:
       </header>
 
       {flash ? (
-        <p role={flash.isError ? "alert" : "status"} className={`border-2 p-3 font-semibold ${flash.isError ? "border-brick bg-brick-tint" : "border-moss-deep bg-moss-tint"}`}>
-          {t(flash.key)}
-        </p>
+        <Notice tone={flash.isError ? "error" : "ok"}>{t(flash.key)}</Notice>
       ) : null}
 
       <nav aria-label={t("staff.tabs")}>
@@ -96,7 +95,7 @@ export default async function StaffReportsPage({ searchParams }: { searchParams:
       <p role="status" className="font-bold">{t(reports.length === 1 ? "filter.count.one" : "filter.count.other", { n: reports.length })}</p>
 
       {reports.length === 0 ? (
-        <p className="border-2 border-dashed border-ink p-8 text-center text-lg">{t(filtering ? "filter.none" : tab === "referred" ? "staff.empty.referred" : "staff.empty")}</p>
+        <p className="panel p-8 text-center text-lg">{t(filtering ? "filter.none" : tab === "referred" ? "staff.empty.referred" : "staff.empty")}</p>
       ) : (
         <>
           {/* The row forms carry h3s, so the list needs an h2 above them to keep the heading order. */}

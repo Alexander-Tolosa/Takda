@@ -1,7 +1,7 @@
 "use client";
 // FEATURE: report-filing | OWNER: Nizon | STATUS: built
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
-import { MapPinned, Send } from "lucide-react";
+import { Check, MapPinned, Send } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ElectricalWarning } from "@/components/ElectricalWarning";
 import { PhotoField } from "@/components/PhotoField";
@@ -72,16 +72,16 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
         const data = new FormData(event.currentTarget);
         startTransition(() => action(data));
       }}
-      className="space-y-8"
+      className="wo-form"
       noValidate
     >
       {errorList.length > 0 ? (
-        <div ref={summary} tabIndex={-1} role="alert" className="border-2 border-brick bg-brick-tint p-4">
+        <div ref={summary} tabIndex={-1} role="alert" className="m-4 rounded-[var(--radius-housing)] border-2 border-brick bg-brick-tint p-4">
           <p className="font-bold">{t("report.errors.title")}</p>
           <ul className="mt-1 list-disc pl-5">
             {errorList.map(([field, key]) => (
               <li key={field}>
-                <a href={`#${TARGET[field]}`} className="inline-flex min-h-11 items-center text-ink">
+                <a href={`#${TARGET[field]}`} className="inline-flex min-h-11 items-center text-bakelite">
                   {t(key)}
                 </a>
               </li>
@@ -90,16 +90,17 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
         </div>
       ) : null}
 
-      <fieldset id="f-category" tabIndex={-1} className="space-y-3">
-        <legend className="font-display text-2xl font-semibold"><span className="block font-body text-sm font-bold text-soft">{t("report.stepOf", { n: 1 })}</span>{t("report.step1")}</legend>
-        <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-invalid={Boolean(errors.category)}>
+      <fieldset id="f-category" tabIndex={-1} className="wo-section">
+        <legend className="wo-legend">
+          <span className="wo-plate">
+            <span className="wo-step" aria-hidden="true">1</span>
+            {t("report.step1")}
+            <span className="wo-stepof sr-only">{t("report.stepOf", { n: 1 })}</span>
+          </span>
+        </legend>
+        <div className="wo-tiles" role="radiogroup" aria-invalid={Boolean(errors.category)}>
           {ReportCategory.options.map((value) => (
-            <label
-              key={value}
-              className={`flex min-h-16 cursor-pointer items-center gap-3 rounded-[var(--radius-card)] px-3.5 py-3 last:col-span-2 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cobalt ${
-                category === value ? "border-[3px] border-cobalt bg-cobalt-tint" : "border-[1.5px] border-rule bg-paper"
-              }`}
-            >
+            <label key={value} className="wo-tile" data-selected={category === value}>
               <input
                 type="radio"
                 name="category"
@@ -111,14 +112,14 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
                 }}
                 className="sr-only"
               />
-              <span className="text-cobalt">
-                <CategoryIcon category={value} size={24} />
-              </span>
-              <span>
-                <span className="block font-display font-semibold leading-tight">{t(`category.${value}`)}</span>
+              <CategoryIcon category={value} size={24} />
+              <span className="wo-tile-name">
+                {t(`category.${value}`)}
                 {/* The hint stays for screen readers; sighted users get the name and the icon. */}
                 <span className="sr-only">{t(`category.${value}.hint`)}</span>
               </span>
+              {/* The chosen tile is not told by colour alone: it also shows a check. */}
+              {category === value ? <Check aria-hidden="true" size={20} /> : null}
             </label>
           ))}
         </div>
@@ -129,8 +130,14 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
         ) : null}
       </fieldset>
 
-      <fieldset className="space-y-3">
-        <legend className="font-display text-2xl font-semibold"><span className="block font-body text-sm font-bold text-soft">{t("report.stepOf", { n: 2 })}</span>{t("report.step2")}</legend>
+      <fieldset className="wo-section">
+        <legend className="wo-legend">
+          <span className="wo-plate">
+            <span className="wo-step" aria-hidden="true">2</span>
+            {t("report.step2")}
+            <span className="wo-stepof sr-only">{t("report.stepOf", { n: 2 })}</span>
+          </span>
+        </legend>
         <div>
           <label htmlFor="barangayId" className="label">
             {t("report.barangay")} <span className="font-normal text-soft">({t("report.required")})</span>
@@ -158,7 +165,7 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
           {errors.barangayId ? <p className="error-text">{t(errors.barangayId)}</p> : null}
         </div>
 
-        <div id="f-pin" tabIndex={-1} className="space-y-3">
+        <div id="f-pin" tabIndex={-1} className="grid gap-3">
           <p className="help">{t("report.map.help")}</p>
           {chosenBarangay ? (
             // A way to place the pin without a map tap, for keyboards, screen readers and a denied GPS.
@@ -191,8 +198,14 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
         {errors.pin ? <p className="error-text">{t(errors.pin)}</p> : null}
       </fieldset>
 
-      <fieldset id="f-photo" tabIndex={-1} className="space-y-3">
-        <legend className="font-display text-2xl font-semibold"><span className="block font-body text-sm font-bold text-soft">{t("report.stepOf", { n: 3 })}</span>{t("report.step3")}</legend>
+      <fieldset id="f-photo" tabIndex={-1} className="wo-section">
+        <legend className="wo-legend">
+          <span className="wo-plate">
+            <span className="wo-step" aria-hidden="true">3</span>
+            {t("report.step3")}
+            <span className="wo-stepof sr-only">{t("report.stepOf", { n: 3 })}</span>
+          </span>
+        </legend>
         <PhotoField
           name="photo"
           label={t("report.photo.take")}
@@ -207,8 +220,14 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
         />
       </fieldset>
 
-      <fieldset className="space-y-3">
-        <legend className="font-display text-2xl font-semibold"><span className="block font-body text-sm font-bold text-soft">{t("report.stepOf", { n: 4 })}</span>{t("report.step4")}</legend>
+      <fieldset className="wo-section">
+        <legend className="wo-legend">
+          <span className="wo-plate">
+            <span className="wo-step" aria-hidden="true">4</span>
+            {t("report.step4")}
+            <span className="wo-stepof sr-only">{t("report.stepOf", { n: 4 })}</span>
+          </span>
+        </legend>
         <label htmlFor="note" className="label">
           {t("report.note.label")}
         </label>
@@ -233,15 +252,17 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
       </fieldset>
 
       {errors.form ? (
-        <p role="alert" className="error-text">
+        <p role="alert" className="error-text mx-4 mb-3">
           {t(errors.form)}
         </p>
       ) : null}
 
-      <button type="submit" disabled={pending} className="btn btn-primary w-full sm:w-auto">
-        <Send aria-hidden="true" size={20} />
-        {pending ? t("report.submitting") : t("report.submit")}
-      </button>
+      <div className="wo-foot">
+        <button type="submit" disabled={pending} className="btn btn-primary w-full sm:w-auto sm:justify-self-start">
+          <Send aria-hidden="true" size={20} />
+          {pending ? t("report.submitting") : t("report.submit")}
+        </button>
+      </div>
     </form>
   );
 }

@@ -17,19 +17,19 @@ export default async function StaffAnalyticsPage() {
   return (
     <div className="space-y-8">
       <header className="max-w-2xl">
-        <h1 className="text-4xl font-semibold md:text-5xl">{t("analytics.title")}</h1>
+        <h1 className="text-(length:--text-h1)">{t("analytics.title")}</h1>
         <p className="mt-2 text-lg text-soft">{t("analytics.lede")}</p>
       </header>
 
       {rows.length === 0 ? (
-        <p className="border-2 border-dashed border-ink p-8 text-center text-lg">{t("analytics.empty")}</p>
+        <p className="panel p-8 text-center text-lg">{t("analytics.empty")}</p>
       ) : (
         <>
           <section aria-labelledby="by-category" className="panel space-y-3 p-5">
-            <h2 id="by-category" className="text-2xl font-semibold">{t("analytics.byCategory")}</h2>
+            <h2 id="by-category" className="text-2xl">{t("analytics.byCategory")}</h2>
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b-2 border-ink">
+                <tr className="border-b-2 border-bakelite">
                   <th scope="col" className="py-2 pr-3">{t("stats.col.category")}</th>
                   <th scope="col" className="py-2 pr-3 text-right">{t("analytics.col.open")}</th>
                   <th scope="col" className="py-2 pr-3 text-right">{t("analytics.col.fixed")}</th>
@@ -40,7 +40,7 @@ export default async function StaffAnalyticsPage() {
                 {rows.map((row) => {
                   const shown = describeDays(row.medianDays);
                   return (
-                    <tr key={row.category} className="border-b border-rule align-middle">
+                    <tr key={row.category} className="border-b border-alu align-middle">
                       <th scope="row" className="py-3 pr-3 font-bold">
                         <span className="flex items-center gap-2">
                           <CategoryIcon category={row.category} />
@@ -55,8 +55,8 @@ export default async function StaffAnalyticsPage() {
                           <span className="clock-digits whitespace-nowrap text-xl sm:w-28">
                             {shown.unit === "hours" ? t(shown.n === 1 ? "stats.hour" : "stats.hours", { n: shown.n }) : t("stats.days", { n: shown.n })}
                           </span>
-                          <div className="h-3 w-full bg-cobalt-tint sm:flex-1" aria-hidden="true">
-                            <div className="h-full bg-cobalt" style={{ width: `${(row.medianDays / longest) * 100}%` }} />
+                          <div className="h-3 w-full bg-acknowledged-tint sm:flex-1" aria-hidden="true">
+                            <div className="h-full bg-acknowledged" style={{ width: `${(row.medianDays / longest) * 100}%` }} />
                           </div>
                         </div>
                       </td>
@@ -68,13 +68,13 @@ export default async function StaffAnalyticsPage() {
           </section>
 
           <section aria-labelledby="weekly" className="panel space-y-3 p-5">
-            <h2 id="weekly" className="text-2xl font-semibold">{t("analytics.weekly")}</h2>
+            <h2 id="weekly" className="text-2xl">{t("analytics.weekly")}</h2>
             <WeeklyChart weeks={weeks} t={t} />
           </section>
         </>
       )}
 
-      <p className="max-w-2xl border-2 border-ink bg-paper px-3 py-2">{t("analytics.note")}</p>
+      <p className="panel max-w-2xl px-3 py-2">{t("analytics.note")}</p>
     </div>
   );
 }

@@ -48,7 +48,7 @@ The screens and the database rules are both built but NOT connected.
 - The rules exist three times: SQL (supabase/migrations), TypeScript (src/lib/rules, src/lib/schemas) and the demo store. Change them together. tests/db/parity.test.ts checks only the enums and default responders.
 - Duplicate merging and the spam limit exist only in the demo store. supabase/drafts/ holds notes and is never applied.
 - Writes go through server actions: Zod, then rules, then store. Staff actions share act() in src/app/(staff)/staff/act.ts, which redirects with a short flash code mapped to a dictionary key.
-- Route groups pick a shell (src/components/SiteShell.tsx): (landing) is /, (auth) is /signin, (public) is /board, /report, /reports/[id] and /stats, (staff) is /staff and /staff/activity, (resident) is /me. /staff/login redirects to /signin.
+- Route groups pick a shell (src/components/SiteShell.tsx): (map) is / and /board (the full-bleed live clock map), (auth) is /signin, (public) is /about, /report, /reports/[id], /stats and /me, (staff) is /staff and its sub-pages (reports, map, analytics, audit). /staff/login redirects to /signin and /staff/activity to /staff/audit.
 - The demo has a resident sign-in whose /me page lists reports filed from the same device hash. Whether it fits the "no citizen accounts" scope rule is an open decision for Theodore.
 - New report columns: add them to guard_report_update() if they must not change after filing, and append them at the END of the public_reports view.
 - tests/db/harness.ts stubs the parts of Supabase the migrations use. A migration that needs more must extend the stub.

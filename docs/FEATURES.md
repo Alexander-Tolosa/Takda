@@ -60,7 +60,11 @@ The database calculates the age. The browser adds only the time since it fetched
 
 - [Clock rules](../src/lib/rules/clock.ts), with [tests](../src/lib/rules/clock.test.ts)
 - `age_seconds` in the [schema migration](../supabase/migrations/20261201000000_schema.sql), with [tests](../tests/db/clock.test.ts)
-- [Clock component](../src/components/LiveClock.tsx)
+- [Clock component](../src/components/LiveClock.tsx), drawn as a Register
+- [Register](../src/components/register/Register.tsx): the wheel-window clock, with its [wheel model](../src/components/register/registerModel.ts) and [tests](../src/components/register/registerModel.test.ts)
+- [Shared 1 second timer](../src/components/register/tickStore.ts) and the [plain-DOM register for map pins](../src/components/register/registerDom.ts)
+- [Pause motion button](../src/components/register/MotionToggle.tsx): stops the roll and the disc, digits keep counting
+- [Readout](../src/components/Readout.tsx) and [readout strip](../src/components/ReadoutStrip.tsx): the same wheel windows as a still reading, for stats and counts
 
 ## Report filing `report-filing`
 
@@ -91,7 +95,7 @@ a warning; the resident is never blocked.
 
 ## Public board `public-board`
 
-- Landing page at `/`: [page](../src/app/%28landing%29/page.tsx). Landing, sign-in, public pages and dashboards each use their own shell, so the public menu never appears on the landing page: [shell](../src/components/SiteShell.tsx), layouts for [landing](../src/app/%28landing%29/layout.tsx), [auth](../src/app/%28auth%29/layout.tsx), [public](../src/app/%28public%29/layout.tsx) and [staff](../src/app/%28staff%29/layout.tsx). Board at `/board`: [page](../src/app/%28public%29/board/page.tsx), [row](../src/components/ReportRow.tsx), [map](../src/components/ReportMap.tsx), [status stamp](../src/components/StatusStamp.tsx), [category icon](../src/components/CategoryIcon.tsx), [bottom nav](../src/components/BottomNav.tsx), [not found](../src/app/not-found.tsx), [auto refresh](../src/components/AutoRefresh.tsx)
+- Home at `/` is the live clock map; `/board` is the same screen with the list open, and `/board?view=list` is the plain list without the map. Both read the board through one server loader and share the full-bleed map shell: [home](../src/app/%28map%29/page.tsx), [board](../src/app/%28map%29/board/page.tsx), [map layout](../src/app/%28map%29/layout.tsx), [loader](../src/components/map/MapScreen.tsx), [app shell](../src/components/map/MapApp.tsx), [clock map](../src/components/map/ClockMap.tsx), [pin](../src/components/map/pinDom.ts), [pin type](../src/components/map/mapTypes.ts), [report card](../src/components/map/ReportCard.tsx), [counters](../src/components/map/StatusCounters.tsx), [list row](../src/components/map/MapRow.tsx), [small map](../src/components/ReportMap.tsx), [barangay filter](../src/components/BarangayFilter.tsx). The story page lives at `/about`: [page](../src/app/%28public%29/about/page.tsx). Sign-in, public pages and dashboards each use their own shell: [shell](../src/components/SiteShell.tsx), [logo](../src/components/Logo.tsx), layouts for [auth](../src/app/%28auth%29/layout.tsx), [public](../src/app/%28public%29/layout.tsx) and [staff](../src/app/%28staff%29/layout.tsx). Also: [row](../src/components/ReportRow.tsx), [status stamp](../src/components/StatusStamp.tsx), [category icon](../src/components/CategoryIcon.tsx), [bottom nav](../src/components/BottomNav.tsx), [not found](../src/app/not-found.tsx), [not found body](../src/components/NotFoundMessage.tsx), [public not found](../src/app/%28public%29/not-found.tsx), [staff not found](../src/app/%28staff%29/not-found.tsx), [auto refresh](../src/components/AutoRefresh.tsx)
 - [Data](../src/lib/data/publicReports.ts)
 - Open: live updates need a design. The public cannot read the `reports` table, so a Realtime subscription to it delivers nothing. Until then the board re-reads itself every minute.
 
@@ -128,6 +132,7 @@ Acknowledge, pass on, and close with proof.
 - Screen at `/staff`: [page](../src/app/%28staff%29/staff/page.tsx), [report](../src/app/%28staff%29/staff/reports/%5Bid%5D/page.tsx), [close form](../src/app/%28staff%29/staff/reports/%5Bid%5D/CloseForm.tsx), [shared action helper](../src/app/%28staff%29/staff/act.ts), [submit button](../src/components/SubmitButton.tsx)
 - [Data](../src/lib/data/staffReports.ts), [error codes](../src/lib/data/staffErrors.ts), [actions](../src/app/%28staff%29/staff/actions.ts)
 - Database functions `acknowledge_report` and `close_report` are built.
+- [Message slip](../src/components/Notice.tsx) for flash messages and location warnings (never blocks).
 - Each dashboard row has the same folded referral form as the report page: [refer form](../src/components/ReferForm.tsx).
 - Frame: a full-height sidebar with the logo, three groups and who you are, plus a top bar with breadcrumb, search and the waiting count ([shell](../src/components/DashboardShell.tsx)). CSV export of the office's reports with the list filters: [route](../src/app/%28staff%29/staff/export/route.ts), [CSV rules](../src/lib/rules/csv.ts).
 - Layout: a sidebar in three groups (Work, Insights, Records) with a count badge on Reports ([nav](../src/components/DashboardNav.tsx)), and a breadcrumb above each page ([crumbs](../src/components/DashboardCrumbs.tsx)). The overview shows a weekly chart ([chart](../src/components/WeeklyChart.tsx)) and open reports by category ([bars](../src/components/CategoryBars.tsx)).

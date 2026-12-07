@@ -19,7 +19,7 @@ export function ReferForm({
   t: T;
 }) {
   return (
-    <form action={referReport} className="space-y-3">
+    <form action={referReport} className="space-y-3 rounded-housing border border-alu bg-wheel p-3">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="back" value={back} />
       <h3 className="sr-only">{t("action.refer.title")}</h3>

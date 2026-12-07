@@ -20,13 +20,13 @@ export default async function StaffMapPage({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-6">
       <header className="max-w-2xl">
-        <h1 className="text-4xl font-semibold md:text-5xl">{t("map.title")}</h1>
+        <h1 className="text-(length:--text-h1)">{t("map.title")}</h1>
         <p className="mt-2 text-lg text-soft">{t("map.lede")}</p>
       </header>
       <ReportFilterForm t={t} filters={filters} barangays={barangays} keep={{}} action="/staff/map" clearHref="/staff/map" />
       <p role="status" className="font-bold">{t(shown.length === 1 ? "filter.count.one" : "filter.count.other", { n: shown.length })}</p>
       {shown.length === 0 ? (
-        <p className="border-2 border-dashed border-ink p-8 text-center text-lg">{t("map.empty")}</p>
+        <p className="panel p-8 text-center text-lg">{t("dash.map.empty")}</p>
       ) : (
         <ReportMap
           key={shown.map((r) => r.id).join()}
@@ -37,6 +37,7 @@ export default async function StaffMapPage({ searchParams }: { searchParams: Pro
             status: report.status,
             title: `${t(`category.${report.category}`)}, ${report.barangay_name}`,
             href: `/staff/reports/${report.id}`,
+            age_seconds: report.age_seconds,
           }))}
         />
       )}

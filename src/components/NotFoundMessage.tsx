@@ -1,4 +1,6 @@
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 import Link from "next/link";
+import { Readout } from "@/components/Readout";
 import { getT } from "@/lib/i18n/server";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 
@@ -7,8 +9,10 @@ import type { DictionaryKey } from "@/lib/i18n/dictionary";
 export async function NotFoundMessage({ href, label }: { href: string; label: DictionaryKey }) {
   const { t } = await getT();
   return (
-    <div className="mx-auto max-w-xl space-y-4 py-8">
-      <h1 className="text-4xl font-semibold">{t("notfound.title")}</h1>
+    <div className="mx-auto max-w-xl space-y-5 py-8">
+      {/* A register stuck at zero, with its disc standing still: nothing is counting here. */}
+      <Readout groups={[{ value: 0, digits: 2, unit: t("clock.d") }, { value: 0, digits: 2, unit: t("clock.h") }]} disc spoken="" />
+      <h1 className="text-(length:--text-h1)">{t("notfound.title")}</h1>
       <p className="text-lg text-soft">{t("detail.notFound")}</p>
       <Link href={href} className="btn btn-primary">
         {t(label)}

@@ -449,6 +449,6 @@ Team **Lrak 5.2**
 - [Zod](https://github.com/colinhacks/zod), MIT License.
 - [PostGIS](https://postgis.net/), GNU GPL v2.
 - Icons: [Lucide](https://lucide.dev/), ISC License.
-- Fonts: [Lexend](https://fonts.google.com/specimen/Lexend) and [Public Sans](https://fonts.google.com/specimen/Public+Sans), SIL Open Font License.
+- Fonts: [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed), [Barlow Semi Condensed](https://fonts.google.com/specimen/Barlow+Semi+Condensed) and [Public Sans](https://fonts.google.com/specimen/Public+Sans), SIL Open Font License.
 
 Built for **Code 99: CSS Hackathon 2027**, Iloilo City.

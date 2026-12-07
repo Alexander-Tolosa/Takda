@@ -9,7 +9,7 @@ import { SubmitButton } from "./SubmitButton";
 export function StillBroken({ reportId, count, state, justFlagged, t }: { reportId: string; count: number; state: FlagState; justFlagged: boolean; t: T }) {
   return (
     <section aria-labelledby="still-broken" className="space-y-2">
-      <h2 id="still-broken" className="text-xl font-semibold">
+      <h2 id="still-broken" className="rd-h2">
         {t("detail.stillBroken.heading")}
       </h2>
       <p role="status">{count > 0 ? t("detail.stillBroken.count", { n: count }) : t("detail.stillBroken.none")}</p>
@@ -17,7 +17,7 @@ export function StillBroken({ reportId, count, state, justFlagged, t }: { report
         <form action={submitStillBroken} className="space-y-2">
           <p className="max-w-prose text-soft">{t("detail.stillBroken.help")}</p>
           <input type="hidden" name="reportId" value={reportId} />
-          <SubmitButton pendingLabel={t("detail.stillBroken.pending")} className="min-h-11 border-2 border-ink bg-paper px-4 font-bold">
+          <SubmitButton pendingLabel={t("detail.stillBroken.pending")} className="btn btn-quiet">
             {t("detail.stillBroken.button")}
           </SubmitButton>
         </form>

@@ -1,0 +1,507 @@
+/* Area stylesheet: the report form, report detail and "report filed" screens (report-filing). Imported into the components layer, so utilities still win. */
+
+/* ---------- Report detail: the clock face ---------- */
+
+.rd {
+  /* Sized from the face's own width (container units), so the register fits at 320 px and in a column. */
+  --reg-size: min(10.5cqi, 4.75rem);
+  display: grid;
+  gap: 1.5rem;
+}
+.rd-cols {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+.rd-col {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+@media (min-width: 64rem) {
+  .rd-cols {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 2rem;
+  }
+}
+
+/* The clock card: a bakelite nameplate band over a white face that holds the big register. */
+.rd-clock {
+  overflow: hidden;
+}
+.rd-plate {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 1rem;
+  background: var(--color-bakelite);
+  color: var(--color-wheel);
+  font-size: var(--text-h2);
+  --focus: var(--color-wheel);
+}
+.rd-face-wrap {
+  container-type: inline-size;
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 1.25rem 1rem 1.25rem;
+}
+.rd-caption {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-soft);
+}
+/* The seal sits over the lower edge of the register, like a tag crimped onto the case. */
+.rd-face {
+  position: relative;
+  max-width: 100%;
+  padding-bottom: 1.5rem;
+}
+.rd-seal {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0;
+  filter: drop-shadow(0 3px 5px rgb(21 24 23 / 0.28));
+}
+.rd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  color: var(--color-soft);
+  font-size: 1rem;
+}
+.rd-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.rd-closed {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-housing);
+  border: 1px solid var(--color-fixed);
+  background: var(--color-fixed-tint);
+  color: var(--color-bakelite);
+  font-weight: 600;
+}
+
+/* Electrical hazard: brick, with its icon and words, right under the clock. */
+.hazard-note {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--radius-housing);
+  border: 2px solid var(--color-brick);
+  background: var(--color-brick-tint);
+  color: var(--color-bakelite);
+}
+.hazard-note svg {
+  flex: none;
+  margin-top: 0.125rem;
+  color: var(--color-brick);
+}
+
+/* Section headings on the detail page and the form are small nameplates. */
+.rd-h2 {
+  margin-bottom: 0.625rem;
+  font-size: var(--text-nameplate);
+  letter-spacing: 0.06em;
+}
+
+/* Seal panel: before and after side by side from 40rem, stacked on a phone. */
+.proof {
+  display: grid;
+  gap: 0.75rem;
+}
+.proof-slots {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 40rem) {
+  .proof-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.proof-slot {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-housing);
+  border: 1px solid var(--color-bakelite);
+  background: var(--color-wheel);
+}
+.proof-label {
+  padding: 0.25rem 0.75rem;
+  background: var(--color-bakelite);
+  color: var(--color-wheel);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.proof-frame {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  overflow: hidden;
+  background: var(--color-steel-2);
+}
+.proof-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.proof-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  aspect-ratio: 4 / 3;
+  padding: 1rem;
+  text-align: center;
+  color: var(--color-soft);
+  background: var(--color-steel);
+}
+
+/* Timeline: a ruled reading card. Times are digits, status events carry their icon and word. */
+.tl {
+  overflow: hidden;
+}
+.tl > li {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+@media (max-width: 22.5rem) {
+  .tl > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+.tl-time {
+  display: grid;
+  align-content: start;
+  font-family: var(--font-digits);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-soft);
+}
+.tl-time span:first-child {
+  color: var(--color-bakelite);
+}
+.tl-what {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+.tl-what svg {
+  flex: none;
+}
+.tl-note {
+  margin-top: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-wheel);
+  background: var(--color-steel);
+  color: var(--color-bakelite);
+  overflow-wrap: anywhere;
+}
+
+/* Motion is opt-in and can be paused with the header's Pause motion button. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="paused"]) .rd-seal {
+    animation: seal-clunk 240ms cubic-bezier(0.3, 1.5, 0.5, 1) 180ms backwards;
+  }
+  html:not([data-motion="paused"]) .done-housing {
+    animation: housing-clunk 360ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+  html:not([data-motion="paused"]) .done-seal {
+    animation: seal-clunk 240ms cubic-bezier(0.3, 1.5, 0.5, 1) 380ms backwards;
+  }
+}
+@keyframes seal-clunk {
+  from {
+    transform: translateY(-1rem) rotate(-6deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes housing-clunk {
+  from {
+    transform: translateY(-2rem);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* ---------- Report form: a work order ---------- */
+
+.wo {
+  overflow: hidden;
+}
+.wo-form {
+  display: grid;
+}
+.wo-section {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 1.25rem;
+  border: 0;
+}
+.wo-section + .wo-section {
+  border-top: 1px solid var(--color-alu);
+}
+.wo-section > :not(legend) {
+  min-width: 0;
+  margin-inline: 1rem;
+}
+.wo-legend {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+/* The section plate: a bakelite band with the step number in a wheel window. */
+.wo-plate {
+  display: flex;
+  /* No wrap: a long title wraps beside its number instead of dropping below it. */
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-bakelite);
+  color: var(--color-wheel);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.wo-step {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 2rem;
+  border-radius: var(--radius-wheel);
+  background: var(--color-wheel);
+  color: var(--color-bakelite);
+  font-family: var(--font-digits);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
+  letter-spacing: 0;
+}
+.wo-stepof {
+  margin-inline-start: auto;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--color-alu);
+}
+.wo-foot {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem;
+  border-top: 4px solid var(--color-bakelite);
+}
+
+/* Category tiles: big targets. Chosen = bakelite housing with wheel text and a check. */
+.wo-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.wo-tiles > :last-child {
+  grid-column: 1 / -1;
+}
+@media (min-width: 40rem) {
+  .wo-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.wo-tile {
+  display: flex;
+  min-height: 4rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-housing);
+  border: 1px solid var(--color-bakelite);
+  background: var(--color-wheel);
+  color: var(--color-bakelite);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+/* On the narrowest phones the icon sits above the name, so long names like Streetlight keep whole
+   words instead of breaking mid-word. */
+@media (max-width: 22.5rem) {
+  .wo-tile {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.375rem;
+    font-size: 1rem;
+  }
+}
+.wo-tile:hover {
+  background: var(--color-steel);
+}
+.wo-tile:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.wo-tile[data-selected="true"] {
+  background: var(--color-bakelite);
+  color: var(--color-wheel);
+  box-shadow: inset 0 0 0 1px var(--color-bakelite), inset 0 0 0 2px var(--color-alu);
+}
+.wo-tile-name {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: break-word;
+}
+
+/* ---------- Pin picker ---------- */
+
+.pp-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-housing);
+  border: 2px solid var(--color-bakelite);
+  background: var(--color-wheel);
+}
+.pp-invalid {
+  border-color: var(--color-brick);
+}
+.pp-frame .leaflet-container {
+  cursor: crosshair;
+}
+/* A reticle at the centre of the map until a pin is placed. It ignores pointers, so taps pass through. */
+.pp-reticle {
+  position: absolute;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.pp-reticle::before,
+.pp-reticle::after {
+  content: "";
+  position: absolute;
+  background: var(--color-bakelite);
+  box-shadow: 0 0 0 1px var(--color-wheel);
+}
+.pp-reticle::before {
+  width: 2px;
+  height: 2rem;
+}
+.pp-reticle::after {
+  width: 2rem;
+  height: 2px;
+}
+/* The placed pin: a small register (disc, 0d) on a short stem, in the Received seal colour. */
+.pp-pin {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+}
+.pp-pin .reg {
+  font-size: 1.375rem;
+  box-shadow: inset 0 -0.18em 0 var(--color-received), var(--shadow-lift);
+}
+.pp-stem {
+  width: 2px;
+  height: 0.75rem;
+  background: var(--color-bakelite);
+}
+.pp-stem::after {
+  content: "";
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0 0 -0.1875rem;
+  border-radius: 9999px;
+  background: var(--color-received);
+  box-shadow: 0 0 0 2px var(--color-bakelite);
+}
+
+/* ---------- Report filed ---------- */
+
+.done {
+  --reg-size: min(10.5cqi, 4.75rem);
+  display: grid;
+  gap: 1.5rem;
+  max-width: 40rem;
+  margin-inline: auto;
+}
+.done-housing {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem 1.5rem;
+  border-radius: var(--radius-housing);
+  border: 1px solid var(--color-alu);
+  background: var(--color-wheel);
+  box-shadow: var(--shadow-lift);
+}
+.done-seal {
+  margin-top: 0.25rem;
+}
+.done-steps {
+  counter-reset: step;
+  display: grid;
+}
+.done-steps > li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+.done-steps > li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 2rem;
+  border-radius: var(--radius-wheel);
+  background: var(--color-bakelite);
+  color: var(--color-wheel);
+  font-family: var(--font-digits);
+  font-weight: 700;
+}
+
+/* A full-width control that is also inset by the section margin would overflow; let the grid size it. */
+.wo-section > .field {
+  width: auto;
+}

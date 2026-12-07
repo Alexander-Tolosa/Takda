@@ -14,5 +14,8 @@ supabase/.temp/
 .impeccable/critique/
 .impeccable/doc.txt
 
-# graphify output
+# graphify knowledge graph output (generated per machine, rebuilt on demand).
 graphify-out/
+
+# Screenshots from design review rounds (large, regenerated on demand).
+.impeccable/review/

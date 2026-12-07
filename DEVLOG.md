@@ -2,6 +2,12 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Mon, Dec 7
+
+- **Built:** a full visual overhaul ("The Meter"): every report is a register whose wheels roll as it ages, and the live map is now the home page. New pieces: `Register` and `registerDom`, `ClockMap`, which creates the map once and updates pins by id, the `(map)` route group for `/` and `/board`, and `/about` for the old landing story. Barlow Condensed and Barlow Semi Condensed join Public Sans. Every screen is restyled. 188 tests, typecheck, lint and build pass.
+- **Broke, then fixed:** the board map was rebuilt on every 60 s refresh, losing pan and zoom. Acknowledged and Fixed pins were the same colour.
+- **Decided:** stats bars were removed, because a bar scaled to the longest row reads as a ranking. The meter is the look, never the wording: the copy still says clock, waiting and the three status words. A Pause motion button stops the rolling wheels and turning discs. Open: Theodore's OK on landing this so close to the feature freeze; Hiligaynon labels for the new keys.
+
 ## Sat, Dec 5
 
 - **Built:** a calmer pass on the board, category picker, stats and staff dashboard, from the design canvas. Rows show the category, a text-only status chip, the place and the clock, with "Held by" only when it is not the barangay. The category picker is two columns, icon and name. Stats are one ledger row per category. The staff dashboard has two big numbers and one weekly line, and Acknowledge and Pass on share a row.

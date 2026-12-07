@@ -1,0 +1,232 @@
+/* Area stylesheet: the staff dashboard, activity and report-handling screens (staff-dashboard), plus stats, resident, sign-in and system pages. Imported into the components layer, so utilities still win. */
+
+/* Readouts: registers that show a figure and do not run. Sizes sit on top of the shared .reg. */
+.readout-lg {
+  font-size: 1.625rem;
+}
+@media (min-width: 40rem) {
+  .readout-lg {
+    font-size: 2rem;
+  }
+}
+.readout-sm {
+  font-size: 1.125rem;
+}
+/* The decimal point between two wheels: sits on the baseline, white on the bakelite case. */
+.reg-point {
+  align-self: flex-end;
+  padding: 0 0.04em 0.12em;
+  line-height: 1;
+  color: var(--color-wheel);
+}
+
+/* A strip of counts: wheel readouts over stamped labels, cells divided by 1 px aluminium lines
+   (the gap shows the strip's own aluminium background). */
+.readout-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--color-alu);
+  border-radius: var(--radius-housing);
+  background: var(--color-alu);
+}
+@media (min-width: 40rem) {
+  .readout-strip[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.readout-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  background: var(--color-wheel);
+  padding: 0.75rem 1rem;
+}
+/* The label is first in the markup (so it reads first), but the wheels sit on top. */
+.readout-cell dd {
+  order: -1;
+  margin: 0;
+}
+.readout-label {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: var(--color-soft);
+}
+
+/* A hard-edged selector: a steel channel with one bakelite housing slid into the chosen slot. */
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  width: 100%;
+  border: 1px solid var(--color-bakelite);
+  border-radius: var(--radius-control);
+  background: var(--color-steel-2);
+  padding: 3px;
+}
+@media (min-width: 40rem) {
+  .seg {
+    width: fit-content;
+  }
+}
+.seg > li {
+  display: flex;
+  flex: 1 1 auto;
+}
+.seg-item {
+  display: inline-flex;
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.25rem 1rem;
+  border-radius: var(--radius-wheel);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--color-bakelite);
+}
+.seg-item:hover {
+  background: var(--color-steel);
+}
+.seg-item[aria-current] {
+  background: var(--color-bakelite);
+  color: var(--color-wheel);
+  box-shadow: inset 0 0 0 1px var(--color-bakelite), inset 0 0 0 2px var(--color-alu);
+}
+
+/* Message slips: flash messages and warnings. */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border: 1px solid var(--color-bakelite);
+  border-radius: var(--radius-control);
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  color: var(--color-bakelite);
+}
+.notice > svg {
+  flex: none;
+  margin-top: 0.125rem;
+}
+.notice-warn {
+  background: var(--color-received-tint);
+}
+.notice-info {
+  border-color: var(--color-soft);
+  background: var(--color-wheel);
+  font-weight: 400;
+}
+.notice-ok {
+  border-color: var(--color-fixed);
+  background: var(--color-fixed-tint);
+}
+.notice-ok > svg {
+  color: var(--color-fixed);
+}
+.notice-error {
+  border: 2px solid var(--color-brick);
+  background: var(--color-brick-tint);
+}
+.notice-error > svg {
+  color: var(--color-brick);
+}
+
+/* The way back on staff pages: a stamped nameplate link, 44 px tall. */
+.back-link {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* A time in the digit face, for the activity ledger. */
+.ledger-time {
+  font-family: var(--font-digits);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--color-soft);
+}
+
+/* A whole demo account is one button: name and holder on the left, a bakelite "Use" key on the right. */
+.choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.75rem;
+  text-align: start;
+  background: var(--color-wheel);
+  color: var(--color-bakelite);
+}
+.choice:hover:not(:disabled) {
+  background: var(--color-steel);
+}
+.choice:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.choice:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.choice:focus-visible {
+  outline-offset: -3px;
+}
+.choice-key {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--color-bakelite);
+  color: var(--color-wheel);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.choice:hover:not(:disabled) .choice-key {
+  background: var(--color-bakelite-2);
+}
+
+/* Stats: every housing is the same width, sized for the widest reading ("10 HOURS"), and the column
+   is right-aligned, so the edges line up down the page. */
+.stats-reading {
+  display: flex;
+  justify-content: flex-end;
+}
+.stats-reading .reg {
+  box-sizing: content-box;
+  /* One housing width for every category, with the wheels centred in it, so the column's edges line
+     up without leaving an empty slab beside the digits. */
+  justify-content: center;
+  min-width: 2.6em; /* the widest reading, "3.6 DAYS", measured at 2.56em */
+}

@@ -1,64 +1,79 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
+/* Area stylesheets: one per page group, so parallel work never edits this file. All @imports stay above every other rule. */
+@import "./styles/map.css";
+@import "./styles/report.css" layer(components);
+@import "./styles/staff.css" layer(components);
 
 /* Design tokens. Colours, fonts and spacing come from here, never from a component.
-   Colours: the "River Map" palette. A sea-glass wall, a deep river teal for the clock hand, the main
-   action and "Fixed". Layout and type follow a national service page (after e.gov.ph): gently rounded
-   controls, Lexend headings over Public Sans text.
-   Status: amber "Received", mid-teal "Acknowledged", deep teal "Fixed". Received is the only warm
-   colour; red (brick) is kept for hazards and errors only.
-   Contrast on the wall/paper surfaces: ink 13+, soft 6.2+, river 9+, brick 5+ (all AA).
-   Stamp text on its tint: ochre-deep 8, river 8 on the Acknowledged tint, white on river 10 (all AA).
-   Pin icons are white on a filled pin: ochre 3.7, slate 5.5, river 10 (3:1 floor for graphics). */
+   The look is a utility meter on a house post: galvanized steel ground, black bakelite housings,
+   white register wheels with black digits, an aluminium disc, crimped seal tags. The meter is the
+   material only; the words stay "clock", "waiting" and the three status words.
+
+   Contrast (WCAG ratios, computed):
+   bakelite on steel 14.3, on wheel 17.3, on steel-2 12.4; soft on steel 6.7, on steel-2 5.8, on wheel 8.1;
+   wheel on bakelite 17.3; alu on bakelite 8.7 (units and hairlines on dark).
+   Seal tags: bakelite on received 8.0, white on acknowledged 7.3, white on fixed 5.4, white on brick 6.1.
+   Tints with bakelite text: received-tint 15.1, acknowledged-tint 14.3, fixed-tint 14.8; brick on brick-tint 4.7.
+   Graphics: fixed edge on bakelite 3.3; brick on wheel 5.9. The blue focus ring is 5.8 on steel and 7.0 on
+   wheel, but only 2.5 on bakelite, so dark surfaces switch the ring to wheel (17.3). */
 @theme {
-  --color-wall: #e8f1f0;
-  --color-paper: #ffffff;
-  /* Text on the strong fills (river, slate, moss, brick, ink). Pure white keeps AA on all of them. */
+  --color-steel: #e3e7e6;
+  --color-steel-2: #d2d8d7;
+  --color-wheel: #fbfbfa;
+  --color-bakelite: #151817;
+  --color-bakelite-2: #2a2f2e;
+  --color-soft: #44504f;
+  --color-alu: #aeb6b7;
+  /* Text on the strong fills (acknowledged, fixed, brick, bakelite). Pure white keeps AA on all of them. */
   --color-on-strong: #fff;
-  --color-ink: #0b2e33;
-  --color-soft: #3c5c60;
-  --color-rule: #c6dad8;
-  --color-river: #0d4a52;
-  --color-river-deep: #083940;
-  --color-river-tint: #d3ecef;
-  /* Transitional: cobalt is retired in favour of river. These aliases keep screens that still
-     use bg-cobalt / text-cobalt / bg-cobalt-tint on the new palette until their owners switch classes. */
-  --color-cobalt: var(--color-river);
-  --color-cobalt-deep: var(--color-river-deep);
-  --color-cobalt-tint: var(--color-river-tint);
-  --color-ochre: #b07a00;
-  --color-ochre-deep: #5a4100;
-  --color-ochre-tint: #fdecc0;
-  --color-slate: #1d7380;
-  --color-slate-deep: #0d4a52;
-  --color-slate-tint: #d3ecef;
-  /* Transitional: marigold is retired in favour of ochre. */
-  --color-marigold: var(--color-ochre);
-  --color-marigold-tint: var(--color-ochre-tint);
-  /* Moss is retired: "Fixed" is the river teal. The names stay so existing classes keep working. */
-  --color-moss: var(--color-river);
-  --color-moss-deep: var(--color-river-deep);
-  --color-moss-tint: var(--color-river-tint);
+
+  /* Status seals. Colour is never the only signal: each also has an icon and its exact word. */
+  --color-received: #e3a200;
+  --color-received-tint: #fbebb9;
+  --color-acknowledged: #2155a3;
+  --color-acknowledged-tint: #dce7f6;
+  --color-fixed: #157a3c;
+  --color-fixed-tint: #d8efdf;
+  /* Brick is for errors and hazards only. */
   --color-brick: #b3342b;
   --color-brick-tint: #f6dcd9;
 
-  --radius-control: 0.5rem;
-  --radius-card: 0.75rem;
+  --radius-housing: 6px;
+  --radius-wheel: 2px;
+  --radius-control: 6px;
+  /* Old name for the housing radius, kept for screens not migrated yet. */
+  --radius-card: var(--radius-housing);
 
-  --text-clock: clamp(2.5rem, 11vw, 5.5rem);
+  /* Type scale. The clock scales with the viewport but stays inside 288 px wide phone screens. */
+  --text-clock: clamp(1.625rem, 8.2vw, 4.25rem);
+  --text-h1: clamp(2rem, 6.5vw, 3.25rem);
+  --text-h2: clamp(1.5rem, 4.5vw, 2rem);
+  --text-nameplate: 1.375rem;
 
-  --shadow-lift: 0 1px 0 rgb(11 46 51 / 0.06), 0 10px 20px -16px rgb(11 46 51 / 0.45);
+  /* One shadow: a soft drop with a vertical offset, tinted with bakelite. */
+  --shadow-lift: 0 1px 0 rgb(21 24 23 / 0.08), 0 12px 22px -14px rgb(21 24 23 / 0.5);
 }
 
 @theme inline {
-  --font-display: var(--font-lexend), system-ui, sans-serif;
-  --font-body: var(--font-sans), system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), system-ui, sans-serif;
+  --font-digits: var(--font-barlow-semi), system-ui, sans-serif;
+  --font-body: var(--font-public-sans), system-ui, sans-serif;
+}
+
+:root {
+  --focus: var(--color-acknowledged);
+  /* Height of the phone bottom bar, so full-bleed screens can leave room for it. */
+  --bottom-nav-h: calc(3.5rem + env(safe-area-inset-bottom));
+  accent-color: var(--color-bakelite);
+  caret-color: var(--color-bakelite);
+  scrollbar-color: var(--color-soft) var(--color-steel-2);
 }
 
 @layer base {
   html {
-    background: var(--color-wall);
-    color: var(--color-ink);
+    background: var(--color-steel);
+    color: var(--color-bakelite);
     font-family: var(--font-body);
     font-size: 100%;
     -webkit-text-size-adjust: 100%;
@@ -68,30 +83,44 @@
     line-height: 1.6;
     overflow-x: clip;
   }
+  ::selection {
+    background: var(--color-bakelite);
+    color: var(--color-wheel);
+  }
+  /* Selected text on a dark surface inverts, so it never vanishes into the housing. */
+  .surface-dark ::selection {
+    background: var(--color-wheel);
+    color: var(--color-bakelite);
+  }
   /* No single word left alone on the last line of a paragraph. */
   p,
   li,
   figcaption {
     text-wrap: pretty;
   }
+  /* Headings are stamped nameplates: condensed caps with a little tracking. */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
     font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
     text-wrap: balance;
   }
   a {
-    color: var(--color-cobalt);
+    color: var(--color-bakelite);
     text-underline-offset: 3px;
   }
   /* A visible focus ring on every control, for keyboard users. */
   :focus-visible {
-    outline: 3px solid var(--color-cobalt);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
-    border-radius: var(--radius-control);
+  }
+  /* Dark surfaces (header, footer, bottom bar, housings) need a light ring to reach 3:1. */
+  .surface-dark {
+    --focus: var(--color-wheel);
   }
   button,
   [role="button"],
@@ -120,7 +149,9 @@
     border-right: 2px solid currentColor;
     border-bottom: 2px solid currentColor;
     transform: translateY(-25%) rotate(45deg);
-    transition: transform 150ms ease-out;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 150ms ease-out;
+    }
   }
   details[open] > summary::after {
     transform: translateY(25%) rotate(-135deg);
@@ -128,7 +159,8 @@
 }
 
 @layer components {
-  /* Every tappable control is at least 44 px tall. */
+  /* Every tappable control is at least 44 px tall. Hover, selected and pressed states change instantly, with no fade; the press is a
+     1 px drop, a clunk and not a scale. */
   .btn {
     display: inline-flex;
     min-height: 2.75rem;
@@ -136,45 +168,48 @@
     justify-content: center;
     gap: 0.5rem;
     border-radius: var(--radius-control);
-    border: 2px solid var(--color-ink);
+    border: 1px solid var(--color-bakelite);
     padding: 0.5rem 1rem;
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
     font-weight: 700;
-    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.1;
     text-decoration: none;
-    transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
   }
-  .btn:active {
-    transform: scale(0.98);
+  .btn:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(1px);
   }
   .btn:disabled,
   .btn[aria-disabled="true"] {
     opacity: 0.5;
     cursor: not-allowed;
-    transform: none;
   }
   .btn-primary {
-    background: var(--color-cobalt);
-    border-color: var(--color-cobalt);
-    color: var(--color-on-strong);
+    background: var(--color-bakelite);
+    border-color: var(--color-bakelite);
+    color: var(--color-wheel);
   }
   .btn-primary:hover:not(:disabled) {
-    background: var(--color-cobalt-deep);
-    border-color: var(--color-cobalt-deep);
+    background: var(--color-bakelite-2);
+    border-color: var(--color-bakelite-2);
   }
-  /* The chosen filter or view is ink, so the one river-teal button on a screen stays the main action. */
+  /* The chosen filter or view: bakelite with a stamped aluminium inner line, so it reads as set
+     while the one plain bakelite button on a screen stays the main action. */
   .btn-selected {
-    background: var(--color-ink);
-    border-color: var(--color-ink);
-    color: var(--color-paper);
+    background: var(--color-bakelite);
+    border-color: var(--color-bakelite);
+    color: var(--color-wheel);
+    box-shadow: inset 0 0 0 1px var(--color-bakelite), inset 0 0 0 2px var(--color-alu);
   }
-  /* An outline in the main blue, so the one filled blue button on a screen stays the main action. */
   .btn-quiet {
-    background: var(--color-paper);
-    border-color: var(--color-river);
-    color: var(--color-river);
+    background: var(--color-wheel);
+    border-color: var(--color-bakelite);
+    color: var(--color-bakelite);
   }
   .btn-quiet:hover:not(:disabled) {
-    background: var(--color-river-tint);
+    background: var(--color-steel);
   }
   .btn-danger {
     background: var(--color-brick);
@@ -187,19 +222,26 @@
     width: 100%;
     min-height: 2.75rem;
     border-radius: var(--radius-control);
-    border: 2px solid var(--color-ink);
-    background: var(--color-paper);
+    border: 1px solid var(--color-bakelite);
+    background: var(--color-wheel);
     padding: 0.5rem 0.75rem;
     font-size: 1rem; /* 16 px stops iOS from zooming into the field */
-    color: var(--color-ink);
+    color: var(--color-bakelite);
+    /* A window cut into the housing: a soft inner shade at the top edge. */
+    box-shadow: inset 0 2px 3px -2px rgb(21 24 23 / 0.3);
+  }
+  .field::placeholder {
+    color: var(--color-soft);
+    opacity: 1;
   }
   /* The photo picker is a label for a visually hidden file input; show the input's keyboard focus on it. */
   .photo-pick:has(+ input:focus-visible) {
-    outline: 3px solid var(--color-cobalt);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
   .field[aria-invalid="true"] {
     border-color: var(--color-brick);
+    box-shadow: inset 0 0 0 1px var(--color-brick);
   }
   .label {
     display: block;
@@ -218,48 +260,38 @@
     color: var(--color-brick);
   }
 
-  /* A ledger row: a line on the wall, not a floating card. */
-  .ledger {
-    border-top: 2px solid var(--color-ink);
+  /* Surfaces. A housing is the black case; a panel is a white card on the steel ground. */
+  .housing {
+    border-radius: var(--radius-housing);
+    background: var(--color-bakelite);
+    color: var(--color-wheel);
+    --focus: var(--color-wheel);
   }
-  .ledger > * + * {
-    border-top: 1px solid var(--color-rule);
-  }
-
-  /* A dashboard panel: white paper with the one soft shadow token, for grouped dashboard content
-     (numbers, charts, lists). Report lists inside it stay as ruled rows, never tiles. */
   .panel {
-    background: var(--color-paper);
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-housing);
+    border: 1px solid var(--color-alu);
+    background: var(--color-wheel);
+    color: var(--color-bakelite);
+  }
+  .panel-lift {
     box-shadow: var(--shadow-lift);
   }
-
-  /* "Just filed": a sheet of paper pinned to the wall above the main ledger. */
-  .just-filed {
-    border: 2px solid var(--color-ink);
-    border-radius: var(--radius-card);
-    background: var(--color-paper);
-    padding: 1rem 1rem 0.25rem;
-  }
-  .just-filed .ledger > * + * {
-    border-top-color: var(--color-rule);
+  /* A stamped nameplate: condensed caps, tracked. */
+  .nameplate {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.1;
   }
 
-  /* A report filed a moment ago fades from the clock-hand tint to paper once. Movement-free,
-     and switched off under reduced motion, so the row is always readable at rest. */
-  @media (prefers-reduced-motion: no-preference) {
-    .row-arrive {
-      animation: row-arrive 2.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
+  /* A ledger: rows divided by hairlines under a heavy housing-like top edge. */
+  .ledger {
+    border-top: 4px solid var(--color-bakelite);
+    border-radius: var(--radius-housing) var(--radius-housing) 0 0;
   }
-  @keyframes row-arrive {
-    from {
-      background-color: var(--color-cobalt-tint);
-    }
-    to {
-      background-color: var(--color-paper);
-    }
+  .ledger > * + * {
+    border-top: 1px solid var(--color-alu);
   }
 
   /* Small ring inside a button that is waiting on the server. Under reduced motion it stays a
@@ -284,181 +316,212 @@
     }
   }
 
+  /* Seal tags: a small notch bitten out of the leading edge, an icon and the exact word in display
+     caps. The notch is a mask, so whatever is behind the tag shows through it. */
+
   .stamp {
     display: inline-flex;
     min-height: 1.75rem;
     align-items: center;
     gap: 0.375rem;
-    border-radius: var(--radius-control);
-    padding: 0.125rem 0.75rem;
-    font-size: 0.875rem;
+    border-radius: var(--radius-wheel) var(--radius-control) var(--radius-control) var(--radius-wheel);
+    padding: 0.125rem 0.75rem 0.125rem 1rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
     font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    text-transform: uppercase;
     white-space: nowrap;
+    -webkit-mask-image: radial-gradient(circle 0.3125rem at 0 50%, transparent 0.3125rem, #000 calc(0.3125rem + 0.5px));
+    mask-image: radial-gradient(circle 0.3125rem at 0 50%, transparent 0.3125rem, #000 calc(0.3125rem + 0.5px));
   }
-  /* Received and Acknowledged are soft tints with deep text. Fixed is the one solid stamp: it is the
-     only status that ends the clock, so it is the strongest mark on the screen. */
   .stamp-received {
-    background: var(--color-ochre-tint);
-    color: var(--color-ochre-deep);
+    background: var(--color-received);
+    color: var(--color-bakelite);
   }
   .stamp-acknowledged {
-    background: var(--color-slate-tint);
-    color: var(--color-slate-deep);
+    background: var(--color-acknowledged);
+    color: var(--color-on-strong);
   }
   .stamp-fixed {
-    background: var(--color-river);
+    background: var(--color-fixed);
     color: var(--color-on-strong);
-  }
-
-  /* Status filter tabs: one row of pills. Scrolls sideways on a narrow phone rather than wrapping. */
-  .tabs {
-    display: flex;
-    gap: 0.375rem;
-    overflow-x: auto;
-    padding-block: 0.125rem;
-    scrollbar-width: none;
-  }
-  /* On a phone the row runs past the edge: fade its end so the hidden tabs read as "swipe for
-     more", and pad the end so the last tab scrolls clear of the fade. */
-  @media (max-width: 40rem) {
-    .tabs {
-      padding-inline-end: 2rem;
-      mask-image: linear-gradient(to right, var(--color-ink) calc(100% - 3rem), transparent);
-    }
-  }
-  .tab {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: var(--radius-control);
-    background: var(--color-paper);
-    padding: 0 0.875rem;
-    font-weight: 600;
-    color: var(--color-ink);
-    text-decoration: none;
-    white-space: nowrap;
-    transition: color 150ms ease-out, background-color 150ms ease-out;
-  }
-  .tab:hover {
-    background: var(--color-river-tint);
-  }
-  /* The row scrolls, so an outside ring would be clipped: draw it inside the tab. */
-  .tab:focus-visible {
-    outline-offset: -3px;
-  }
-  .tab[aria-current="true"] {
-    background: var(--color-river);
-    color: var(--color-on-strong);
-    font-weight: 700;
-  }
-  /* The ring keeps the dot visible on both the white tab and the teal one. */
-  .tab-dot {
-    width: 0.625rem;
-    height: 0.625rem;
-    flex: none;
-    border-radius: 9999px;
-    box-shadow: 0 0 0 1.5px var(--color-paper);
-  }
-
-  /* Two views as one joined switch. */
-  /* No overflow clipping, so the keyboard focus ring shows in full; the ends round themselves. */
-  .toggle {
-    display: inline-flex;
-    border: 2px solid var(--color-ink);
-    border-radius: var(--radius-control);
-  }
-  .toggle .btn {
-    border: 0;
-    border-radius: 0;
-  }
-  .toggle li:first-child .btn {
-    border-radius: var(--radius-control) 0 0 var(--radius-control);
-  }
-  .toggle li:last-child .btn {
-    border-radius: 0 var(--radius-control) var(--radius-control) 0;
-  }
-  .toggle li + li .btn {
-    border-left: 2px solid var(--color-ink);
   }
 
   .clock-digits {
-    font-family: var(--font-body);
+    font-family: var(--font-digits);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
     font-weight: 700;
     line-height: 1;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
   }
-}
 
-/* Rows on the "Just filed" sheet are already paper, so hover and focus darken to the wall instead.
-   Unlayered on purpose: it must beat the row's paper hover utility. */
-.just-filed .ledger a:hover,
-.just-filed .ledger a:focus-visible {
-  background-color: var(--color-wall);
-}
-
-/* Leaflet draws its own controls; keep its z-index below the header and bottom bar. */
-.leaflet-container {
-  font-family: var(--font-body);
-  z-index: 0;
-}
-/* The required OpenStreetMap credit stays, with links large enough to tap. */
-.leaflet-control-attribution a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 0.25rem;
-}
-
-/* Map controls and pins reach the 44 px touch size (the Leaflet defaults are 30 and 36). */
-.leaflet-touch .leaflet-bar a {
-  width: 2.75rem;
-  height: 2.75rem;
-  line-height: 2.75rem;
-}
-.takda-pin {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 9999px 9999px 9999px 0;
-  transform: rotate(-45deg);
-  border: 3px solid var(--color-paper);
-  box-shadow: var(--shadow-lift);
-}
-.takda-pin > span {
-  display: grid;
-  place-items: center;
-  transform: rotate(45deg);
-  font-size: 0.75rem;
-  font-weight: 800;
-  color: var(--color-on-strong);
-}
-/* Ready for a status icon inside each pin, so status is never colour alone (DESIGN.md).
-   White on ochre 3.7:1, slate 5.5:1, river 10:1: all meet the 3:1 floor for graphics. */
-.takda-pin > span > svg {
-  width: 1.125rem;
-  height: 1.125rem;
-  stroke: currentColor;
-  stroke-width: 2.25;
-}
-
-/* Reduced motion removes movement, not feedback: colour changes on press and hover stay,
-   while scaling, pulsing and smooth scrolling stop. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
+  /* The Register: a bakelite capsule holding a turning disc and white wheel windows. Every digit is
+     a window onto a vertical strip of 0-9 plus a spare 0, and the strip slides to the current digit
+     (the odometer roll). Sizes: reg-large, reg-row, reg-compact. State: data-status, data-open.
+     Shared by the React component and the plain-DOM pins, so both look identical. */
+  .reg {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 0.28em 0.42em;
+    border-radius: var(--radius-housing);
+    background: var(--color-bakelite);
+    color: var(--color-wheel);
+    font-family: var(--font-digits);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    line-height: 1;
+    letter-spacing: 0;
+    white-space: nowrap;
   }
-  .btn {
-    transition: background-color 150ms ease-out, color 150ms ease-out;
+  .reg-face {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
   }
-  .btn:active {
-    transform: none;
+  .reg-large {
+    font-size: var(--reg-size, var(--text-clock));
+  }
+  .reg-row {
+    font-size: 1.375rem;
+  }
+  .reg-compact {
+    padding: 0.2em 0.35em;
+    font-size: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .reg-row {
+      font-size: 1.625rem;
+    }
+  }
+  /* Fixed: the clock has stopped, so the housing wears a green seal edge (3.3:1 on bakelite). */
+  .reg[data-status="fixed"] {
+    box-shadow: inset 0 0 0 2px var(--color-fixed);
+  }
+  .reg-group {
+    display: inline-flex;
+    align-items: center;
+  }
+  .reg-group + .reg-group {
+    margin-inline-start: 0.28em;
+  }
+  .reg-wheels {
+    display: inline-flex;
+    gap: 0.06em;
+  }
+  /* Narrow screens drop the minutes wheel; from 640 px up it returns. */
+  .reg-sm-up {
+    display: none;
+  }
+  @media (min-width: 40rem) {
+    .reg-sm-up {
+      display: inline-flex;
+    }
+  }
+  /* One wheel window: 1.14em tall, with a soft shade at the top and bottom edge so it reads as a drum. */
+  .reg-digit {
+    position: relative;
+    display: block;
+    width: 0.62em;
+    height: 1.14em;
+    overflow: hidden;
+    border-radius: var(--radius-wheel);
+    background: var(--color-wheel);
+    color: var(--color-bakelite);
+    box-shadow: inset 0 0.14em 0.12em -0.1em rgb(21 24 23 / 0.35), inset 0 -0.14em 0.12em -0.1em rgb(21 24 23 / 0.35);
+  }
+  /* Eleven cells (0-9 and a spare 0), so a 9 can roll forward into 0 and then snap back unseen. */
+  .reg-strip {
+    display: block;
+    transform: translateY(calc(var(--d, 0) * -100% / 11));
+  }
+  .reg-cell {
+    display: block;
+    height: 1.14em;
+    line-height: 1.14em;
+    text-align: center;
+  }
+  .reg-unit {
+    margin-inline-start: 0.12em;
+    font-family: var(--font-display);
+    font-size: max(0.4em, 0.75rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-alu);
+  }
+  .reg-disc {
+    position: relative;
+    flex: none;
+    width: 0.9em;
+    height: 0.9em;
+    border-radius: 9999px;
+    background: var(--color-alu);
+    box-shadow: inset 0 0 0 0.06em rgb(251 251 250 / 0.55);
+  }
+  .reg-compact .reg-disc {
+    width: 0.7em;
+    height: 0.7em;
+  }
+  .reg-disc-turn {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+  }
+  /* The one black mark on the disc. */
+  .reg-disc-turn::after {
+    content: "";
+    position: absolute;
+    top: 0.1em;
+    left: 50%;
+    width: 0.1em;
+    height: 0.3em;
+    margin-inline-start: -0.05em;
+    border-radius: 1px;
+    background: var(--color-bakelite);
+  }
+  /* Motion is opt-in: only with no reduced-motion preference, and not when the visitor paused it
+     with the Pause motion button (html[data-motion="paused"]). Digits still change when it is off. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="paused"]) .reg-strip {
+      transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    /* After a 9 rolls into the spare 0, the strip jumps back to the real 0 without a transition. */
+    html:not([data-motion="paused"]) .reg-strip[data-snap="true"] {
+      transition: none;
+    }
+    html:not([data-motion="paused"]) .reg[data-open="true"] .reg-disc-turn {
+      animation: reg-turn 14s linear infinite;
+    }
+  }
+  @keyframes reg-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Full-bleed shell for the map screens: the header, then a main that fills the rest of the
+     viewport. vh is the fallback for browsers without dvh. */
+  .shell-map {
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    flex-direction: column;
+  }
+  .shell-map-main {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  @media (max-width: 47.99rem) {
+    .shell-map-main {
+      padding-bottom: var(--bottom-nav-h);
+    }
   }
 }

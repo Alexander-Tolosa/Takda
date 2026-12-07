@@ -25,7 +25,7 @@ const GROUPS: { label: DictionaryKey; items: Item[] }[] = [
 const PUBLIC: Item = { href: "/board", label: "dash.public", icon: Globe, match: () => false };
 
 const itemClass = (current: boolean) =>
-  `flex min-h-11 items-center gap-3 rounded-md px-3 font-bold no-underline ${current ? "bg-river text-on-strong" : "text-ink hover:bg-river-tint"}`;
+  `flex min-h-11 items-center gap-3 rounded-control px-3 font-display text-base font-bold uppercase tracking-[0.06em] no-underline ${current ? "bg-wheel text-bakelite" : "text-wheel hover:bg-bakelite-2"}`;
 
 // "side" is the sidebar on wide screens; "strip" is the single row under the logo on phones.
 // The badge says how many reports wait for this office, and only that: one number to act on.
@@ -39,7 +39,7 @@ export function DashboardNav({ layout, needsAction = 0 }: { layout: "side" | "st
         {withIcon ? <Icon aria-hidden="true" size={20} /> : null}
         <span className="flex-1">{t(label)}</span>
         {badge === "needs" && needsAction > 0 ? (
-          <span className="clock-digits min-w-6 rounded-full bg-ochre-tint px-2 text-center text-sm text-ochre-deep" aria-label={t("dash.badge", { n: needsAction })}>
+          <span className="clock-digits min-w-6 rounded-control bg-received px-2 text-center text-sm text-bakelite" aria-label={t("dash.badge", { n: needsAction })}>
             {needsAction}
           </span>
         ) : null}
@@ -59,12 +59,12 @@ export function DashboardNav({ layout, needsAction = 0 }: { layout: "side" | "st
     <nav aria-label={t("nav.main")} className="space-y-5">
       {GROUPS.map((group) => (
         <div key={group.label}>
-          <p className="mb-1 px-3 text-xs font-bold uppercase tracking-wide text-soft">{t(group.label)}</p>
+          <p className="mb-1 px-3 text-xs font-bold uppercase tracking-wide text-alu">{t(group.label)}</p>
           <ul className="space-y-1">{group.items.map((item) => link(item, true))}</ul>
         </div>
       ))}
       {/* Leaving the dashboard sits apart from the places inside it. */}
-      <ul className="border-t border-rule pt-3">{link(PUBLIC, true)}</ul>
+      <ul className="border-t border-alu/40 pt-3">{link(PUBLIC, true)}</ul>
     </nav>
   );
 }

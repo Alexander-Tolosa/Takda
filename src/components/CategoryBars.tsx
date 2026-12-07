@@ -18,8 +18,8 @@ export function CategoryBars({ rows, t }: { rows: OfficeCategoryStat[]; t: T }) 
             </span>
             <span className="clock-digits text-xl">{row.open}</span>
           </div>
-          <div className="h-3 bg-river-tint" aria-hidden="true">
-            <div className="h-full bg-river" style={{ width: `${(row.open / most) * 100}%` }} />
+          <div className="h-3 bg-acknowledged-tint" aria-hidden="true">
+            <div className="h-full bg-acknowledged" style={{ width: `${(row.open / most) * 100}%` }} />
           </div>
         </li>
       ))}

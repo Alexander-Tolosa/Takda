@@ -4,11 +4,14 @@ import { useActionState, useState } from "react";
 import { LogIn } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
+import type { Responder } from "@/lib/schemas/report";
 import { login, type LoginState } from "@/app/(staff)/staff/actions";
+import { Notice } from "./Notice";
 
-export type DemoAccount = { email: string; name: string };
+// responder is set for office accounts, so each choice says who it signs in as.
+export type DemoAccount = { email: string; name: string; responder?: Responder };
 
-// One sign-in for everyone. The demo accounts sign in with one tap: the server fills in the
+// One sign-in for the offices. The demo accounts sign in with one tap: the server fills in the
 // demo password, so it is never typed or sent from the page.
 export function LoginForm({ offices, password }: { offices: DemoAccount[]; password: string }) {
   const t = useT();
@@ -18,26 +21,29 @@ export function LoginForm({ offices, password }: { offices: DemoAccount[]; passw
 
   const group = (title: DictionaryKey, accounts: DemoAccount[]) => (
     <div>
-      <h3 className="text-lg font-bold">{t(title)}</h3>
+      <h3 className="px-4 text-lg">{t(title)}</h3>
       <ul className="ledger mt-1">
         {accounts.map((account) => (
-          <li key={account.email} className="flex items-center justify-between gap-3 py-3">
-            <span className="min-w-0">
-              <span className="block font-bold">{account.name}</span>
-              <span className="block truncate text-sm text-soft">{account.email}</span>
-            </span>
+          <li key={account.email}>
             <button
               type="submit"
               name="demo"
               value={account.email}
               disabled={pending}
               onClick={() => setTapped(account.email)}
-              className="btn btn-quiet shrink-0"
+              className="choice"
               aria-label={`${t("login.demo.use")}: ${account.name}`}
             >
-              {/* Only the tapped button shows the ring; the others are just disabled. */}
-              {pending && tapped === account.email ? <span aria-hidden="true" className="spinner" /> : null}
-              {pending && tapped === account.email ? t("login.submitting") : t("login.demo.use")}
+              <span className="min-w-0">
+                <span className="block font-bold">{account.name}</span>
+                {account.responder && t(`responder.${account.responder}`) !== account.name ? <span className="block text-sm text-soft">{t(`responder.${account.responder}`)}</span> : null}
+                <span className="block truncate text-sm text-soft">{account.email}</span>
+              </span>
+              <span className="choice-key" aria-hidden="true">
+                {/* Only the tapped button shows the ring; the others are just disabled. */}
+                {pending && tapped === account.email ? <span className="spinner" /> : <LogIn size={18} />}
+                {pending && tapped === account.email ? t("login.submitting") : t("login.demo.use")}
+              </span>
             </button>
           </li>
         ))}
@@ -46,35 +52,34 @@ export function LoginForm({ offices, password }: { offices: DemoAccount[]; passw
   );
 
   return (
-    <form action={action} className="grid gap-10 md:grid-cols-[1fr_1.1fr]">
-      <div className="space-y-4">
-        <h2 className="text-2xl font-semibold">{t("signin.form")}</h2>
-        {state.error ? (
-          <p role="alert" className="border-2 border-brick bg-brick-tint p-3 font-semibold">
-            {t("login.error")}
-          </p>
-        ) : null}
-        <div>
-          <label htmlFor="email" className="label">{t("login.email")}</label>
-          <input id="email" name="email" type="email" autoComplete="username" className="field" />
+    <form action={action} className="grid items-start gap-6 md:grid-cols-[1fr_1.1fr]">
+      {/* Two nameplate cards on the steel: a bakelite plate carries each title. */}
+      <section aria-labelledby="signin-form" className="panel panel-lift overflow-hidden">
+        <h2 id="signin-form" className="housing rounded-none px-4 py-2 text-(length:--text-nameplate)">{t("signin.form")}</h2>
+        <div className="space-y-4 p-4 md:p-6">
+          {state.error ? <Notice tone="error">{t("login.error")}</Notice> : null}
+          <div>
+            <label htmlFor="email" className="label">{t("login.email")}</label>
+            <input id="email" name="email" type="email" autoComplete="username" className="field" aria-invalid={state.error || undefined} />
+          </div>
+          <div>
+            <label htmlFor="password" className="label">{t("login.password")}</label>
+            <input id="password" name="password" type="password" autoComplete="current-password" className="field" aria-invalid={state.error || undefined} />
+          </div>
+          <button type="submit" disabled={pending} onClick={() => setTapped(null)} className="btn btn-primary w-full sm:w-auto">
+            {pending && tapped === null ? <span aria-hidden="true" className="spinner" /> : <LogIn aria-hidden="true" size={20} />}
+            {pending && tapped === null ? t("login.submitting") : t("login.submit")}
+          </button>
         </div>
-        <div>
-          <label htmlFor="password" className="label">{t("login.password")}</label>
-          <input id="password" name="password" type="password" autoComplete="current-password" className="field" />
-        </div>
-        <button type="submit" disabled={pending} onClick={() => setTapped(null)} className="btn btn-primary w-full sm:w-auto">
-          {pending && tapped === null ? <span aria-hidden="true" className="spinner" /> : <LogIn aria-hidden="true" size={20} />}
-          {pending && tapped === null ? t("login.submitting") : t("login.submit")}
-        </button>
-      </div>
+      </section>
 
-      <section aria-labelledby="demo" className="space-y-5 border-2 border-ink bg-paper p-4 md:p-6">
-        <div>
-          <h2 id="demo" className="text-2xl font-semibold">{t("login.demo.title")}</h2>
-          <p className="help">{t("signin.demo.help")}</p>
+      <section aria-labelledby="demo" className="panel panel-lift overflow-hidden">
+        <h2 id="demo" className="housing rounded-none px-4 py-2 text-(length:--text-nameplate)">{t("login.demo.title")}</h2>
+        <div className="space-y-5 pb-4 pt-4">
+          <p className="help px-4">{t("signin.demo.help")}</p>
+          {group("signin.offices", offices)}
+          <p className="help px-4">{t("login.demo.password", { password })}</p>
         </div>
-        {group("signin.offices", offices)}
-        <p className="help">{t("login.demo.password", { password })}</p>
       </section>
     </form>
   );

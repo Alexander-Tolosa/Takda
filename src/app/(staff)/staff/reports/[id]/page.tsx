@@ -5,6 +5,7 @@ import { ArrowLeft, Eye } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ElectricalWarning } from "@/components/ElectricalWarning";
 import { LiveClock } from "@/components/LiveClock";
+import { Notice } from "@/components/Notice";
 import { ProofPhotos } from "@/components/ProofPhotos";
 import { ReferForm } from "@/components/ReferForm";
 import { ReportMap } from "@/components/ReportMap";
@@ -51,96 +52,96 @@ export default async function StaffReportPage({
         : t("detail.photoFarFromPin", { n: report.photo_distance_m });
 
   return (
-    <article className="space-y-8">
-      <Link href="/staff" className="inline-flex min-h-11 items-center gap-1 font-bold">
+    <article className="space-y-6">
+      <Link href="/staff" className="back-link">
         <ArrowLeft aria-hidden="true" size={18} />
         {t("staff.back")}
       </Link>
 
-      {message ? (
-        <p role={message.isError ? "alert" : "status"} className={`border-2 p-3 font-semibold ${message.isError ? "border-brick bg-brick-tint" : "border-moss-deep bg-moss-tint"}`}>
-          {t(message.key)}
-        </p>
-      ) : null}
+      {message ? <Notice tone={message.isError ? "error" : "ok"}>{t(message.key)}</Notice> : null}
 
-      <header className="space-y-3">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold">
-          <CategoryIcon category={report.category} size={24} />
-          {t(`category.${report.category}`)}
-        </h1>
-        {/* Same label as the public page, so a stopped clock reads as stopped. */}
-        <p className="text-sm font-bold uppercase tracking-wide text-soft">{report.status === "fixed" ? t("clock.fixedIn") : t("clock.waiting")}</p>
-        <LiveClock report={report} size="large" />
-        <div className="flex flex-wrap items-center gap-3">
-          <StatusStamp status={report.status} label={t(STATUS_LABEL_KEY[report.status])} />
-          <span className="text-soft">
-            {report.barangay_name} · {t("board.heldBy", { responder: t(`responder.${report.responder}`) })}
-          </span>
-        </div>
-        {report.note ? <p className="max-w-prose">{report.note}</p> : null}
-      </header>
+      <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start lg:gap-8 lg:space-y-0">
+        <div className="space-y-6">
+          {/* The register leads, as on the public page: the staff see the same clock the resident sees. */}
+          <header className="panel space-y-4 p-4 md:p-6">
+            <h1 className="flex items-center gap-2.5 text-(length:--text-h2)">
+              <CategoryIcon category={report.category} size={28} />
+              {t(`category.${report.category}`)}
+            </h1>
+            {/* Same label as the public page, so a stopped clock reads as stopped. */}
+            <p className="rd-caption">{report.status === "fixed" ? t("clock.fixedIn") : t("clock.waiting")}</p>
+            {/* Same crimped seal as the public detail page (.rd-face / .rd-seal in report.css). */}
+            <div className="rd-face">
+              <LiveClock report={report} size="large" />
+              <span className="rd-seal">
+                <StatusStamp status={report.status} label={t(STATUS_LABEL_KEY[report.status])} />
+              </span>
+            </div>
+            <p className="text-soft">
+              {report.barangay_name} · {t("board.heldBy", { responder: t(`responder.${report.responder}`) })}
+            </p>
+            {report.note ? <p className="max-w-prose">{report.note}</p> : null}
+          </header>
 
-      {report.category === "electrical" && !fixed ? <ElectricalWarning /> : null}
+          {report.category === "electrical" && !fixed ? <ElectricalWarning /> : null}
 
-      {/* Warnings, never blocks: the resident was not stopped when the report was filed. */}
-      {report.far_from_pin ? (
-        <p role="status" className="border-2 border-ink bg-paper p-3">{t("detail.farFromPin")}</p>
-      ) : null}
-      {!report.photo_in_app && report.before_photo ? (
-        <p role="status" className="border-2 border-ink bg-paper p-3">{t("detail.photoNotInApp")}</p>
-      ) : null}
-      {report.before_photo ? (
-        <p role="status" className="border-2 border-ink bg-paper p-3">{photoLocation}</p>
-      ) : null}
+          {/* Warnings, never blocks: the resident was not stopped when the report was filed. */}
+          {report.far_from_pin ? <Notice tone="warn">{t("detail.farFromPin")}</Notice> : null}
+          {!report.photo_in_app && report.before_photo ? <Notice tone="warn">{t("detail.photoNotInApp")}</Notice> : null}
+          {report.before_photo ? <Notice tone="info">{photoLocation}</Notice> : null}
 
-      {fixed || !holds ? (
-        <p className="border-2 border-ink bg-paper p-3">{t("staff.readonly")}</p>
-      ) : (
-        <section aria-labelledby="action" className="space-y-8">
-          <h2 id="action" className="text-2xl font-semibold">{t("action.title")}</h2>
-
-          {report.status === "received" ? (
-            <form action={acknowledgeReport} className="space-y-2">
-              <input type="hidden" name="id" value={id} />
-              <p className="help">{t("action.ack.help")}</p>
-              <SubmitButton className="btn btn-primary" pendingLabel={t("action.sending")}>
-                <Eye aria-hidden="true" size={20} />
-                {t("staff.ack")}
-              </SubmitButton>
-            </form>
+          {fixed || !holds ? (
+            <Notice tone="info">{t("staff.readonly")}</Notice>
           ) : (
-            <div className="space-y-2">
-              <h3 className="text-xl font-semibold">{t("action.close.title")}</h3>
-              <CloseForm id={id} needsBefore={!report.before_photo} />
-            </div>
+            <section aria-labelledby="action" className="panel space-y-6 p-4 md:p-6">
+              <h2 id="action" className="text-(length:--text-h2)">{t("action.title")}</h2>
+
+              {report.status === "received" ? (
+                <form action={acknowledgeReport} className="space-y-3">
+                  <input type="hidden" name="id" value={id} />
+                  <p className="help">{t("action.ack.help")}</p>
+                  <SubmitButton className="btn btn-primary" pendingLabel={t("action.sending")}>
+                    <Eye aria-hidden="true" size={20} />
+                    {t("staff.ack")}
+                  </SubmitButton>
+                </form>
+              ) : (
+                <div className="space-y-3">
+                  <h3 className="text-xl">{t("action.close.title")}</h3>
+                  <CloseForm id={id} needsBefore={!report.before_photo} />
+                </div>
+              )}
+
+              {/* Passing a report on is the less common step, so it stays folded away. */}
+              <details className="border-t border-alu pt-4">
+                <summary className="flex min-h-11 items-center font-display text-xl font-bold uppercase tracking-[0.04em]">{t("action.referDetails")}</summary>
+                <div className="pt-3">
+                  <ReferForm id={id} responder={report.responder} back="report" t={t} />
+                </div>
+              </details>
+            </section>
           )}
+        </div>
 
-          {/* Passing a report on is the less common step, so it stays folded away. */}
-          <details className="border-t-2 border-ink pt-4">
-            <summary className="flex min-h-11 items-center text-xl font-semibold">{t("action.referDetails")}</summary>
-            <div className="pt-3">
-              <ReferForm id={id} responder={report.responder} back="report" t={t} />
-            </div>
-          </details>
-        </section>
-      )}
+        {/* The next step comes first on a phone; where it is and what the resident sent follow it. */}
+        <div className="space-y-6">
+          {!fixed ? (
+            <section aria-labelledby="where" className="space-y-2">
+              <h2 id="where" className="text-xl">{t("detail.location")}</h2>
+              <ReportMap
+                height="h-56"
+                pins={[{ id: report.id, lat: report.lat, lng: report.lng, status: report.status, title: t(`category.${report.category}`), href: `/staff/reports/${report.id}`, age_seconds: report.age_seconds }]}
+              />
+            </section>
+          ) : null}
+          <ProofPhotos report={report} t={t} />
 
-      {/* The next step comes first on a phone; where it is and what the resident sent follow it. */}
-      {!fixed ? (
-        <section aria-labelledby="where" className="space-y-2">
-          <h2 id="where" className="text-xl font-semibold">{t("detail.location")}</h2>
-          <ReportMap
-            height="h-56"
-            pins={[{ id: report.id, lat: report.lat, lng: report.lng, status: report.status, title: t(`category.${report.category}`), href: `/staff/reports/${report.id}` }]}
-          />
-        </section>
-      ) : null}
-      <ProofPhotos report={report} t={t} />
-
-      <section aria-labelledby="timeline" className="space-y-2">
-        <h2 id="timeline" className="text-xl font-semibold">{t("detail.timeline")}</h2>
-        <Timeline events={events} t={t} lang={lang} />
-      </section>
+          <section aria-labelledby="timeline" className="space-y-2">
+            <h2 id="timeline" className="text-xl">{t("detail.timeline")}</h2>
+            <Timeline events={events} t={t} lang={lang} />
+          </section>
+        </div>
+      </div>
     </article>
   );
 }

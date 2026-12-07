@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Download, Eye, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { CategoryBars } from "@/components/CategoryBars";
+import { Notice } from "@/components/Notice";
 import { ReportRow } from "@/components/ReportRow";
 import { SubmitButton } from "@/components/SubmitButton";
 import { WeeklyChart } from "@/components/WeeklyChart";
@@ -49,7 +50,7 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
     <div className="space-y-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-semibold md:text-5xl">{t("overview.title")}</h1>
+          <h1 className="text-(length:--text-h1)">{t("overview.title")}</h1>
           <p className="mt-1 max-w-prose text-soft">{t("overview.lede")} {t(`staff.scope.${staff.responder}`, { name: staff.name })}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -72,9 +73,7 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
       </header>
 
       {flash ? (
-        <p role={flash.isError ? "alert" : "status"} className={`border-2 p-3 font-semibold ${flash.isError ? "border-brick bg-brick-tint" : "border-moss-deep bg-moss-tint"}`}>
-          {t(flash.key)}
-        </p>
+        <Notice tone={flash.isError ? "error" : "ok"}>{t(flash.key)}</Notice>
       ) : null}
 
       {/* The numbers an office checks first, in one panel. Only the weekly ones carry a comparison. */}
@@ -83,21 +82,21 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
           <dt className="text-sm font-bold text-soft">{t("staff.sum.needs")}</dt>
           <dd className="clock-digits mt-1 text-4xl">{summary.needsAction}</dd>
         </div>
-        <div className="border-l border-rule p-4">
+        <div className="border-l border-alu p-4">
           <dt className="text-sm font-bold text-soft">{t("staff.sum.open")}</dt>
           <dd className="clock-digits mt-1 text-4xl">{summary.open}</dd>
         </div>
-        <div className="border-t border-rule p-4 lg:border-l lg:border-t-0">
+        <div className="border-t border-alu p-4 lg:border-l lg:border-t-0">
           <dt className="text-sm font-bold text-soft">{t("kpi.filed")}</dt>
           <dd className="clock-digits mt-1 text-4xl">{thisWeek.filed}</dd>
           <Change now={thisWeek.filed} before={lastWeek.filed} t={t} />
         </div>
-        <div className="border-l border-t border-rule p-4 lg:border-t-0">
+        <div className="border-l border-t border-alu p-4 lg:border-t-0">
           <dt className="text-sm font-bold text-soft">{t("staff.sum.closed")}</dt>
           <dd className="clock-digits mt-1 text-4xl">{thisWeek.closed}</dd>
           <Change now={thisWeek.closed} before={lastWeek.closed} t={t} />
         </div>
-        <div className="col-span-2 border-t border-rule p-4 lg:col-span-1 lg:border-l lg:border-t-0">
+        <div className="col-span-2 border-t border-alu p-4 lg:col-span-1 lg:border-l lg:border-t-0">
           <dt className="text-sm font-bold text-soft">{t("staff.sum.passed")}</dt>
           <dd className="clock-digits mt-1 text-4xl">{summary.passedOnThisWeek}</dd>
         </div>
@@ -106,14 +105,14 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <section aria-labelledby="trend" className="panel space-y-3 p-5">
           <div>
-            <h2 id="trend" className="text-xl font-semibold">{t("overview.trend")}</h2>
+            <h2 id="trend" className="text-2xl">{t("overview.trend")}</h2>
             <p className="text-sm text-soft">{t("overview.trend.lede")}</p>
           </div>
           <WeeklyChart weeks={weeks.slice(-range)} t={t} />
         </section>
         <section aria-labelledby="by-category" className="panel space-y-3 p-5">
           <div>
-            <h2 id="by-category" className="text-xl font-semibold">{t("overview.byCategory")}</h2>
+            <h2 id="by-category" className="text-2xl">{t("overview.byCategory")}</h2>
             <p className="text-sm text-soft">{t("overview.byCategory.lede")}</p>
           </div>
           {categories.length === 0 ? <p className="text-soft">{t("analytics.empty")}</p> : <CategoryBars rows={categories} t={t} />}
@@ -123,9 +122,9 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-labelledby="attention" className="panel p-5">
-          <h2 id="attention" className="mb-2 text-xl font-semibold">{t("overview.attention")}</h2>
+          <h2 id="attention" className="mb-2 text-2xl">{t("overview.attention")}</h2>
           {waiting.length === 0 ? (
-            <p className="border-2 border-dashed border-ink p-6 text-center">{t("overview.attention.empty")}</p>
+            <p className="rounded-housing border border-dashed border-alu p-6 text-center">{t("overview.attention.empty")}</p>
           ) : (
             <ul className="ledger">
               {waiting.map((report) => (
@@ -147,9 +146,9 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
         </section>
 
         <section aria-labelledby="recent" className="panel p-5">
-          <h2 id="recent" className="mb-2 text-xl font-semibold">{t("overview.recent")}</h2>
+          <h2 id="recent" className="mb-2 text-2xl">{t("overview.recent")}</h2>
           {recent.length === 0 ? (
-            <p className="border-2 border-dashed border-ink p-6 text-center">{t("overview.recent.empty")}</p>
+            <p className="rounded-housing border border-dashed border-alu p-6 text-center">{t("overview.recent.empty")}</p>
           ) : (
             <ol className="ledger">
               {recent.map((item) => (

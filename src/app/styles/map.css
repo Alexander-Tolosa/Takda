@@ -1,0 +1,951 @@
+/* Area stylesheet: the live clock map, its pins, the nameplate, the list panel and sheet, and the
+   About card (public-board). Unlayered on purpose, so it can override Leaflet's own CSS.
+   Motion here is opt-in: only with no reduced-motion preference and not paused (html[data-motion]). */
+
+/* ---------- The ground: Leaflet, restyled as galvanized steel ---------- */
+.leaflet-container {
+  font-family: var(--font-body);
+  z-index: 0;
+  background: var(--color-steel-2);
+  outline-offset: -3px;
+}
+/* The city is drawn in galvanized steel: fully desaturated (no colour cast), then darkened and
+   re-contrasted so land reads as light steel (about #e2e5e4) and roads as near white, with a 4% steel
+   cast. The credit is a control, not a
+   tile, so it is never filtered. */
+.leaflet-tile-pane {
+  filter: grayscale(1) brightness(0.73) contrast(2.1) sepia(0.04) hue-rotate(110deg);
+}
+
+/* Zoom buttons: bakelite keys, 44 px, bottom right. */
+.leaflet-bar,
+.leaflet-touch .leaflet-bar {
+  border: 1px solid var(--color-bakelite);
+  border-radius: var(--radius-housing);
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+}
+.leaflet-bar a,
+.leaflet-touch .leaflet-bar a {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  line-height: 1;
+  background: var(--color-bakelite);
+  color: var(--color-wheel);
+  border-bottom: 1px solid var(--color-alu);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.leaflet-bar a:last-child {
+  border-bottom: 0;
+}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+  background: var(--color-bakelite-2);
+  color: var(--color-wheel);
+}
+.leaflet-bar a:focus-visible {
+  outline: 3px solid var(--color-wheel);
+  outline-offset: -5px;
+}
+.leaflet-bar a.leaflet-disabled {
+  background: var(--color-bakelite-2);
+  color: var(--color-alu);
+}
+
+/* The required OpenStreetMap credit stays visible, with links large enough to tap. */
+.leaflet-control-attribution {
+  background: rgb(251 251 250 / 0.94);
+  color: var(--color-bakelite);
+  font-size: 0.75rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-housing) 0 0 0;
+}
+.leaflet-control-attribution a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  color: var(--color-bakelite);
+  text-decoration: underline;
+}
+
+/* ---------- Pins: a seal and a register on a stem whose tip is the exact place ---------- */
+.takda-marker {
+  width: 0;
+  height: 0;
+  background: none;
+  border: 0;
+}
+.takda-marker:focus {
+  outline: none;
+}
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -100%);
+}
+.pin-cap {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: var(--radius-housing);
+  box-shadow: 0 0 0 1.5px var(--color-wheel), var(--shadow-lift);
+}
+/* A larger touch area than the capsule itself (44 px or more). */
+.pin-cap::after {
+  content: "";
+  position: absolute;
+  inset: -0.4rem;
+}
+.pin-seal {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  min-height: 2.25rem;
+  border-radius: var(--radius-housing) 0 0 var(--radius-housing);
+}
+.pin[data-bare] .pin-seal {
+  border-radius: var(--radius-housing);
+}
+.pin-seal svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Seal colours are the status colours; each also has its own icon, and the pin's name says the word. */
+.pin[data-status="received"] .pin-seal {
+  background: var(--color-received);
+  color: var(--color-bakelite);
+}
+.pin[data-status="acknowledged"] .pin-seal {
+  background: var(--color-acknowledged);
+  color: var(--color-on-strong);
+}
+.pin[data-status="fixed"] .pin-seal {
+  background: var(--color-fixed);
+  color: var(--color-on-strong);
+}
+.pin-cap .reg {
+  border-radius: 0 var(--radius-housing) var(--radius-housing) 0;
+}
+.pin-cap .reg-compact {
+  font-size: 1rem;
+}
+.pin-cap .reg-row {
+  font-size: 1.125rem;
+}
+.pin-count {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.5rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-bakelite);
+  background: var(--color-wheel);
+  color: var(--color-bakelite);
+  font-family: var(--font-digits);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.pin-count[hidden] {
+  display: none;
+}
+.pin-stem {
+  position: relative;
+  width: 3px;
+  height: 0.5rem;
+  background: var(--color-bakelite);
+  box-shadow: 0 0 0 1px var(--color-wheel);
+}
+/* The foot of the stem marks the exact spot. */
+.pin-stem::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-radius: 9999px;
+  background: var(--color-bakelite);
+  box-shadow: 0 0 0 1.5px var(--color-wheel);
+}
+/* A group register: reports whose pins would overlap, drawn as one bigger register. The second
+   housing edge peeking out behind the case reads as "a stack"; it is a layer, not a shadow. */
+.takda-marker.is-grouped {
+  display: none;
+}
+.pin-group .pin-cap {
+  isolation: isolate;
+}
+.pin-group .pin-cap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  translate: 6px -6px;
+  border-radius: var(--radius-housing);
+  background: var(--color-bakelite-2);
+  box-shadow: 0 0 0 1.5px var(--color-wheel);
+}
+.pin-seals {
+  display: flex;
+}
+.pin-seals .pin-seal {
+  width: 1.5rem;
+  border-radius: 0;
+}
+.pin-seals .pin-seal:first-child {
+  border-radius: var(--radius-housing) 0 0 var(--radius-housing);
+}
+.pin-seals .pin-seal:only-child {
+  width: 2.25rem;
+}
+.pin-seals .pin-seal svg {
+  width: 1rem;
+  height: 1rem;
+}
+.pin-group .pin-seal[data-status="received"] {
+  background: var(--color-received);
+  color: var(--color-bakelite);
+}
+.pin-group .pin-seal[data-status="acknowledged"] {
+  background: var(--color-acknowledged);
+  color: var(--color-on-strong);
+}
+.pin-group .pin-seal[data-status="fixed"] {
+  background: var(--color-fixed);
+  color: var(--color-on-strong);
+}
+.pin-group .pin-cap .reg {
+  border-radius: 0;
+}
+/* The count sits in a wheel window, like the counters. */
+.pin-total {
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  padding: 0 0.375rem;
+  border-radius: 0 var(--radius-housing) var(--radius-housing) 0;
+  border-left: 1px solid var(--color-bakelite);
+  background: var(--color-wheel);
+  color: var(--color-bakelite);
+  font-family: var(--font-digits);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 0.14em 0.12em -0.1em rgb(21 24 23 / 0.35), inset 0 -0.14em 0.12em -0.1em rgb(21 24 23 / 0.35);
+}
+/* Selected: a double ring, a taller stem and the full row. Not colour alone. */
+.pin[data-selected="true"] .pin-cap {
+  box-shadow: 0 0 0 3px var(--color-wheel), 0 0 0 5px var(--color-bakelite), var(--shadow-lift);
+}
+.pin[data-selected="true"] .pin-stem {
+  height: 0.875rem;
+}
+.takda-marker:focus-visible .pin-cap {
+  outline: 3px solid var(--color-acknowledged);
+  outline-offset: 5px;
+}
+
+/* The page's one entrance: pins clunk into place with a short stagger, on first load only. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="paused"]) .pin[data-enter="true"] {
+    animation: pin-clunk 240ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+}
+@keyframes pin-clunk {
+  from {
+    opacity: 0;
+    translate: 0 -1.25rem;
+  }
+  70% {
+    opacity: 1;
+    translate: 0 0.15rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ---------- The map app layout ---------- */
+/* Phone first: the map above, a bottom sheet over its lower edge. The map stops where the sheet
+   starts, so the credit and zoom buttons are never covered. */
+.map-app {
+  --sheet-h: 8.75rem;
+  position: absolute;
+  inset: 0 0 var(--bottom-nav-h) 0;
+}
+.map-app[data-card="true"] {
+  --sheet-h: min(17.5rem, 62%);
+}
+.map-app[data-sheet="open"] {
+  --sheet-h: 70%;
+}
+@media (min-width: 48rem) {
+  .map-app {
+    bottom: 0;
+  }
+}
+.map-stage {
+  position: absolute;
+  inset: 0 0 var(--sheet-h) 0;
+}
+.map-nameplate,
+.map-tab {
+  display: none;
+}
+
+.map-aside {
+  --focus: var(--color-wheel);
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 5;
+  height: var(--sheet-h);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-bakelite);
+  color: var(--color-wheel);
+  border-top: 1px solid var(--color-alu);
+}
+/* Phone peek: the promise on one line, so the first screen says every report gets a clock. */
+.map-peek-line {
+  padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left));
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--color-wheel);
+}
+.map-app[data-sheet="open"] .map-peek-line,
+.map-app[data-card="true"] .map-peek-line {
+  display: none;
+}
+.map-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0 max(0.75rem, env(safe-area-inset-left));
+}
+.map-head .counters {
+  flex: 1;
+  min-width: 0;
+}
+.map-handle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-alu);
+  border-radius: var(--radius-control);
+  background: var(--color-bakelite-2);
+  color: var(--color-wheel);
+}
+.map-cta {
+  padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0.5rem max(0.75rem, env(safe-area-inset-left));
+}
+.map-cta .btn {
+  width: 100%;
+}
+/* On the dark sheet and nameplate the one main action is inverted: wheel white on bakelite. */
+.map-cta .btn-primary,
+.map-nameplate .btn-primary {
+  background: var(--color-wheel);
+  border-color: var(--color-wheel);
+  color: var(--color-bakelite);
+}
+.map-cta .btn-primary:hover:not(:disabled),
+.map-nameplate .btn-primary:hover:not(:disabled) {
+  background: var(--color-steel);
+  border-color: var(--color-steel);
+}
+.map-body {
+  --focus: var(--color-acknowledged);
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: 0.5rem;
+  overflow-y: auto;
+  background: var(--color-steel);
+  color: var(--color-bakelite);
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+/* Folded down: only the peek shows, and the list is out of the tab order. */
+.map-app[data-sheet="peek"] .map-body {
+  display: none;
+}
+
+/* ---------- PC: nameplate over the left of the map, list panel as a column on the right ---------- */
+@media (min-width: 64rem) {
+  .map-app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .map-stage {
+    position: relative;
+    inset: auto;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .map-aside {
+    --focus: var(--color-acknowledged);
+    position: relative;
+    inset: auto;
+    grid-column: 2;
+    grid-row: 1;
+    width: 26rem;
+    height: auto;
+    overflow: visible;
+    background: var(--color-steel);
+    color: var(--color-bakelite);
+    border-top: 0;
+    border-left: 1px solid var(--color-bakelite);
+  }
+  .map-app[data-collapsed="true"] .map-aside {
+    width: 0;
+    border-left: 0;
+  }
+  .map-app[data-collapsed="true"] .map-body,
+  .map-app[data-collapsed="true"] .map-card {
+    display: none;
+  }
+  /* The sheet's peek belongs to phones. The list is always an open column here. */
+  .map-head,
+  .map-cta,
+  .map-peek-line {
+    display: none;
+  }
+  .map-app[data-sheet="peek"] .map-body {
+    display: block;
+  }
+  .map-body {
+    margin-top: 0.5rem;
+    padding-bottom: 1rem;
+  }
+  .map-tab {
+    position: absolute;
+    right: 100%;
+    top: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--color-bakelite);
+    border-right: 0;
+    border-radius: var(--radius-control) 0 0 var(--radius-control);
+    background: var(--color-bakelite);
+    color: var(--color-wheel);
+    --focus: var(--color-bakelite);
+  }
+  .map-tab:focus-visible {
+    outline-offset: -5px;
+    outline-color: var(--color-wheel);
+  }
+  .map-nameplate {
+    --focus: var(--color-wheel);
+    position: absolute;
+    left: 0.75rem;
+    top: 0.75rem;
+    z-index: 5;
+    display: grid;
+    gap: 0.875rem;
+    width: 19rem;
+    max-height: calc(100% - 1.5rem);
+    overflow-y: auto;
+    padding: 1rem;
+    box-shadow: var(--shadow-lift);
+  }
+  .map-foot-phone {
+    display: none;
+  }
+}
+
+.map-wordmark {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.map-lede {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--color-alu);
+}
+.map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+.map-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.map-emergency {
+  border-top: 1px solid rgb(174 182 183 / 0.4);
+  padding-top: 0.625rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-alu);
+}
+.map-noscript {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  top: 0.75rem;
+  z-index: 6;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-bakelite);
+  border-radius: var(--radius-housing);
+  background: var(--color-wheel);
+}
+
+/* ---------- Status counters: small wheel readouts, each with its seal icon and word ---------- */
+.counters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.counter {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.counter-word {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--counter-ink, var(--color-alu));
+}
+.counter-body {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+}
+.counter-seal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.625rem;
+}
+.counter[data-status="received"] .counter-seal {
+  background: var(--color-received);
+  color: var(--color-bakelite);
+}
+.counter[data-status="acknowledged"] .counter-seal {
+  background: var(--color-acknowledged);
+  color: var(--color-on-strong);
+}
+.counter[data-status="fixed"] .counter-seal {
+  background: var(--color-fixed);
+  color: var(--color-on-strong);
+}
+.counter-wheel {
+  flex: 1;
+  min-width: 0;
+  padding: 0.3rem 0.25rem;
+  background: var(--color-wheel);
+  color: var(--color-bakelite);
+  text-align: center;
+  font-size: 1.125rem;
+  box-shadow: inset 0 0.14em 0.12em -0.1em rgb(21 24 23 / 0.35), inset 0 -0.14em 0.12em -0.1em rgb(21 24 23 / 0.35);
+}
+.map-nameplate .counter-wheel {
+  font-size: 1.75rem;
+  padding: 0.4rem 0.25rem;
+}
+.map-nameplate .counter-seal {
+  width: 2rem;
+}
+
+/* ---------- Filters, list, empty state ---------- */
+.map-filters {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+}
+.map-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.map-chip {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.9375rem;
+}
+.map-chip .clock-digits {
+  font-size: 1rem;
+}
+.map-groups {
+  display: grid;
+  gap: 1rem;
+  padding: 0.75rem;
+}
+.map-group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+  font-size: 1.125rem;
+  letter-spacing: 0.06em;
+}
+.map-group-title .clock-digits {
+  font-size: 1.125rem;
+  color: var(--color-soft);
+}
+.map-row-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-height: 4.5rem;
+  padding: 0.625rem 0.5rem;
+  color: var(--color-bakelite);
+  text-decoration: none;
+}
+.map-row-link:hover,
+.map-row-link:focus-visible {
+  background: var(--color-wheel);
+}
+.map-row-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.map-row-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.map-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-soft);
+}
+.map-row-clock {
+  justify-self: end;
+  text-align: right;
+}
+.map-row-clock .reg-row {
+  font-size: 1.25rem;
+}
+.map-row-caption {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-soft);
+}
+/* The row of the selected pin is inverted: wheel on bakelite, never a coloured edge. */
+.map-row[data-selected="true"] .map-row-link {
+  --focus: var(--color-wheel);
+  background: var(--color-bakelite);
+  color: var(--color-wheel);
+}
+.map-row[data-selected="true"] .map-row-meta,
+.map-row[data-selected="true"] .map-row-caption {
+  color: var(--color-alu);
+}
+.map-row[data-selected="true"] .reg {
+  box-shadow: 0 0 0 1px var(--color-alu);
+}
+.map-empty {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  margin: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-bakelite);
+  border-radius: var(--radius-housing);
+  background: var(--color-wheel);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+.map-foot {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+  padding: 0 0.75rem;
+}
+.map-foot .map-emergency {
+  color: var(--color-soft);
+  border-top-color: var(--color-alu);
+}
+
+/* ---------- The selected report's card ---------- */
+.map-card {
+  --focus: var(--color-acknowledged);
+  display: grid;
+  gap: 0.375rem;
+  margin: 0.5rem 0.75rem 0;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border: 1px solid var(--color-alu);
+  border-radius: var(--radius-housing);
+  background: var(--color-wheel);
+  color: var(--color-bakelite);
+  box-shadow: var(--shadow-lift);
+}
+.map-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.map-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.375rem;
+}
+.map-card-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-right: -0.375rem;
+  border: 1px solid var(--color-bakelite);
+  border-radius: var(--radius-control);
+  background: var(--color-wheel);
+}
+.map-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-soft);
+}
+.map-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.map-card-caption {
+  margin-bottom: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-soft);
+}
+.map-card .reg-large {
+  --reg-size: clamp(1.125rem, 5vw, 1.5rem);
+}
+@media (min-width: 64rem) {
+  .map-card .reg-large {
+    --reg-size: 2.25rem;
+  }
+}
+
+/* ---------- Plain list (view=list): no map, a full-width column ---------- */
+.map-listview {
+  position: absolute;
+  inset: 0 0 var(--bottom-nav-h) 0;
+  overflow-y: auto;
+  background: var(--color-steel);
+}
+@media (min-width: 48rem) {
+  .map-listview {
+    bottom: 0;
+  }
+}
+.map-listview-inner {
+  --counter-ink: var(--color-soft);
+  display: grid;
+  gap: 1rem;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+}
+.map-listview-title {
+  font-size: var(--text-h1);
+}
+.map-listview .map-lede,
+.map-listview .map-emergency {
+  color: var(--color-soft);
+}
+.map-listview .map-emergency {
+  border-top-color: var(--color-alu);
+}
+.map-listview .map-filters,
+.map-listview .map-groups {
+  padding: 0;
+}
+.map-listview .counter-body {
+  border: 1px solid var(--color-bakelite);
+}
+
+/* ---------- /about: the printed instruction card ---------- */
+.about {
+  display: grid;
+  gap: 3rem;
+  max-width: 70ch;
+  padding-bottom: 2rem;
+}
+.about-section {
+  display: grid;
+  gap: 1rem;
+  border-top: 4px solid var(--color-bakelite);
+  padding-top: 1rem;
+}
+.about-section > h2 {
+  font-size: var(--text-h2);
+}
+.about-lede {
+  font-size: 1.125rem;
+  color: var(--color-soft);
+}
+.about-rows > * + * {
+  border-top: 1px solid var(--color-alu);
+}
+.about-row {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.875rem 0;
+}
+.about-row h3 {
+  font-size: 1.375rem;
+}
+.about-row-link {
+  display: grid;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  padding: 0.875rem 0.5rem;
+  color: var(--color-bakelite);
+  text-decoration: none;
+}
+.about-row-link:hover,
+.about-row-link:focus-visible {
+  background: var(--color-wheel);
+}
+.about-row-link h3 {
+  font-size: 1.375rem;
+}
+.about-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 0.875rem 0;
+}
+.about-step-n {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 3rem;
+  border-radius: var(--radius-housing);
+  background: var(--color-bakelite);
+  color: var(--color-wheel);
+  font-family: var(--font-digits);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.about-step > div {
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
+}
+.about-statuses {
+  /* A vertical run, every seal on one left edge with its connector on the same axis below it. */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+.about-solution {
+  padding: 1.5rem 1.25rem;
+  border-radius: var(--radius-housing);
+  background: var(--color-bakelite);
+  color: var(--color-wheel);
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.about-faq summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  font-weight: 700;
+}
+.about-faq p {
+  padding-bottom: 0.75rem;
+  color: var(--color-soft);
+}
+.about-cta {
+  --focus: var(--color-wheel);
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 1.5rem 1.25rem;
+  border-radius: var(--radius-housing);
+  background: var(--color-bakelite);
+  color: var(--color-wheel);
+}
+.about-cta p {
+  color: var(--color-alu);
+}
+.about-cta .btn-primary {
+  background: var(--color-wheel);
+  border-color: var(--color-wheel);
+  color: var(--color-bakelite);
+}
+.about-cta .map-link {
+  color: var(--color-wheel);
+}

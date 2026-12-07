@@ -30,7 +30,7 @@ export function CloseForm({ id, needsBefore }: { id: string; needsBefore: boolea
       {needsBefore ? <PhotoField name="before" label={t("action.close.before")} /> : null}
 
       {confirming ? (
-        <div role="alert" className="flex flex-wrap gap-2 border-2 border-ink bg-marigold-tint p-3">
+        <div role="alert" className="flex flex-wrap gap-2 rounded-control border border-bakelite bg-received-tint p-3">
           <SubmitButton className="btn btn-primary" pendingLabel={t("action.sending")}>
             <BadgeCheck aria-hidden="true" size={20} />
             {t("action.close.confirm")}

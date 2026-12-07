@@ -1,99 +1,354 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T00:00:00Z",
+  "generatedAt": "2026-12-07T00:00:00Z",
   "title": "Design System: Takda",
   "extensions": {
     "colorMeta": {
-      "wall": {
+      "steel": {
         "role": "neutral",
-        "displayName": "Sea-glass Wall",
-        "canonical": "#e8f1f0"
+        "displayName": "Galvanized Steel",
+        "canonical": "#e3e7e6",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#484b4a",
+          "#868989",
+          "#c4c8c7",
+          "#e6eae9",
+          "#ecefee",
+          "#f2f4f3",
+          "#f8f9f8"
+        ]
       },
-      "paper": {
+      "steel-2": {
         "role": "neutral",
-        "displayName": "White Card",
-        "canonical": "#ffffff"
+        "displayName": "Deep Steel",
+        "canonical": "#d2d8d7",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#434646",
+          "#7c8180",
+          "#b5bbba",
+          "#d7dcdc",
+          "#e1e6e4",
+          "#eceeee",
+          "#f6f8f6"
+        ]
       },
-      "ink": {
+      "wheel": {
+        "role": "primary",
+        "displayName": "Wheel White",
+        "canonical": "#fbfbfa",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#4f5050",
+          "#949594",
+          "#d9d9d8",
+          "#fbfbfa",
+          "#fbfbfa",
+          "#fafbfa",
+          "#fafbfa"
+        ]
+      },
+      "bakelite": {
+        "role": "primary",
+        "displayName": "Bakelite Black",
+        "canonical": "#151817",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#0d0f0f",
+          "#101312",
+          "#131615",
+          "#323534",
+          "#6d706f",
+          "#a8aaa9",
+          "#e3e4e3"
+        ]
+      },
+      "bakelite-2": {
         "role": "neutral",
-        "displayName": "Deep Ink",
-        "canonical": "#0b2e33"
+        "displayName": "Bakelite Two",
+        "canonical": "#2a2f2e",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#131616",
+          "#1c201f",
+          "#252a29",
+          "#454948",
+          "#7a7e7d",
+          "#b0b2b1",
+          "#e5e7e6"
+        ]
       },
       "soft": {
         "role": "neutral",
-        "displayName": "Soft Ink",
-        "canonical": "#3c5c60"
+        "displayName": "Soft Slate",
+        "canonical": "#44504f",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#1b1f1f",
+          "#2b3332",
+          "#3c4645",
+          "#5b6665",
+          "#8a9291",
+          "#b9bebd",
+          "#e8eae9"
+        ]
       },
-      "rule": {
+      "alu": {
         "role": "neutral",
-        "displayName": "Rule",
-        "canonical": "#c6dad8"
+        "displayName": "Aluminium",
+        "canonical": "#aeb6b7",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#393d3d",
+          "#686d6e",
+          "#979e9f",
+          "#b8bfc0",
+          "#cbd1d1",
+          "#dfe2e2",
+          "#f2f4f3"
+        ]
       },
-      "ochre": {
-        "role": "secondary",
-        "displayName": "Amber Received",
-        "canonical": "#b07a00"
+      "on-strong": {
+        "role": "neutral",
+        "displayName": "On Strong White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#505151",
+          "#969797",
+          "#dcdcdc",
+          "#fefefe",
+          "#fdfdfd",
+          "#fcfcfc",
+          "#fafbfa"
+        ]
       },
-      "slate": {
+      "received": {
         "role": "secondary",
-        "displayName": "Slate Acknowledged",
-        "canonical": "#1d7380"
+        "displayName": "Amber Seal",
+        "canonical": "#e3a200",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#483709",
+          "#866205",
+          "#c48d02",
+          "#e6ad20",
+          "#ecc460",
+          "#f2dba1",
+          "#f8f2e1"
+        ]
+      },
+      "received-tint": {
+        "role": "secondary",
+        "displayName": "Amber Tint",
+        "canonical": "#fbebb9",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#4f4c3d",
+          "#948b6f",
+          "#d9cba0",
+          "#fbedc1",
+          "#fbf1d2",
+          "#faf5e3",
+          "#faf9f4"
+        ]
+      },
+      "acknowledged": {
+        "role": "secondary",
+        "displayName": "Reader Blue",
+        "canonical": "#2155a3",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#112137",
+          "#173662",
+          "#1e4b8d",
+          "#3d6aae",
+          "#7595c5",
+          "#acc0db",
+          "#e4eaf1"
+        ]
+      },
+      "acknowledged-tint": {
+        "role": "secondary",
+        "displayName": "Blue Tint",
+        "canonical": "#dce7f6",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#464b4f",
+          "#828992",
+          "#bec8d5",
+          "#e0eaf7",
+          "#e8eff8",
+          "#eff4f9",
+          "#f7f9fa"
+        ]
+      },
+      "fixed": {
+        "role": "secondary",
+        "displayName": "Seal Green",
+        "canonical": "#157a3c",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#0d2b1a",
+          "#104b27",
+          "#136a35",
+          "#328b54",
+          "#6dac85",
+          "#a8cdb6",
+          "#e3eee7"
+        ]
+      },
+      "fixed-tint": {
+        "role": "secondary",
+        "displayName": "Green Tint",
+        "canonical": "#d8efdf",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#454d48",
+          "#808e85",
+          "#bbcfc1",
+          "#dcf1e2",
+          "#e5f4e9",
+          "#eef7f0",
+          "#f7faf7"
+        ]
       },
       "brick": {
-        "role": "secondary",
-        "displayName": "Brick Alert",
-        "canonical": "#b3342b"
+        "role": "tertiary",
+        "displayName": "Brick",
+        "canonical": "#b3342b",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#3a1715",
+          "#6b231e",
+          "#9b2e27",
+          "#bc4e46",
+          "#ce817b",
+          "#e1b4b0",
+          "#f3e7e5"
+        ]
       },
-      "river": {
-        "role": "primary",
-        "displayName": "River Teal",
-        "canonical": "#0d4a52"
+      "brick-tint": {
+        "role": "tertiary",
+        "displayName": "Brick Tint",
+        "canonical": "#f6dcd9",
+        "tonalRamp": [
+          "#0a0c0c",
+          "#4d4747",
+          "#918381",
+          "#d4bebc",
+          "#f7e0dd",
+          "#f8e8e6",
+          "#f9f0ee",
+          "#faf8f7"
+        ]
       }
     },
     "typographyMeta": {
       "clock": {
         "displayName": "Clock",
-        "purpose": "The live age of a report, with tabular figures."
+        "purpose": "Large register digits on report detail."
       },
-      "headline": {
-        "displayName": "Headline",
-        "purpose": "Page and section titles."
+      "h1": {
+        "displayName": "Page title",
+        "purpose": "One size on every page."
+      },
+      "h2": {
+        "displayName": "Section title",
+        "purpose": "Section headings."
+      },
+      "nameplate": {
+        "displayName": "Nameplate",
+        "purpose": "Stamped labels on housings and panels."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Controls, uppercase condensed."
+      },
+      "stamp": {
+        "displayName": "Seal word",
+        "purpose": "The status word on a seal tag."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Reading text and form input."
+        "purpose": "Running text, 16px floor."
       },
-      "small": {
-        "displayName": "Small",
-        "purpose": "Helper text, error text, stamps and secondary row details."
-      },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Small uppercase captions."
+      "help": {
+        "displayName": "Help",
+        "purpose": "Secondary text in soft slate."
       }
     },
     "shadows": [
       {
         "name": "lift",
-        "value": "0 1px 0 rgb(11 46 51 / 0.06), 0 10px 20px -16px rgb(11 46 51 / 0.45)",
-        "purpose": "Cards and map pins."
+        "value": "0 1px 0 rgb(21 24 23 / 0.08), 0 12px 22px -14px rgb(21 24 23 / 0.5)",
+        "purpose": "The one cast shadow: pins, floating panels, zoom keys, selected map card."
+      },
+      {
+        "name": "wheel-shade",
+        "value": "inset 0 0.14em 0.12em -0.1em rgb(21 24 23 / 0.35), inset 0 -0.14em 0.12em -0.1em rgb(21 24 23 / 0.35)",
+        "purpose": "Top and bottom shade so a digit window reads as a drum."
+      },
+      {
+        "name": "field-window",
+        "value": "inset 0 2px 3px -2px rgb(21 24 23 / 0.3)",
+        "purpose": "Inputs look cut into the housing."
+      },
+      {
+        "name": "selected-pin",
+        "value": "0 0 0 3px #fbfbfa, 0 0 0 5px #151817, var(--shadow-lift)",
+        "purpose": "Double ring on the selected pin; selection is never colour alone."
+      },
+      {
+        "name": "selected-line",
+        "value": "inset 0 0 0 1px #151817, inset 0 0 0 2px #aeb6b7",
+        "purpose": "Stamped aluminium inner line on the chosen filter or view."
       }
     ],
     "motion": [
       {
-        "name": "state-change",
-        "value": "150ms ease-out",
-        "purpose": "Button color and press transitions."
+        "name": "wheel-roll",
+        "value": "transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Register digit strip slides to the new digit. Only with no reduced-motion preference and not data-motion=paused."
+      },
+      {
+        "name": "disc-turn",
+        "value": "rotate 360deg, 14s linear infinite",
+        "purpose": "Aluminium disc turns while a report is open."
+      },
+      {
+        "name": "pin-clunk",
+        "value": "240ms cubic-bezier(0.2, 0.9, 0.3, 1), 45ms stagger",
+        "purpose": "Pins drop in once on first load."
+      },
+      {
+        "name": "seal-clunk",
+        "value": "240ms cubic-bezier(0.3, 1.5, 0.5, 1)",
+        "purpose": "Seal tag lands on report filed and detail."
+      },
+      {
+        "name": "press",
+        "value": "translateY(1px), instant",
+        "purpose": "Button press; hover, selected and pressed states have no transition."
       }
     ],
     "breakpoints": [
       {
         "name": "sm",
-        "value": "640px"
+        "value": "640px (40rem)"
       },
       {
         "name": "md",
-        "value": "768px"
+        "value": "768px (48rem)"
+      },
+      {
+        "name": "lg",
+        "value": "1024px (64rem)"
+      },
+      {
+        "name": "small-phone",
+        "value": "320px floor"
       }
     ]
   },
@@ -102,102 +357,129 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one main action on a screen.",
-      "html": "<button class=\"ds-btn-primary\">Send report</button>",
-      "css": ".ds-btn-primary{min-height:2.75rem;padding:.5rem 1rem;border-radius:1rem;border:2px solid #0d4a52;background:#0d4a52;color:#fff;font-weight:700;cursor:pointer;transition:background-color 150ms ease-out}.ds-btn-primary:hover{background:#083940;border-color:#083940}.ds-btn-primary:focus-visible{outline:3px solid #0d4a52;outline-offset:2px}"
+      "description": "The one main action per screen.",
+      "html": "<button class=\"ds-btn-primary\">File a report</button>",
+      "css": ".ds-btn-primary{min-height:44px;padding:8px 16px;border:1px solid #151817;border-radius:6px;background:#151817;color:#fbfbfa;font-size:17px;letter-spacing:.06em;line-height:1.1;font-family:'Barlow Condensed',system-ui,sans-serif;font-weight:700;text-transform:uppercase;cursor:pointer}.ds-btn-primary:hover{background:#2a2f2e;border-color:#2a2f2e}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:3px solid #2155a3;outline-offset:2px}"
     },
     {
       "name": "Quiet Button",
       "kind": "button",
       "refersTo": "button-quiet",
-      "description": "Secondary actions and filters.",
-      "html": "<button class=\"ds-btn-quiet\">Filter</button>",
-      "css": ".ds-btn-quiet{min-height:2.75rem;padding:.5rem 1rem;border-radius:1rem;border:2px solid #0b2e33;background:transparent;color:#0b2e33;font-weight:700;cursor:pointer}.ds-btn-quiet:hover{background:#0b2e33;color:#ffffff}.ds-btn-quiet:focus-visible{outline:3px solid #0d4a52;outline-offset:2px}"
+      "description": "Secondary and header actions.",
+      "html": "<button class=\"ds-btn-quiet\">How it works</button>",
+      "css": ".ds-btn-quiet{min-height:44px;padding:8px 16px;border:1px solid #151817;border-radius:6px;background:#fbfbfa;color:#151817;font-size:17px;letter-spacing:.06em;line-height:1.1;font-family:'Barlow Condensed',system-ui,sans-serif;font-weight:700;text-transform:uppercase;cursor:pointer}.ds-btn-quiet:hover{background:#e3e7e6}.ds-btn-quiet:active{transform:translateY(1px)}.ds-btn-quiet:focus-visible{outline:3px solid #2155a3;outline-offset:2px}"
+    },
+    {
+      "name": "Selected Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The chosen filter or view, with a stamped aluminium inner line.",
+      "html": "<button class=\"ds-btn-selected\">Open</button>",
+      "css": ".ds-btn-selected{min-height:44px;padding:8px 16px;border:1px solid #151817;border-radius:6px;background:#151817;color:#fbfbfa;box-shadow:inset 0 0 0 1px #151817,inset 0 0 0 2px #aeb6b7;font-size:17px;letter-spacing:.06em;font-family:'Barlow Condensed',system-ui,sans-serif;font-weight:700;text-transform:uppercase;cursor:pointer}.ds-btn-selected:focus-visible{outline:3px solid #2155a3;outline-offset:2px}"
     },
     {
       "name": "Text Field",
       "kind": "input",
       "refersTo": "field",
-      "description": "Text input at 16 px so iOS does not zoom.",
-      "html": "<input class=\"ds-field\" placeholder=\"Describe the problem\">",
-      "css": ".ds-field{display:block;width:100%;min-height:2.75rem;padding:.5rem .75rem;border-radius:1rem;border:2px solid #0b2e33;background:#ffffff;color:#0b2e33;font-size:1rem}.ds-field:focus-visible{outline:3px solid #0d4a52;outline-offset:2px}"
+      "description": "A window cut into the housing.",
+      "html": "<input class=\"ds-input\" placeholder=\"Describe the problem\" />",
+      "css": ".ds-input{display:block;width:100%;min-height:44px;padding:8px 12px;border:1px solid #151817;border-radius:6px;background:#fbfbfa;color:#151817;font:16px 'Public Sans',system-ui,sans-serif;box-shadow:inset 0 2px 3px -2px rgb(21 24 23 / .3)}.ds-input::placeholder{color:#44504f;opacity:1}.ds-input:focus-visible{outline:3px solid #2155a3;outline-offset:2px}"
     },
     {
-      "name": "Received Stamp",
+      "name": "Seal Tags",
       "kind": "chip",
       "refersTo": "stamp-received",
-      "description": "A report has been received.",
-      "html": "<span class=\"ds-stamp ds-stamp-received\">Received</span>",
-      "css": ".ds-stamp{display:inline-flex;min-height:1.75rem;align-items:center;padding:.125rem .75rem;border-radius:9999px;font-size:.875rem;font-weight:700}.ds-stamp-received{background:#fdecc0;color:#5a4100}"
+      "description": "The three statuses: icon, exact word, notched leading edge.",
+      "html": "<span class=\"ds-stamp ds-s1\">Received</span> <span class=\"ds-stamp ds-s2\">Acknowledged</span> <span class=\"ds-stamp ds-s3\">Fixed</span>",
+      "css": ".ds-stamp{display:inline-flex;align-items:center;min-height:28px;padding:2px 12px 2px 16px;border-radius:2px 6px 6px 2px;font-size:16px;letter-spacing:.08em;line-height:1.1;white-space:nowrap;font-family:'Barlow Condensed',system-ui,sans-serif;font-weight:700;text-transform:uppercase;-webkit-mask-image:radial-gradient(circle 5px at 0 50%,transparent 5px,#000 5.5px);mask-image:radial-gradient(circle 5px at 0 50%,transparent 5px,#000 5.5px)}.ds-s1{background:#e3a200;color:#151817}.ds-s2{background:#2155a3;color:#fff}.ds-s3{background:#157a3c;color:#fff}"
     },
     {
-      "name": "Acknowledged Stamp",
-      "kind": "chip",
-      "refersTo": "stamp-acknowledged",
-      "description": "Staff have seen the report.",
-      "html": "<span class=\"ds-stamp ds-stamp-ack\">Acknowledged</span>",
-      "css": ".ds-stamp{display:inline-flex;min-height:1.75rem;align-items:center;padding:.125rem .75rem;border-radius:9999px;font-size:.875rem;font-weight:700}.ds-stamp-ack{background:#d3ecef;color:#0d4a52}"
+      "name": "Register",
+      "kind": "custom",
+      "refersTo": "register",
+      "description": "Signature: bakelite capsule, aluminium disc, white wheel windows. Wheels roll and the disc turns only when motion is allowed.",
+      "html": "<span class=\"ds-reg\"><span class=\"ds-disc\"></span><span class=\"ds-wheels\"><span class=\"ds-w\">2</span></span><span class=\"ds-u\">d</span><span class=\"ds-wheels\"><span class=\"ds-w\">0</span><span class=\"ds-w\">7</span></span><span class=\"ds-u\">h</span></span>",
+      "css": ".ds-reg{display:inline-flex;align-items:center;gap:.3em;padding:.28em .42em;border-radius:6px;background:#151817;color:#fbfbfa;font:700 28px 'Barlow Semi Condensed',system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1}.ds-disc{width:.9em;height:.9em;border-radius:9999px;background:#aeb6b7;box-shadow:inset 0 0 0 .06em rgb(251 251 250 / .55);position:relative}.ds-disc::after{content:'';position:absolute;top:.1em;left:50%;width:.1em;height:.3em;margin-left:-.05em;border-radius:1px;background:#151817}.ds-wheels{display:inline-flex;gap:.06em}.ds-w{display:block;width:.62em;height:1.14em;line-height:1.14em;text-align:center;border-radius:2px;background:#fbfbfa;color:#151817;box-shadow:inset 0 .14em .12em -.1em rgb(21 24 23 / .35),inset 0 -.14em .12em -.1em rgb(21 24 23 / .35)}.ds-u{font:700 .4em 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#aeb6b7;margin:0 .3em 0 .12em}"
     },
     {
-      "name": "Fixed Stamp",
-      "kind": "chip",
-      "refersTo": "stamp-fixed",
-      "description": "The report is closed with photo proof.",
-      "html": "<span class=\"ds-stamp ds-stamp-fixed\">Fixed</span>",
-      "css": ".ds-stamp{display:inline-flex;min-height:1.75rem;align-items:center;padding:.125rem .75rem;border-radius:9999px;font-size:.875rem;font-weight:700}.ds-stamp-fixed{background:#0d4a52;color:#ffffff}"
+      "name": "Status Counters",
+      "kind": "custom",
+      "refersTo": "register-wheel",
+      "description": "Three small readouts: seal tile and wheel window, word beneath.",
+      "html": "<div class=\"ds-counters\"><div class=\"ds-c\"><div class=\"ds-cb\"><span class=\"ds-cs ds-c1\"></span><span class=\"ds-cw\">06</span></div><span class=\"ds-cl\">Received</span></div><div class=\"ds-c\"><div class=\"ds-cb\"><span class=\"ds-cs ds-c2\"></span><span class=\"ds-cw\">08</span></div><span class=\"ds-cl\">Acknowledged</span></div><div class=\"ds-c\"><div class=\"ds-cb\"><span class=\"ds-cs ds-c3\"></span><span class=\"ds-cw\">03</span></div><span class=\"ds-cl\">Fixed</span></div></div>",
+      "css": ".ds-counters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#151817;padding:12px;border-radius:6px;width:340px}.ds-c{display:flex;flex-direction:column-reverse;gap:3px}.ds-cb{display:flex;overflow:hidden;border-radius:6px}.ds-cs{width:26px}.ds-c1{background:#e3a200}.ds-c2{background:#2155a3}.ds-c3{background:#157a3c}.ds-cw{flex:1;padding:5px 4px;background:#fbfbfa;color:#151817;text-align:center;font:700 18px 'Barlow Semi Condensed',system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-cl{font:700 11px 'Barlow Condensed',system-ui,sans-serif;text-transform:uppercase;color:#aeb6b7}"
+    },
+    {
+      "name": "Ledger Row List",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Lists are a ledger: heavy bakelite top edge, aluminium hairlines.",
+      "html": "<div class=\"ds-ledger\"><div class=\"ds-row\">Broken streetlight, Jaro</div><div class=\"ds-row\">Flooded drain, Molo</div></div>",
+      "css": ".ds-ledger{width:320px;border-top:4px solid #151817;border-radius:6px 6px 0 0;background:#fbfbfa;color:#151817;font:16px 'Public Sans',system-ui,sans-serif}.ds-row{padding:12px 16px}.ds-row+.ds-row{border-top:1px solid #aeb6b7}"
     }
   ],
   "narrative": {
-    "northStar": "The Notice Board",
-    "overview": "Takda looks like the notice board in a barangay hall: pale sage paint, paper pinned flat to it, ruled lines, and a stamp on every notice. The system is calm and civic. Nothing competes with the one thing that matters, the live clock counting how long a report has waited.",
+    "northStar": "The Meter",
+    "overview": "Takda looks like the utility meter on a house post: a galvanized-steel ground, black bakelite housings, white register wheels with black digits, an aluminium disc, and crimped seal tags. Every open report is a small register whose wheels roll like an odometer as it ages; a report stops only when it is sealed with proof. The map is the front door, and the whole city reads as a field of running registers.\n\nThe meter is a material, never a word. Interface copy says clock, waiting, and the three status words; the word \"meter\" appears nowhere in the shipped UI. The ground is light steel and black is reserved for housings.\n\nDensity is moderate and mechanical: thin chrome, 6px housings, 2px wheel windows, instant clunks instead of fades. Stats are readouts, never rankings.",
     "keyCharacteristics": [
-      "Flat surfaces, ruled with 2 px ink lines; shadows appear only on map pins.",
-      "One loud element per screen: the clock in Bricolage Grotesque at display size.",
-      "Three status stamps with fixed colours and icons: Received, Acknowledged, Fixed.",
-      "Every tappable control is at least 44 px (2.75rem) tall.",
-      "Neutral by design: it never ranks barangays or officials, and never uses red for \"worst\"."
+      "Light steel ground, black housings: contrast comes from material, not from colour.",
+      "Status is a seal colour plus an icon plus the exact word; colour is never the only signal.",
+      "Digits are tabular and live in white wheel windows inside a bakelite capsule.",
+      "One shadow, soft and bakelite-tinted; everything else is a hairline, an inset, or a stacked edge.",
+      "Motion is opt-in, small, mechanical, and always pausable."
     ],
     "rules": [
       {
-        "name": "The One Cobalt Rule",
-        "body": "Each screen has one cobalt button, the main action. Selected filters and views use ink instead.",
+        "name": "The Seal Rule",
+        "body": "Status colour appears on a seal tag, a pin seal, or a counter seal, together with its icon and exact word. Nowhere else carries a status colour.",
         "section": "colors"
       },
       {
-        "name": "The Status Is Fixed Rule",
-        "body": "Amber, slate and teal mean Received, Acknowledged and Fixed everywhere. Received and Acknowledged are soft tints; Fixed is the one solid stamp.",
+        "name": "The Amber Rule",
+        "body": "Amber is a fill under bakelite ink. It is never a text colour and never a lone graphic on steel or wheel, because it fails contrast there.",
         "section": "colors"
       },
       {
-        "name": "The Moss Is A Fill Rule",
-        "body": "Moss is for fills with white text. Green text always uses moss-deep, because moss on the wall is below AA.",
+        "name": "The Dark Ring Rule",
+        "body": "The focus ring is a 3px reader-blue outline on light grounds (5.8:1 on steel). On anything dark it must flip to wheel white (17.3:1) because blue on bakelite is only 2.5:1. Any new dark surface carries surface-dark or housing, or sets --focus to wheel.",
         "section": "colors"
       },
       {
-        "name": "The Not-A-Scoreboard Rule",
-        "body": "Red never labels a barangay, office or company. Brick is for errors and hazards only.",
-        "section": "colors"
-      },
-      {
-        "name": "The Tabular Clock Rule",
-        "body": "Clock digits always use tabular figures, so the clock never shakes as it ticks.",
+        "name": "The Stamped Caps Rule",
+        "body": "Uppercase and tracking belong to the nameplate face only (headings, buttons, seals, units). Body copy is never uppercased and never tracked.",
         "section": "typography"
       },
       {
-        "name": "The Flat-By-Default Rule",
-        "body": "Surfaces are flat at rest. Do not add card shadows to ledger rows.",
+        "name": "The Tabular Rule",
+        "body": "Every number that changes or lines up (ages, counts, counters) uses the digit face with tabular figures. Digits are never set in the body face.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Shadow Rule",
+        "body": "Only the Lift shadow casts. Never a hard offset, never a coloured glow. Raised-ness otherwise comes from rings and insets.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do take every colour, font and spacing from the tokens in src/app/globals.css; never hard-code them.",
-      "Do keep every tappable control at least 2.75rem (44 px) tall.",
-      "Do pair every status colour with its icon and its exact word."
+      "**Do** express status as seal colour plus icon plus the exact word Received, Acknowledged or Fixed, everywhere.",
+      "**Do** put numbers in the digit face with tabular figures, and in a wheel window when they are a reading.",
+      "**Do** use `.btn`, `.field`, `.panel`, `.housing`, `.ledger`, `.stamp`, `.reg` and the tokens in `globals.css` rather than hard-coded values.",
+      "**Do** switch the focus ring to wheel on any dark surface (`surface-dark` or `housing`).",
+      "**Do** keep every control at 44px or more and every layout working at 320px.",
+      "**Do** gate any new animation behind `prefers-reduced-motion: no-preference` and `html:not([data-motion=\"paused\"])`.",
+      "**Do** write UI copy as clock, waiting and the status words; the meter stays a material.",
+      "**Do** show statistics as neutral readouts by category."
     ],
     "donts": [
-      "Don't use Inter, Roboto or Arial, or purple gradients.",
-      "Don't use more than one cobalt button per screen.",
-      "Don't let colour alone carry status."
+      "**Don't** use amber as text colour or as a bare graphic on steel or wheel.",
+      "**Don't** use brick for anything except errors and hazards.",
+      "**Don't** fade, scale or ease button and state changes; the press is a 1px drop.",
+      "**Don't** add a second shadow style, a hard offset shadow, a glow, or a gradient fill.",
+      "**Don't** shrink colliding pins into dots; group them into a register.",
+      "**Don't** use Inter, Roboto, Arial or any other face outside the three above, and no purple.",
+      "**Don't** rank barangays, offices or officials, or colour any statistic red as \"worst\".",
+      "**Don't** let colour alone carry meaning: pair it with an icon, a word, or a shape.",
+      "**Don't** put the word \"meter\" in interface copy."
     ]
   }
 }
