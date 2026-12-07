@@ -16,6 +16,6 @@ Proof: real board reports on real city streets, the live clock, the real duplica
 THESIS: The live board map as a film: every open report is a pin still counting. Refuses the hero, feature cards, steps and FAQ stack.
 OWN-WORLD: DESIGN.md as shipped: white cards floating over a light street map, black pill buttons, status colours as the only colour, Figtree.
 STORY: Reports wait unseen; Takda shows the wait; only proof stops it; file one.
-FIRST VIEWPORT: Tilted street map filling the screen with live report pins; white card on the left (bottom on a phone) with headline and File a report.
+FIRST VIEWPORT: Flat street map (a 3D tilt flickered on real hardware and was removed on Dec 8) filling the screen with live report pins; white card on the left (bottom on a phone) with headline and File a report.
 FORM: Six scroll scenes; peak is the example pothole whose clock climbs with the scroll and freezes when the after picture wipes in. Native CSS scroll timelines. Seed c3d4a48f (overridden).
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

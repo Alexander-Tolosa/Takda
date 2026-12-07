@@ -221,7 +221,6 @@
   inset: 0;
   overflow: clip;
   background: var(--color-tint);
-  perspective: 1400px;
 }
 /* Where one scene meets the next, the map melts into the page grey instead of being cut off. */
 .lp-sky::after {
@@ -239,17 +238,27 @@
   left: calc(var(--cx) - var(--w) * var(--px));
   width: var(--w);
   aspect-ratio: 2000 / 1928;
-  transform: rotateX(var(--tilt));
   transform-origin: calc(var(--px) * 100%) calc(var(--py) * 100%);
-  transform-style: preserve-3d;
+}
+.lp-ground {
+  position: absolute;
+  inset: 0;
+}
+/* The drawing is a finite sheet. Its four sides fade into the page grey, so its edge never shows as
+   a line when a scene zooms out or the window is very wide. Plain gradients, not masks: each mask
+   cost the browser another map-sized layer. */
+.lp-ground::after {
+  content: "";
+  position: absolute;
+  /* One pixel out, so no sliver of street shows past the fade. */
+  inset: -1px;
+  background:
+    linear-gradient(to right, var(--color-tint), transparent) left / 12% 100% no-repeat,
+    linear-gradient(to left, var(--color-tint), transparent) right / 12% 100% no-repeat,
+    linear-gradient(to bottom, var(--color-tint), transparent) top / 100% 12% no-repeat,
+    linear-gradient(to top, var(--color-tint), transparent) bottom / 100% 12% no-repeat;
 }
 .lp-layer {
-  /* The drawing is a finite sheet. It fades out on all four sides, so its edge never shows as a
-     line when a scene zooms out or the window is very wide. Masked here, not on the plane, because
-     a mask on the plane would flatten the 3D that keeps the pins upright. */
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
-    linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
-  mask-composite: intersect;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -263,7 +272,6 @@
   position: absolute;
   width: 0;
   height: 0;
-  transform-style: preserve-3d;
 }
 .lp-pin[data-status="acknowledged"] {
   --c: var(--color-acknowledged);
@@ -274,8 +282,6 @@
   width: 1.125rem;
   height: 1.125rem;
   translate: -50% -50%;
-  /* Lifted first, or the upright dot cuts into the tilted map and the streets paint over it. */
-  transform: translateZ(1rem) rotateX(calc(-1 * var(--tilt)));
   border: 3px solid var(--color-surface);
   border-radius: 50%;
   background: var(--c);
@@ -289,8 +295,8 @@
   align-items: center;
   gap: 0.375rem;
   translate: -50% 0;
-  /* Same lift as the dot below, so the label is never painted under it. */
-  transform: translateZ(1.25rem) rotateX(calc(-1 * var(--tilt)));
+  /* Above every dot, so a neighbouring report never covers a running clock. */
+  z-index: 1;
   transform-origin: bottom;
   border: 2px solid var(--color-surface);
   border-radius: var(--radius-control);
@@ -326,18 +332,16 @@
 .lp-drift {
   position: absolute;
   inset: 0;
-  perspective: 1400px;
 }
 
 /* A ring on the street under each hero pin. Still, it is invisible; with motion it ripples out
-   as the pin lands and then every few seconds, lying flat on the tilted map. */
+   as the pin lands and then every few seconds, lying on the street. */
 .lp-hero .lp-pin::before {
   content: "";
   position: absolute;
   width: 3.5rem;
   height: 3.5rem;
   translate: -50% -50%;
-  transform: translateZ(1px);
   border: 2px solid var(--c);
   border-radius: 50%;
   background: color-mix(in srgb, var(--c) 12%, transparent);
@@ -373,7 +377,6 @@
   --w: 52rem;
   --cx: 50%;
   --cy: 28%;
-  --tilt: 46deg;
   position: relative;
   display: flex;
   min-height: max(36rem, calc(100svh - var(--lp-header)));
@@ -402,7 +405,7 @@
 /* Small laptops: a narrower card, so the pins stay in view. */
 @media (min-width: 64rem) and (max-width: 79.99rem) {
   .lp-hero-copy .lp-title {
-    font-size: 3.25rem;
+    font-size: 2.75rem;
   }
 }
 /* Short phones: lift the city and tighten the copy so the words never sit on the pins. */
@@ -435,6 +438,37 @@
     padding: 2.5rem;
   }
 }
+/* Keep the eastern labels clear of the right edge on small laptops. */
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .lp-hero {
+    --cx: 80%;
+  }
+}
+/* The narrowest phones: smaller labels, two of them, and the city nudged to fit them. */
+@media (max-width: 22.5rem) {
+  .lp-hero {
+    --cx: 60%;
+    --cy: 23%;
+  }
+  /* No drift and a shallow top fade here, so the two clocks stay whole and readable. */
+  .lp-hero .lp-drift {
+    animation: none;
+  }
+  .lp-hero .lp-sky::after {
+    background-size: 100% 2rem, 100% 9rem;
+  }
+  .lp-hero .lp-pin-tag {
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+  }
+  .lp-hero .lp-pin-tag .reg,
+  .lp-hero .lp-pin-tag .reg * {
+    font-size: 0.75rem;
+  }
+  .lp-hero .lp-pin-tag[data-narrow="3"] {
+    display: none;
+  }
+}
 @media (min-width: 80rem) {
   .lp-hero-copy {
     max-width: 40rem;
@@ -460,7 +494,6 @@
   --w: 130rem;
   --cx: 50%;
   --cy: 13%;
-  --tilt: 38deg;
   display: grid;
   place-items: end center;
 }
@@ -848,7 +881,6 @@
   --w: max(110vw, 60rem);
   --cx: 50%;
   --cy: 42%;
-  --tilt: 40deg;
   position: relative;
   display: grid;
   min-height: max(36rem, calc(100svh - var(--lp-header)));
@@ -932,20 +964,15 @@
   }
 
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    /* Leaving the hero: the camera sinks into the city, nearer layers moving less than far ones. */
+    /* Leaving the hero: the camera sinks into the city. */
     .lp-hero {
       view-timeline: --lp-hero block;
     }
-    .lp-hero .lp-plane,
-    .lp-hero .lp-layer-water,
-    .lp-hero .lp-layer-streets {
+    .lp-hero .lp-plane {
       animation: lp-sink linear both;
       animation-timeline: --lp-hero;
       animation-range: exit 0% exit 100%;
     }
-    .lp-hero .lp-plane { --to-scale: 1.35; --to-y: 0; }
-    .lp-hero .lp-layer-water { --to-scale: 1; --to-y: 90px; }
-    .lp-hero .lp-layer-streets { --to-scale: 1; --to-y: 40px; }
 
     /* The line through the offices draws as the section arrives. */
     .lp-relay {
@@ -1019,7 +1046,7 @@
 }
 
 @keyframes lp-focus {
-  from { opacity: 0.35; filter: blur(6px); scale: 1.04; }
+  from { opacity: 0.35; scale: 1.04; }
 }
 @keyframes lp-drift {
   from { translate: 0 0; scale: 1; }
@@ -1040,7 +1067,7 @@
   from { translate: 0 1.5rem; }
 }
 @keyframes lp-sink {
-  to { scale: var(--to-scale); translate: 0 var(--to-y); }
+  to { scale: 1.35; }
 }
 @keyframes lp-draw-down {
   from { transform: scaleY(0); }

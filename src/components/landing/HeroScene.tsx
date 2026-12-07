@@ -37,7 +37,7 @@ export function HeroScene({ open, t }: { open: BoardReport[]; t: T }) {
                   <span
                     className="lp-pin-tag"
                     data-wide={wide.has(index) ? "" : undefined}
-                    data-narrow={narrow.has(index) ? "" : undefined}
+                    data-narrow={narrow.has(index) ? [...narrow].indexOf(index) + 1 : undefined}
                   >
                     {/* The board's pins carry the status icon, so these do too. */}
                     {report.status === "acknowledged" ? <Eye size={14} /> : <Inbox size={14} />}

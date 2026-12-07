@@ -15,13 +15,17 @@ export function placeOnCity(point: { lat: number; lng: number }): CSSProperties 
 export function CityPlane({ focus = CITY_CENTRE, children }: { focus?: { lat: number; lng: number }; children?: ReactNode }) {
   const { x, y } = projectPoint(focus, ILOILO_BOX);
   return (
-    // --px and --py say which spot of the city stays put when the plane is tilted or zoomed.
+    // --px and --py say which spot of the city stays put when the plane is zoomed.
     <div className="lp-plane" style={{ "--px": x, "--py": y } as CSSProperties}>
-      {["water", "streets", "roads"].map((layer) => (
-        // Plain <img>: these are small vector files, so image optimisation has nothing to do.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={layer} src={`/landing/${layer}.svg`} alt="" className={`lp-layer lp-layer-${layer}`} decoding="async" />
-      ))}
+      {/* The map is flat on purpose: a 3D tilt flickered and left unpainted strips on some graphics
+          cards. The three drawings share one sheet so its edge fade covers them together. */}
+      <div className="lp-ground">
+        {["water", "streets", "roads"].map((layer) => (
+          // Plain <img>: these are small vector files, so image optimisation has nothing to do.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={layer} src={`/landing/${layer}.svg`} alt="" className={`lp-layer lp-layer-${layer}`} decoding="async" />
+        ))}
+      </div>
       {children}
     </div>
   );

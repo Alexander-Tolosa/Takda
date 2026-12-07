@@ -2,6 +2,11 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Tue, Dec 8 (flat landing map)
+
+- **Broke:** the tilted 3D map flickered while scrolling and left blank slanted strips on a teammate's machine.
+- **Decided:** the map is flat now. Pins, drift, ripples, clocks and scroll zoom stay.
+
 ## Mon, Dec 7 (map edges)
 
 - **Broke:** on wide screens the drawn city ended in hard lines under the hero and around the second section, and the headline wrapped badly.
