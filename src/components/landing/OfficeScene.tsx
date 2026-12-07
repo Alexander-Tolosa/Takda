@@ -30,7 +30,7 @@ export function OfficeScene({ t }: { t: T }) {
           <dd>{t("landing.f.6.body")}</dd>
         </div>
       </dl>
-      <Link href="/signin" className="lp-link">
+      <Link href="/signin" className="btn btn-quiet lp-staff">
         {t("landing.cta.staff")}
       </Link>
     </section>

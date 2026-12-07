@@ -10,7 +10,7 @@ related_targets: ["src/app/styles/landing.css"]
 Mode: persuade. Direction pinned by the user: cinematic, in the app's own light colours (a dark version was rejected); it overrides seed c3d4a48f.
 
 Audience: residents of Iloilo City first, Demo Day judges second. Action: File a report, which opens the live map (/board).
-Proof: real board reports on real city streets, the live clock, the real duplicate and proof rules. All data is seeded and labelled. No invented results.
+Proof: real board reports on real city streets, the live clock, the real duplicate and proof rules. Every pin and clock is a real report from the board. No invented results. (The app-wide sample-data strip was removed on Dec 7 at the owner's request.)
 
 ## Direction contract
 THESIS: The live board map as a film: every open report is a pin still counting. Refuses the hero, feature cards, steps and FAQ stack.

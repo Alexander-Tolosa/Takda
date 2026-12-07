@@ -16,7 +16,6 @@ const en = {
   "footer.emergency": "Takda is not an emergency line. In an emergency, call 911.",
   "footer.credits":
     "Map data © OpenStreetMap contributors. Map by Leaflet. Icons by Lucide. Font: Figtree.",
-  "footer.demo": "Sample data for judging, not real reports.",
 
   "status.received": "Received",
   "status.acknowledged": "Acknowledged",
@@ -305,7 +304,11 @@ const en = {
   "landing.off.2": "Close it with a before and an after photo, never without",
   "landing.off.3": "Pass it to the right office with a short public note. The clock keeps running.",
   "landing.phone.placeholder": "Interactive dashboard preview coming soon",
-  "home.pins": "Open reports on this map of Iloilo City: {n}",
+  "home.open.one": "1 open report",
+  "home.open.many": "{n} open reports",
+  "home.oldest": "Oldest wait",
+  "motion.pause": "Pause motion",
+  "motion.play": "Play motion",
   "home.wait.title": "One report has already waited this long.",
   "home.wait.body": "Nobody should have to guess. The clock stays public until the work is proven done.",
   "home.wait.open": "Open this report",

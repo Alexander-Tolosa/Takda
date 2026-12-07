@@ -50,9 +50,6 @@ export function DashboardShell({ staff, needsAction, t, children }: { staff: Sta
       </aside>
 
       <div className="flex min-h-dvh min-w-0 flex-col">
-        {/* A government site says what kind of site this is on every screen. */}
-        <p className="bg-tint px-4 py-1 text-center text-xs font-medium text-soft">{t("footer.demo")}</p>
-
         <header className="border-b border-line bg-surface text-ink md:hidden">
           <div className="flex items-center justify-between gap-3 px-4 py-2">
             <Link href="/" className="flex min-h-11 items-center gap-2 text-ink no-underline" aria-label={t("brand.name")}>

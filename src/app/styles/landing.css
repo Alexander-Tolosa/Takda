@@ -16,13 +16,6 @@
 }
 
 /* Header */
-.lp-demo {
-  background: var(--color-tint);
-  padding: 0.25rem 1rem;
-  text-align: center;
-  font-size: 0.75rem;
-  color: var(--color-soft);
-}
 .lp-header {
   position: sticky;
   top: 0;
@@ -99,11 +92,19 @@
   padding-inline: 2rem;
   font-size: 1.0625rem;
 }
+/* A text link whose underline draws in from the left on hover. */
 .lp-link {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
   font-weight: 600;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(50% + 0.75em) / 0% 2px;
+  transition: background-size 260ms var(--ease-out-expo);
+}
+.lp-link:hover,
+.lp-link:focus-visible {
+  background-size: 100% 2px;
 }
 
 /* Type */
@@ -131,6 +132,87 @@
 .lp-note {
   font-size: 0.875rem;
   color: var(--color-soft);
+}
+
+/* Under the hero button: how many reports are open, and the oldest wait running. */
+.lp-live {
+  --c: var(--color-received);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  width: 100%;
+  border-top: 1px solid var(--color-line);
+  padding-top: 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-soft);
+}
+.lp-live[data-status="acknowledged"] {
+  --c: var(--color-acknowledged);
+}
+.lp-live-count,
+.lp-live-oldest {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.lp-live-count {
+  color: var(--color-ink);
+}
+.lp-live-dot {
+  position: relative;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--c);
+}
+.lp-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  opacity: 0;
+}
+.lp-live .reg {
+  font-size: 1.0625rem;
+  color: var(--c);
+}
+
+/* Pause motion: a quiet pill at the end of the live line, in the card on every screen. */
+.lp-motion {
+  display: inline-flex;
+  margin-inline-start: auto;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  padding-inline: 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background-color 160ms ease, translate 160ms var(--ease-out-expo);
+}
+.lp-motion:hover {
+  background: var(--color-tint);
+  translate: 0 -1px;
+}
+.lp-motion:active {
+  translate: 0 1px;
+}
+.lp-motion:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Nothing moves, so there is nothing to pause. */
+  .lp-motion {
+    display: none;
+  }
 }
 
 /* The city */
@@ -224,6 +306,42 @@
   border-bottom: 0;
 }
 
+/* The hero's map sits in a wrapper so it can drift without touching the plane's own scroll motion. */
+.lp-drift {
+  position: absolute;
+  inset: 0;
+  perspective: 1400px;
+}
+
+/* A ring on the street under each hero pin. Still, it is invisible; with motion it ripples out
+   as the pin lands and then every few seconds, lying flat on the tilted map. */
+.lp-hero .lp-pin::before {
+  content: "";
+  position: absolute;
+  width: 3.5rem;
+  height: 3.5rem;
+  translate: -50% -50%;
+  transform: translateZ(1px);
+  border: 2px solid var(--c);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 12%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Two sets of labels, chosen so they never overlap (labels.ts): the city is drawn smaller below
+   1024 px, so fewer fit there. */
+@media (max-width: 63.99rem) {
+  .lp-hero .lp-pin-tag:not([data-narrow]) {
+    display: none;
+  }
+}
+@media (min-width: 64rem) {
+  .lp-hero .lp-pin-tag:not([data-wide]) {
+    display: none;
+  }
+}
+
 /* The floating white card, as on the board. */
 .lp-card {
   position: relative;
@@ -242,7 +360,7 @@
   --tilt: 46deg;
   position: relative;
   display: flex;
-  min-height: max(36rem, calc(100svh - 5.5rem));
+  min-height: max(36rem, calc(100svh - var(--lp-header)));
   align-items: flex-end;
   overflow: clip;
   isolation: isolate;
@@ -295,8 +413,18 @@
     align-items: center;
   }
   .lp-hero-copy {
+    /* Narrow enough that the oldest reports to the right of it stay in view. */
+    max-width: min(34rem, 46vw);
     margin-inline-start: var(--lp-gutter);
     padding: 2.5rem;
+  }
+}
+@media (min-width: 80rem) {
+  .lp-hero-copy {
+    max-width: 40rem;
+  }
+  .lp-hero-copy .lp-title {
+    font-size: clamp(4rem, 4.6vw, 5rem);
   }
 }
 
@@ -679,9 +807,23 @@
 .lp-promises dd {
   color: var(--color-soft);
 }
-@media (min-width: 48rem) {
+@media (min-width: 48rem) and (max-width: 63.99rem) {
   .lp-promises > div {
     grid-template-columns: 16rem 1fr;
+  }
+}
+/* Wide screens: the three promises side by side, filling the width the relay line spans. */
+@media (min-width: 64rem) {
+  .lp-promises {
+    max-width: none;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 2.5rem;
+  }
+  .lp-promises > div {
+    align-content: start;
+    gap: 0.5rem;
+    border-top-color: var(--color-ink);
+    padding-block: 1.5rem 0;
   }
 }
 
@@ -697,6 +839,10 @@
   place-items: end center;
   overflow: clip;
   isolation: isolate;
+}
+/* The far city fades out at the top, so the plane's edge never shows as a hard line. */
+.lp-close .lp-sky {
+  mask-image: linear-gradient(to bottom, transparent, #000 30%);
 }
 .lp-close-copy {
   position: relative;
@@ -741,10 +887,33 @@
 /* ---------------------------------------------------------------- Motion */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* On arrival: the pins appear, longest wait first. */
+  /* On arrival: the city comes into focus, then the pins land in the order they were filed, each
+     sending a ripple across the street. Afterwards the map keeps drifting and every open pin
+     pulses on its own beat, so the city never pulses in unison. Pause motion stops both. */
+  .lp-hero .lp-sky {
+    animation: lp-focus 1100ms var(--ease-out-expo) backwards;
+  }
+  .lp-drift {
+    animation: lp-drift 44s ease-in-out 1.2s infinite alternate;
+  }
   .lp-hero .lp-pin {
     animation: lp-pin-in 700ms var(--ease-out-expo) backwards;
-    animation-delay: calc(250ms + var(--i) * 90ms);
+    animation-delay: calc(450ms + var(--i) * 110ms);
+  }
+  .lp-hero .lp-pin::before {
+    animation: lp-ripple 3.2s var(--ease-out-expo) infinite;
+    animation-delay: calc(600ms + var(--i) * 110ms);
+  }
+  .lp-hero .lp-pin-tag {
+    transition: scale 220ms var(--ease-out-expo);
+  }
+  .lp-live-dot::after {
+    animation: lp-beacon 2.8s ease-out 1.2s infinite;
+  }
+  .lp-hero[data-paused] .lp-drift,
+  .lp-hero[data-paused] .lp-pin::before,
+  .lp-hero[data-paused] .lp-live-dot::after {
+    animation-play-state: paused;
   }
   .lp-hero-copy {
     animation: lp-rise 900ms var(--ease-out-expo);
@@ -837,6 +1006,21 @@
   }
 }
 
+@keyframes lp-focus {
+  from { opacity: 0.35; filter: blur(6px); scale: 1.04; }
+}
+@keyframes lp-drift {
+  from { translate: 0 0; scale: 1; }
+  to { translate: -3% 1.5%; scale: 1.08; }
+}
+@keyframes lp-ripple {
+  0% { opacity: 0.9; scale: 0.3; }
+  55%, 100% { opacity: 0; scale: 2.6; }
+}
+@keyframes lp-beacon {
+  0% { opacity: 0.6; scale: 1; }
+  70%, 100% { opacity: 0; scale: 2.8; }
+}
 @keyframes lp-pin-in {
   from { opacity: 0; scale: 0.4; }
 }
