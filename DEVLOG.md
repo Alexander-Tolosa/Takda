@@ -2,6 +2,11 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Mon, Dec 7 (map edges)
+
+- **Broke:** on wide screens the drawn city ended in hard lines under the hero and around the second section, and the headline wrapped badly.
+- **Built:** the map now fades out on all sides and blends into the page between sections.
+
 ## Mon, Dec 7 (living landing map)
 
 - **Built:** the hero map drifts, pins land oldest first and pulse, and the oldest waits show clocks with running seconds; a Pause motion button stops the movement. Hero card shows the open count and the oldest wait.
