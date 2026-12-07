@@ -73,7 +73,7 @@ export default async function StaffAuditPage({ searchParams }: { searchParams: P
                 {t(`activity.${item.kind}`, { category: t(`category.${item.category}`), barangay: item.barangay_name, other: item.other ? t(`responder.${item.other}`) : "" })}
               </p>
               {/* Public notes are staff text: plain text only, never HTML. */}
-              {item.public_note ? <p className="mt-1 rounded-control bg-acknowledged-tint px-3 py-1">{item.public_note}</p> : null}
+              {item.public_note ? <p className="mt-1 rounded-field bg-acknowledged-tint px-3 py-1">{item.public_note}</p> : null}
               <p className="text-sm text-soft">
                 <time dateTime={item.created_at}>{format.format(new Date(item.created_at))}</time>
                 {" · "}

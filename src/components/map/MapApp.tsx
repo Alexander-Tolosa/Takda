@@ -1,12 +1,14 @@
 "use client";
 // FEATURE: public-board | OWNER: Nizon | STATUS: built
-// The map app shell for / and /board: the live clock map, the nameplate panel, and the list panel
-// (a side panel on a PC, a bottom sheet on a phone). It holds only what the visitor changes here:
+// The map app shell for / and /board: the live clock map and one list panel
+// (floating on the left on a PC, a bottom sheet on a phone). It holds only what the visitor changes here:
 // which pin is selected and whether the list is open. The list and filters arrive as server-rendered
 // slots, so they exist in the HTML before any script runs.
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { ChevronDown, ChevronUp, PanelRightClose, PanelRightOpen, PlusCircle } from "lucide-react";
+import { ChevronDown, ChevronUp, PanelLeftClose, PanelLeftOpen, PlusCircle } from "lucide-react";
+import { Register } from "@/components/register/Register";
+import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { useT } from "@/lib/i18n/client";
 import type { ReportStatus } from "@/lib/schemas/report";
 import { ClockMap } from "./ClockMap";
@@ -40,7 +42,7 @@ export function MapApp({ pins, counts, heading, lede, filters, list, initialShee
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(initialSheetOpen);
   const [collapsed, setCollapsed] = useState(false);
-  const nameplate = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const listBox = useRef<HTMLDivElement>(null);
 
@@ -80,13 +82,18 @@ export function MapApp({ pins, counts, heading, lede, filters, list, initialShee
     if (isPhoneLayout()) setSheetOpen(false);
   };
 
-  // Frame the pins clear of the nameplate that floats over the left of the map.
+  // Frame the pins clear of the panel that floats over the left of the map on a PC.
   const insets = () => {
-    const plate = nameplate.current?.getBoundingClientRect();
+    const card = panel.current?.getBoundingClientRect();
     const box = stage.current?.getBoundingClientRect();
-    const left = plate && box && plate.width > 0 ? Math.max(24, plate.right - box.left + 16) : 24;
+    const left = !isPhoneLayout() && card && box ? Math.max(24, card.right - box.left + 16) : 24;
     return { topLeft: [left, 24] as [number, number], bottomRight: [24, 24] as [number, number] };
   };
+
+  // The open report that has waited longest, from the server ages.
+  const longest = pins
+    .filter((pin) => pin.status !== "fixed" && pin.age_seconds !== undefined)
+    .sort((a, b) => (b.age_seconds ?? 0) - (a.age_seconds ?? 0))[0];
 
   const fileButton = (
     <Link href="/report" className="btn btn-primary">
@@ -120,33 +127,13 @@ export function MapApp({ pins, counts, heading, lede, filters, list, initialShee
     <div className="map-app" data-sheet={sheetOpen ? "open" : "peek"} data-collapsed={collapsed} data-card={selected ? "true" : "false"}>
       <h1 className="sr-only">{heading}</h1>
 
-      {/* PC only: the nameplate floats over the left of the map. */}
-      <section ref={nameplate} className="map-nameplate housing" aria-label={t("brand.name")}>
-        <p aria-hidden="true" className="map-wordmark">
-          {heading}
-        </p>
-        <p className="map-lede">{lede}</p>
-        <StatusCounters counts={counts} />
-        <div className="map-actions">
-          {fileButton}
-          <Link href="/about" className="map-link">
-            {t("landing.how")}
-          </Link>
-        </div>
-        <p className="map-emergency">{t("footer.emergency")}</p>
-      </section>
-
-      <div ref={stage} className="map-stage">
-        <ClockMap pins={pins} selectedId={selected?.id ?? null} onSelect={setSelectedId} fitKey={fitKey} insets={insets} className="h-full w-full" />
-      </div>
-
       <noscript>
         <p className="map-noscript">
           {t("map.noscript")} <Link href={listHref}>{t("map.listOnly")}</Link>
         </p>
       </noscript>
 
-      <aside className="map-aside" aria-label={t("map.panel")}>
+      <aside ref={panel} className="map-aside" aria-label={t("map.panel")}>
         {/* PC: folds the list away so the map can take the space. */}
         <button
           type="button"
@@ -156,13 +143,12 @@ export function MapApp({ pins, counts, heading, lede, filters, list, initialShee
           aria-label={collapsed ? t("map.show") : t("map.hide")}
           onClick={() => setCollapsed((value) => !value)}
         >
-          {collapsed ? <PanelRightOpen aria-hidden="true" size={22} /> : <PanelRightClose aria-hidden="true" size={22} />}
+          {collapsed ? <PanelLeftOpen aria-hidden="true" size={22} /> : <PanelLeftClose aria-hidden="true" size={22} />}
         </button>
 
-        {/* Phone: the sheet's peek is the one-line promise, the three counters and the handle, then the one main action. */}
+        {/* Phone: the sheet's peek is the one-line promise, the main action and the longest wait. */}
         <p className="map-peek-line">{t("brand.tagline")}</p>
         <div className="map-head">
-          <StatusCounters counts={counts} />
           <button
             type="button"
             className="map-handle"
@@ -176,6 +162,17 @@ export function MapApp({ pins, counts, heading, lede, filters, list, initialShee
         </div>
         {selected ? null : <div className="map-cta">{fileButton}</div>}
         {selected ? <ReportCard pin={selected} onClose={() => setSelectedId(null)} /> : null}
+
+        {longest && !selected ? (
+          <button type="button" className="map-longest text-start" onClick={() => setSelectedId(longest.id)}>
+            <span className="map-card-caption">{t("map.longest")}</span>
+            <Register report={{ age_seconds: longest.age_seconds ?? 0, status: longest.status }} size="large" />
+            <span className="flex flex-wrap items-center gap-x-3 font-semibold">
+              {longest.category ? t(`category.${longest.category}`) : longest.title} <span className="font-normal text-soft">{longest.place}</span>
+              <StatusStamp status={longest.status} label={t(STATUS_LABEL_KEY[longest.status])} />
+            </span>
+                        </button>
+        ) : null}
 
         <div id="map-body" className="map-body">
           {filters}
@@ -193,6 +190,11 @@ export function MapApp({ pins, counts, heading, lede, filters, list, initialShee
           </div>
         </div>
       </aside>
+
+      {/* After the panel in the document, so Tab reaches "File a report" before every pin. */}
+      <div ref={stage} className="map-stage">
+        <ClockMap pins={pins} selectedId={selected?.id ?? null} onSelect={setSelectedId} fitKey={fitKey} insets={insets} className="h-full w-full" />
+      </div>
     </div>
   );
 }

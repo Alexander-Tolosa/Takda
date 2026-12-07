@@ -68,7 +68,7 @@ export function PinPicker({ value, onChange, invalid }: { value: Pin | null; onC
   useEffect(() => {
     const state = mapRef.current;
     if (!state || !value) return;
-    // The pin is a small register at 0 in the Received seal colour, on a short stem. It is built from
+    // The pin is a pill reading 0 in the Received colour, with a tail on the spot. It is built from
     // DOM nodes (no HTML strings) and is not ticking: the real clock starts when the report is filed.
     const holder = document.createElement("div");
     holder.className = "pp-pin";

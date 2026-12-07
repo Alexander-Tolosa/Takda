@@ -32,10 +32,10 @@ export function ReportRow({
     <li className="md:flex md:items-center">
       <Link
         href={href}
-        className="grid min-h-[4.5rem] grid-cols-[1fr_auto] items-center gap-x-3 px-1 py-4 text-bakelite no-underline hover:bg-wheel focus-visible:bg-wheel sm:px-3 md:flex-1 md:grid-cols-[minmax(0,1fr)_9.5rem_11rem] md:gap-x-6"
+        className="grid min-h-[4.5rem] grid-cols-[1fr_auto] items-center gap-x-3 px-3 py-4 text-ink no-underline hover:bg-tint focus-visible:bg-tint focus-visible:-outline-offset-2 sm:px-4 md:flex-1 md:grid-cols-[minmax(0,1fr)_9.5rem_11rem] md:gap-x-6"
       >
         <span className="flex min-w-0 flex-col gap-1.5">
-          <span className="font-display text-xl font-bold uppercase tracking-[0.04em]">{t(`category.${report.category}`)}</span>
+          <span className="font-display text-xl font-bold">{t(`category.${report.category}`)}</span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-soft">
             {/* On a phone the status sits beside the place; on a PC it gets its own column. */}
             <span className="md:hidden">
@@ -56,12 +56,12 @@ export function ReportRow({
         </span>
         <span className="justify-self-end text-right">
           {/* Only a fixed report needs a caption: its clock has stopped, so it is not "waiting". */}
-          {fixed ? <span className="block text-xs font-bold uppercase tracking-wide text-soft">{t("clock.fixedIn")}</span> : null}
+          {fixed ? <span className="block text-xs font-bold text-soft">{t("clock.fixedIn")}</span> : null}
           <Register report={report} size="row" />
         </span>
       </Link>
       {children ? (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 px-1 pb-3 sm:px-3 md:w-80 md:shrink-0 md:justify-end md:pb-0">{children}</div>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 px-3 pb-3 sm:px-4 md:w-80 md:shrink-0 md:justify-end md:pb-0">{children}</div>
       ) : null}
     </li>
   );

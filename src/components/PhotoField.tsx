@@ -219,7 +219,7 @@ export function PhotoField({
       {data ? (
         <div className="space-y-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- local preview of a data URL */}
-          <img src={data} alt="" className="aspect-[4/3] w-full max-w-sm rounded-[var(--radius-housing)] border border-bakelite object-cover" />
+          <img src={data} alt="" className="aspect-[4/3] w-full max-w-sm rounded-[var(--radius-housing)] border border-line object-cover" />
           <button type="button" className="btn btn-quiet" onClick={remove}>
             <X aria-hidden="true" size={18} />
             {t("report.photo.remove")}
@@ -295,14 +295,14 @@ export function PhotoField({
           role="dialog"
           aria-modal="true"
           aria-label={t("report.photo.camera")}
-          className="surface-dark fixed inset-0 z-50 flex flex-col gap-3 bg-bakelite p-4"
+          className="[--focus:var(--color-surface)] fixed inset-0 z-50 flex flex-col gap-3 bg-ink p-4"
           onKeyDown={(event) => {
             if (event.key === "Escape") closeCamera();
           }}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 text-wheel">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-surface">
             <p className="nameplate text-xl">{t("report.photo.camera")}</p>
-            <button type="button" className="btn border-wheel text-wheel" onClick={closeCamera}>
+            <button type="button" className="btn border-surface text-surface" onClick={closeCamera}>
               <X aria-hidden="true" size={20} />
               {t("report.photo.close")}
             </button>

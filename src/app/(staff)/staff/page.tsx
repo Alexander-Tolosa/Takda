@@ -82,21 +82,21 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
           <dt className="text-sm font-bold text-soft">{t("staff.sum.needs")}</dt>
           <dd className="clock-digits mt-1 text-4xl">{summary.needsAction}</dd>
         </div>
-        <div className="border-l border-alu p-4">
+        <div className="border-l border-line p-4">
           <dt className="text-sm font-bold text-soft">{t("staff.sum.open")}</dt>
           <dd className="clock-digits mt-1 text-4xl">{summary.open}</dd>
         </div>
-        <div className="border-t border-alu p-4 lg:border-l lg:border-t-0">
+        <div className="border-t border-line p-4 lg:border-l lg:border-t-0">
           <dt className="text-sm font-bold text-soft">{t("kpi.filed")}</dt>
           <dd className="clock-digits mt-1 text-4xl">{thisWeek.filed}</dd>
           <Change now={thisWeek.filed} before={lastWeek.filed} t={t} />
         </div>
-        <div className="border-l border-t border-alu p-4 lg:border-t-0">
+        <div className="border-l border-t border-line p-4 lg:border-t-0">
           <dt className="text-sm font-bold text-soft">{t("staff.sum.closed")}</dt>
           <dd className="clock-digits mt-1 text-4xl">{thisWeek.closed}</dd>
           <Change now={thisWeek.closed} before={lastWeek.closed} t={t} />
         </div>
-        <div className="col-span-2 border-t border-alu p-4 lg:col-span-1 lg:border-l lg:border-t-0">
+        <div className="col-span-2 border-t border-line p-4 lg:col-span-1 lg:border-l lg:border-t-0">
           <dt className="text-sm font-bold text-soft">{t("staff.sum.passed")}</dt>
           <dd className="clock-digits mt-1 text-4xl">{summary.passedOnThisWeek}</dd>
         </div>
@@ -124,7 +124,7 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
         <section aria-labelledby="attention" className="panel p-5">
           <h2 id="attention" className="mb-2 text-2xl">{t("overview.attention")}</h2>
           {waiting.length === 0 ? (
-            <p className="rounded-housing border border-dashed border-alu p-6 text-center">{t("overview.attention.empty")}</p>
+            <p className="rounded-housing border border-dashed border-line p-6 text-center">{t("overview.attention.empty")}</p>
           ) : (
             <ul className="ledger">
               {waiting.map((report) => (
@@ -148,7 +148,7 @@ export default async function StaffOverviewPage({ searchParams }: { searchParams
         <section aria-labelledby="recent" className="panel p-5">
           <h2 id="recent" className="mb-2 text-2xl">{t("overview.recent")}</h2>
           {recent.length === 0 ? (
-            <p className="rounded-housing border border-dashed border-alu p-6 text-center">{t("overview.recent.empty")}</p>
+            <p className="rounded-housing border border-dashed border-line p-6 text-center">{t("overview.recent.empty")}</p>
           ) : (
             <ol className="ledger">
               {recent.map((item) => (

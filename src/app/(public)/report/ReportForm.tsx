@@ -76,12 +76,12 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
       noValidate
     >
       {errorList.length > 0 ? (
-        <div ref={summary} tabIndex={-1} role="alert" className="m-4 rounded-[var(--radius-housing)] border-2 border-brick bg-brick-tint p-4">
+        <div ref={summary} tabIndex={-1} role="alert" className="m-4 rounded-[var(--radius-housing)] border-2 border-danger bg-danger-tint p-4">
           <p className="font-bold">{t("report.errors.title")}</p>
           <ul className="mt-1 list-disc pl-5">
             {errorList.map(([field, key]) => (
               <li key={field}>
-                <a href={`#${TARGET[field]}`} className="inline-flex min-h-11 items-center text-bakelite">
+                <a href={`#${TARGET[field]}`} className="inline-flex min-h-11 items-center text-ink">
                   {t(key)}
                 </a>
               </li>

@@ -9,7 +9,6 @@ import { BottomNav } from "./BottomNav";
 import { DashboardShell } from "./DashboardShell";
 import { LanguageToggle } from "./LanguageToggle";
 import { LogoMark } from "./Logo";
-import { MotionToggle } from "./register/MotionToggle";
 
 // Four separate shells, so each part of the site shows only what belongs to it:
 //   auth      - sign-in: logo and a way back home, nothing else
@@ -39,20 +38,20 @@ export async function SiteShell({ variant, children }: { variant: ShellVariant; 
 
   const langNote =
     lang === "hil" ? (
-      <p role="note" className="border border-bakelite bg-wheel px-3 py-2 text-sm">
+      <p role="note" className="border border-ink bg-surface px-3 py-2 text-sm">
         {t("lang.pending")}
       </p>
     ) : null;
 
   return (
     <div className={isMap ? "shell-map" : undefined}>
-      {/* Bakelite strip: the demo notice as an amber tag, then the logo and menu. */}
-      <header className="surface-dark shrink-0 bg-bakelite text-wheel">
-        <p className="bg-received px-4 py-1 text-center text-sm font-semibold leading-snug text-bakelite">{t("footer.demo")}</p>
+      {/* The demo notice, then the logo and menu. */}
+      <header className="shrink-0 border-b border-line bg-surface text-ink">
+        <p className="bg-tint px-4 py-1 text-center text-xs font-medium leading-snug text-soft">{t("footer.demo")}</p>
         <div className={`flex items-center justify-between gap-3 py-1.5 ${isMap ? "px-4" : "mx-auto max-w-6xl px-4"}`}>
-          <Link href="/" className="flex min-h-11 items-center gap-2 text-wheel no-underline" aria-label={t("brand.name")}>
+          <Link href="/" className="flex min-h-11 items-center gap-2 text-ink no-underline" aria-label={t("brand.name")}>
             <LogoMark />
-            <span className="font-display text-2xl font-bold uppercase tracking-[0.14em]">{t("brand.name")}</span>
+            <span className="text-xl font-bold">{t("brand.name")}</span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-3">
             {hasPublicNav ? <BottomNav variant="inline" role={role} /> : null}
@@ -62,7 +61,6 @@ export async function SiteShell({ variant, children }: { variant: ShellVariant; 
               </Link>
             ) : null}
             {HILIGAYNON_READY ? <LanguageToggle lang={lang} t={t} /> : null}
-            <MotionToggle />
           </div>
         </div>
       </header>
@@ -82,9 +80,9 @@ export async function SiteShell({ variant, children }: { variant: ShellVariant; 
       )}
 
       {isMap ? null : (
-        <footer className={`surface-dark bg-bakelite px-4 pt-8 text-sm text-alu md:pb-10 ${variant === "app" ? "pb-24" : "pb-10"}`}>
+        <footer className={`border-t border-line bg-tint px-4 pt-8 text-sm text-soft md:pb-10 ${variant === "app" ? "pb-24" : "pb-10"}`}>
           <div className="mx-auto max-w-6xl space-y-2">
-            <p className="font-semibold text-wheel">{t("footer.emergency")}</p>
+            <p className="font-semibold text-ink">{t("footer.emergency")}</p>
             <p>{t("footer.credits")}</p>
           </div>
         </footer>

@@ -257,7 +257,8 @@ Open [http://localhost:3000](http://localhost:3000).
 
 | Page | Path |
 | :--- | :--- |
-| Public board | `/` |
+| Landing page | `/` |
+| Public board (live map) | `/board` |
 | Report detail | `/reports/<id>` |
 | File a report | `/report` |
 | Stats | `/stats` |
@@ -449,6 +450,6 @@ Team **Lrak 5.2**
 - [Zod](https://github.com/colinhacks/zod), MIT License.
 - [PostGIS](https://postgis.net/), GNU GPL v2.
 - Icons: [Lucide](https://lucide.dev/), ISC License.
-- Fonts: [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed), [Barlow Semi Condensed](https://fonts.google.com/specimen/Barlow+Semi+Condensed) and [Public Sans](https://fonts.google.com/specimen/Public+Sans), SIL Open Font License.
+- Font: [Figtree](https://fonts.google.com/specimen/Figtree), SIL Open Font License.
 
 Built for **Code 99: CSS Hackathon 2027**, Iloilo City.

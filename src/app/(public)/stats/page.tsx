@@ -28,18 +28,18 @@ export default async function StatsPage() {
             const written = shown.unit === "hours" ? t(shown.n === 1 ? "stats.hour" : "stats.hours", { n: shown.n }) : t("stats.days", { n: shown.n });
             return (
               <li key={row.category} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-4 sm:px-3">
-                <span className="flex min-w-0 items-center gap-2.5 font-display text-xl font-bold uppercase tracking-[0.04em]">
+                <span className="flex min-w-0 items-center gap-2.5 font-display text-xl font-bold">
                   <CategoryIcon category={row.category} size={22} />
                   {t(`category.${row.category}`)}
                 </span>
                 {/* A reading, not a running clock: wheels that show the figure and never turn. */}
                 <span className="stats-reading">
-                  <Readout groups={[{ value: shown.n, digits: 2, unit }]} spoken={written} />
+                  <Readout groups={[{ value: shown.n, unit }]} spoken={written} />
                 </span>
                 <p className="col-span-2 text-sm text-soft">
                   {t("stats.col.count")}: <span className="clock-digits">{row.count}</span>
                   {/* A median of one or two reports says little, so say so in plain words. */}
-                  {row.count < 3 ? <span className="font-bold text-bakelite"> · {t("stats.few", { n: row.count })}</span> : null}
+                  {row.count < 3 ? <span className="font-bold text-ink"> · {t("stats.few", { n: row.count })}</span> : null}
                 </p>
               </li>
             );

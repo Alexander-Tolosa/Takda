@@ -1,7 +1,6 @@
 // FEATURE: resident-dashboard | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import { PlusCircle } from "lucide-react";
-import { Readout } from "@/components/Readout";
 import { ReadoutStrip } from "@/components/ReadoutStrip";
 import { ReportRow } from "@/components/ReportRow";
 import { listByDevice } from "@/lib/data/residentReports";
@@ -34,7 +33,6 @@ export default async function ResidentDashboardPage() {
 
       {reports.length === 0 ? (
         <div className="panel flex flex-col items-center gap-4 p-8 text-center">
-          <Readout groups={[{ value: 0, digits: 2 }]} spoken="" />
           <p className="text-lg">{t("me.empty")}</p>
           <Link href="/report" className="btn btn-primary">
             <PlusCircle aria-hidden="true" size={20} />
