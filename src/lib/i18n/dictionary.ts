@@ -1,7 +1,6 @@
-// FEATURE: language | OWNER: Herminio | STATUS: built (English only, Hiligaynon pending review)
-// Every visible label goes here, never in a component. Add Hiligaynon only after a native speaker
-// has checked it; a missing Hiligaynon label falls back to English. The three status words are
-// the same in every language (CLAUDE.md rule 8).
+// FEATURE: language | OWNER: Herminio | STATUS: built
+// Every visible label goes here, never in a component. The app is English only. The three status
+// words are fixed (CLAUDE.md rule 8).
 const en = {
   "brand.name": "Takda",
   "brand.tagline": "Every report gets a clock. The clock stops only with proof.",
@@ -14,10 +13,6 @@ const en = {
   "nav.staff": "Staff sign in",
   "nav.staffArea": "Staff",
   "nav.skip": "Skip to main content",
-  "lang.label": "Language",
-  "lang.en": "English",
-  "lang.hil": "Hiligaynon",
-  "lang.pending": "Hiligaynon labels are being checked by native speakers. Labels not ready yet show in English.",
   "footer.emergency": "Takda is not an emergency line. In an emergency, call 911.",
   "footer.credits":
     "Map data © OpenStreetMap contributors. Map by Leaflet. Icons by Lucide. Font: Figtree.",
@@ -510,23 +505,8 @@ const en = {
 } as const;
 
 export type DictionaryKey = keyof typeof en;
-export type Language = "en" | "hil";
+export const dictionary: Record<DictionaryKey, string> = en;
 
-export const LANGUAGES: readonly Language[] = ["en", "hil"];
-
-export const dictionary: { en: Record<DictionaryKey, string>; hil: Partial<Record<DictionaryKey, string>> } = {
-  en,
-  hil: {},
-};
-
-// The language switch shows only once a native speaker has supplied labels; until then it would do nothing.
-export const HILIGAYNON_READY = Object.keys(dictionary.hil).length > 0;
-
-export function translate(lang: Language, key: DictionaryKey, vars: Record<string, string | number> = {}): string {
-  const template = dictionary[lang][key] ?? dictionary.en[key];
-  return template.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
-}
-
-export function isLanguage(value: string | undefined): value is Language {
-  return value === "en" || value === "hil";
+export function translate(key: DictionaryKey, vars: Record<string, string | number> = {}): string {
+  return dictionary[key].replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
 }

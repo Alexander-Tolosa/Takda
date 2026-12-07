@@ -30,7 +30,7 @@ export default async function StaffReportPage({
   const staff = await requireStaff();
   const { id } = await params;
   const { flash } = await searchParams;
-  const { t, lang } = await getT();
+  const { t } = await getT();
   const report = await getReport(id);
   if (!report) notFound();
 
@@ -138,7 +138,7 @@ export default async function StaffReportPage({
 
           <section aria-labelledby="timeline" className="space-y-2">
             <h2 id="timeline" className="text-xl">{t("detail.timeline")}</h2>
-            <Timeline events={events} t={t} lang={lang} />
+            <Timeline events={events} t={t} />
           </section>
         </div>
       </div>

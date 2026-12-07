@@ -3,11 +3,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getRole, getStaff, type Role } from "@/lib/auth/staff";
 import { listHeld } from "@/lib/data/staffReports";
-import { HILIGAYNON_READY } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
 import { BottomNav } from "./BottomNav";
 import { DashboardShell } from "./DashboardShell";
-import { LanguageToggle } from "./LanguageToggle";
 import { LogoMark } from "./Logo";
 
 // Four separate shells, so each part of the site shows only what belongs to it:
@@ -20,7 +18,7 @@ import { LogoMark } from "./Logo";
 export type ShellVariant = "auth" | "dashboard" | "app" | "map";
 
 export async function SiteShell({ variant, children }: { variant: ShellVariant; children: ReactNode }) {
-  const { lang, t } = await getT();
+  const { t } = await getT();
   // The dashboard already needs the account for its sidebar, so it is read once and the role comes from it.
   const staff = variant === "dashboard" ? await getStaff() : null;
   const role: Role = variant === "dashboard" ? (staff ? "staff" : "none") : await getRole();
@@ -35,13 +33,6 @@ export async function SiteShell({ variant, children }: { variant: ShellVariant; 
   }
   const isMap = variant === "map";
   const hasPublicNav = variant === "app" || isMap;
-
-  const langNote =
-    lang === "hil" ? (
-      <p role="note" className="border border-ink bg-surface px-3 py-2 text-sm">
-        {t("lang.pending")}
-      </p>
-    ) : null;
 
   return (
     <div className={isMap ? "shell-map" : undefined}>
@@ -60,21 +51,16 @@ export async function SiteShell({ variant, children }: { variant: ShellVariant; 
                 {t("nav.home")}
               </Link>
             ) : null}
-            {HILIGAYNON_READY ? <LanguageToggle lang={lang} t={t} /> : null}
           </div>
         </div>
       </header>
 
       {isMap ? (
-        <>
-          {langNote}
-          <main id="main" className="shell-map-main">
-            {children}
-          </main>
-        </>
+        <main id="main" className="shell-map-main">
+          {children}
+        </main>
       ) : (
         <main id="main" className={`mx-auto min-h-[60dvh] max-w-6xl px-4 pt-6 ${variant === "app" ? "pb-28 md:pb-12" : "pb-12"}`}>
-          {langNote ? <div className="mb-4">{langNote}</div> : null}
           {children}
         </main>
       )}

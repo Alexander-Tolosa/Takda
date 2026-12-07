@@ -105,7 +105,7 @@ The screens run on Supabase. There is no demo store.
 - Colors, fonts, and spacing come from the design tokens in src/app/globals.css. Do not hard-code them. Read DESIGN.md before changing a screen.
 - Mobile first. Must work from 320 px wide. Touch targets at least 44 px. Text contrast meets WCAG AA.
 - Avoid Inter, Roboto, and Arial. No purple gradients. No generic card grids.
-- Labels come from the dictionary file, not hard-coded strings. Hiligaynon is cut (BUILD-GUIDE.md decision D9): the app ships in English only, the `hil` dictionary stays empty and the language toggle stays hidden.
+- Labels come from the dictionary file, not hard-coded strings. The app is English only (BUILD-GUIDE.md decision D9); do not add other languages.
 - Low-signal mode: the report flow must work on a slow network and on an old school computer.
 - Stats are neutral: show median days open by category. Never rank barangays or officials. No red "worst" labels. The rules ban political themes.
 
