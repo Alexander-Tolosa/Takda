@@ -19,3 +19,4 @@ graphify-out/
 
 # Screenshots from design review rounds (large, regenerated on demand).
 .impeccable/review/
+.vercel
