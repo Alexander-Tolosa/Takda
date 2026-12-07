@@ -108,13 +108,14 @@ Every report has a responder: **barangay**, **city office**, **electric utility*
 | :--- | :--- | :--- |
 | Referral between responders | Staff pass a report to the right responder with a short public note. The clock keeps running. | Built |
 | Barangay filter | Filter the public board by barangay. | Built |
-| Hiligaynon and English labels | A language toggle backed by a dictionary file. | Toggle built. The Hiligaynon labels are empty until a native speaker checks them, so labels fall back to English. |
 | Offline report queue | A report filed on a weak connection is sent later. | Not built yet |
 | AI suggestions and stats summary | Behind a feature flag. See [Use of AI](#use-of-ai). | Not built yet. The app runs on rules alone. |
 
 ### Out of scope
 
 SMS or push alerts, AI that sets urgency on its own, AI checking of the after photo, rankings of any office, citizen accounts, and more than one city.
+
+This version is in English only.
 
 ---
 
@@ -351,7 +352,7 @@ Takda/
 │   └── lib/
 │       ├── schemas/           # Zod schemas, the single source of truth for input
 │       ├── rules/             # Pure functions for geo and stats, unit tested
-│       ├── i18n/              # English and Hiligaynon dictionary
+│       ├── i18n/              # Label dictionary (English)
 │       ├── photos/            # In-browser resize and size rules
 │       ├── data/              # Supabase queries (skeleton)
 │       ├── ai/                # Optional AI suggestions, server only (skeleton)
@@ -416,7 +417,7 @@ Takda has not been piloted, so we make no claims about real-world results. We cl
 
 **Built:** the public and staff screens on Supabase, the database schema and its tests, and the rules, schemas and dictionary with unit tests.
 
-**Next:** connect the screens to Supabase, live updates through Realtime (the board re-reads every 60 seconds for now), the offline report queue, Hiligaynon labels, and AI suggestions behind the flag. Feature freeze is December 7. After that, only bug fixes.
+**Next:** connect the screens to Supabase, live updates through Realtime (the board re-reads every 60 seconds for now), the offline report queue, and AI suggestions behind the flag. Feature freeze is December 7. After that, only bug fixes.
 
 **After the hackathon:**
 

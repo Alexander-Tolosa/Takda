@@ -2,6 +2,11 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Mon, Dec 7 (English only, analytics on phones)
+
+- **Built:** removed the Hiligaynon toggle, cookie and empty dictionary (decision D9).
+- **Broke:** the staff analytics table scrolled sideways at 320 px; phones now get smaller text and no category icons.
+
 ## Mon, Dec 7 (barangay from the pin)
 
 - **Built:** all 180 barangays with boundaries (PSGC 3Q 2026). The pin decides which barangay gets a report; the form names it, and the dropdown only helps place the pin. Second demo login for Bakhaw.

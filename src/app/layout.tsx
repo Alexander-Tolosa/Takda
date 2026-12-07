@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Figtree } from "next/font/google";
 import type { ReactNode } from "react";
 import { I18nProvider } from "@/lib/i18n/client";
-import { getT, messagesFor } from "@/lib/i18n/server";
+import { dictionary } from "@/lib/i18n/dictionary";
+import { getT } from "@/lib/i18n/server";
 import "./globals.css";
 
 // Figtree (SIL OFL) is the one typeface, credited in the footer and the README.
@@ -15,11 +16,11 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const { lang, t } = await getT();
+  const { t } = await getT();
   return (
-    <html lang={lang === "hil" ? "hil" : "en"} className={figtree.variable}>
+    <html lang="en" className={figtree.variable}>
       <body>
-        <I18nProvider lang={lang} messages={messagesFor(lang)}>
+        <I18nProvider messages={dictionary}>
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-3 focus:text-surface"

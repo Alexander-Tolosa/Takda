@@ -13,7 +13,7 @@ const ICON: Record<PublicReportEvent["kind"], LucideIcon> = {
 };
 
 // The report's history, oldest first. Events are append-only, so this list only ever grows.
-export function Timeline({ events, t }: { events: PublicReportEvent[]; t: T; lang: string }) {
+export function Timeline({ events, t }: { events: PublicReportEvent[]; t: T }) {
   const day = new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeZone: "Asia/Manila" });
   const clock = new Intl.DateTimeFormat("en-PH", { timeStyle: "short", timeZone: "Asia/Manila" });
   return (

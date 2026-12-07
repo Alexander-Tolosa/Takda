@@ -65,7 +65,7 @@ export function BottomNav({ variant, role = "none" }: { variant: "bar" | "inline
               className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-xs font-semibold no-underline ${match(path) ? "text-ink" : "text-soft"}`}
             >
               <Icon aria-hidden="true" size={20} strokeWidth={match(path) ? 2.75 : 2} />
-              {/* Labels wrap to two lines instead of being cut off: Hiligaynon labels run longer. */}
+              {/* Labels wrap to two lines instead of being cut off. */}
               <span className="max-w-full text-center leading-tight [overflow-wrap:anywhere]">{t(label)}</span>
             </Link>
           </li>

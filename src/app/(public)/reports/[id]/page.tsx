@@ -18,7 +18,7 @@ import { getT } from "@/lib/i18n/server";
 export default async function ReportDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ checked?: string }> }) {
   const { id } = await params;
   const { checked } = await searchParams;
-  const { t, lang } = await getT();
+  const { t } = await getT();
   const report = await getReport(id);
   if (!report) notFound();
   const events = await getEvents(id);
@@ -118,7 +118,7 @@ export default async function ReportDetailPage({ params, searchParams }: { param
             <h2 id="timeline" className="rd-h2">
               {t("detail.timeline")}
             </h2>
-            <Timeline events={events} t={t} lang={lang} />
+            <Timeline events={events} t={t} />
           </section>
         </div>
       </div>

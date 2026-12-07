@@ -38,7 +38,6 @@ Where each feature lives, so you know which file to open when something needs fi
 | Neutral stats | Must | Nizon | Skeleton | Dec 5 |
 | Referral | Should | Nizon, Alexander | Built | Dec 3 |
 | Barangay filter | Should | Nizon | Skeleton | |
-| Hiligaynon labels | Should | Nizon, Herminio | Skeleton | Dec 6 |
 | Offline queue | Should | Nizon | Skeleton | |
 | AI suggestions and summary | Should | Alexander, Nizon | Skeleton | Dec 5, go or no-go Dec 6 |
 
@@ -163,9 +162,11 @@ Acknowledge, pass on, and close with proof.
 
 - [Component](../src/components/BarangayFilter.tsx)
 
-## Hiligaynon labels `language`
+## Labels `language`
 
-- [Toggle](../src/components/LanguageToggle.tsx), [dictionary](../src/lib/i18n/dictionary.ts), [server](../src/lib/i18n/server.ts), [client](../src/lib/i18n/client.tsx), [action](../src/app/languageActions.ts)
+Every visible string, in English.
+
+- [Dictionary](../src/lib/i18n/dictionary.ts), [server](../src/lib/i18n/server.ts), [client](../src/lib/i18n/client.tsx)
 
 ## Offline queue `offline-queue`
 
