@@ -24,11 +24,12 @@ Built for Code 99: CSS Hackathon 2027, Track 2 (Smart Cities and Civic Tech). Th
 Stay inside your area. If a change touches someone else's area, say so in the pull request.
 
 ## Stack
-Next.js 16 (App Router), TypeScript (strict), Supabase (Postgres with PostGIS, Row Level Security, Auth, Storage, Realtime), Zod, Tailwind CSS 4, Leaflet with OpenStreetMap, Vercel.
+Next.js 16 (App Router), TypeScript (strict), Supabase (Postgres with PostGIS, Row Level Security, Auth, Storage), Zod, Tailwind CSS 4, Leaflet with OpenStreetMap, Vercel.
 Package manager: npm. Node 22 or newer (CI uses 24).
 
 ## Commands
-- npm run dev: dev server at localhost:3000. Demo mode needs no .env.local. Restart it after pulling large changes, or it can serve a mix of old and new modules.
+- npm run dev: dev server at localhost:3000. Needs .env.local (copy .env.example) pointing at a Supabase project; without it the pages that read data fail. Restart it after pulling large changes, or it can serve a mix of old and new modules.
+- npm run seed: sample barangays, the photo bucket, the four demo staff logins and sample reports. Reads .env.local and only runs on a database with no reports.
 - npm run build: production build (must pass before merging)
 - npm run lint: ESLint
 - npm run typecheck: tsc --noEmit
@@ -41,15 +42,17 @@ Package manager: npm. Node 22 or newer (CI uses 24).
 `next dev` writes AGENTS.md. Read the guides in node_modules/next/dist/docs/ before using a Next.js API you are unsure of.
 
 ## Architecture
-The screens and the database rules are both built but NOT connected.
+The screens run on Supabase. There is no demo store.
 
-- Every page and server action reads and writes the in-memory demo store (src/lib/demo). Sign-in is a plain cookie. Data resets on restart. None of it may reach production.
-- src/lib/data, src/lib/supabase, src/lib/reports/fileReport.ts and src/lib/photos/uploadPhoto.ts are skeletons that call notImplemented().
-- The rules exist three times: SQL (supabase/migrations), TypeScript (src/lib/rules, src/lib/schemas) and the demo store. Change them together. tests/db/parity.test.ts checks only the enums and default responders.
-- Duplicate merging and the spam limit exist only in the demo store. supabase/drafts/ holds notes and is never applied.
-- Writes go through server actions: Zod, then rules, then store. Staff actions share act() in src/app/(staff)/staff/act.ts, which redirects with a short flash code mapped to a dictionary key.
-- Route groups pick a shell (src/components/SiteShell.tsx): (map) is / and /board (the full-bleed live clock map), (auth) is /signin, (public) is /about, /report, /reports/[id], /stats and /me, (staff) is /staff and its sub-pages (reports, map, analytics, audit). /staff/login redirects to /signin and /staff/activity to /staff/audit.
-- The demo has a resident sign-in whose /me page lists reports filed from the same device hash. Whether it fits the "no citizen accounts" scope rule is an open decision for Theodore.
+- src/lib/supabase/server.ts makes three clients: public (anonymous reads of the public views and barangays), session (the signed-in staff member) and admin (service role: filing, photo upload, /me, "Still broken", seeding).
+- Filing: ReportForm, then the submitReport action, then uploadPhoto, then fileReport (insert). Database triggers apply the spam limit, link duplicates, set the responder and log the event.
+- Staff sign in with Supabase Auth and need a row in profiles. src/proxy.ts refreshes the session on /staff pages. Staff changes go through the database functions acknowledge_report, close_report and refer_report. Their actions share act() in src/app/(staff)/staff/act.ts, which redirects with a short flash code mapped to a dictionary key.
+- Residents have no sign-in. An httpOnly cookie holds a device id and only its salted hash is stored. /me lists the reports filed from that phone.
+- "Still broken": a phone that filed or confirmed a Fixed report can add to a public count. It never changes status or the clock.
+- The board is not on Realtime, because the public cannot read the reports table. AutoRefresh re-reads the page every 60 seconds while it is visible.
+- Rules are enforced in SQL (supabase/migrations), and some are mirrored in TypeScript (src/lib/rules, src/lib/schemas). Change them together. tests/db/parity.test.ts checks only the enums and default responders. Spam limit and duplicate merging are SQL only.
+- Still skeletons that call notImplemented() or are unused: AI (src/lib/ai, src/lib/rules/urgency.ts) and the offline queue (src/lib/offline). supabase/drafts/ holds old notes and is never applied.
+- Route groups pick the layout: (landing) is /, (map) is /board (the live clock map; ?view=list drops the map), (auth) is /signin, (public) is /about, /report, /reports/[id], /stats and /me, (staff) is /staff and its sub-pages (reports, map, analytics, audit, CSV export). /staff/login redirects to /signin and /staff/activity to /staff/audit.
 - New report columns: add them to guard_report_update() if they must not change after filing, and append them at the END of the public_reports view.
 - tests/db/harness.ts stubs the parts of Supabase the migrations use. A migration that needs more must extend the stub.
 - Feature files start with `FEATURE: <name> | OWNER: <person> | STATUS: ...`. Every tagged file must be linked in docs/FEATURES.md under a matching section, or npm test fails.
@@ -86,7 +89,7 @@ The screens and the database rules are both built but NOT connected.
 - Row Level Security on every table. The service role key stays on the server and must never be in a NEXT_PUBLIC_ variable.
 - Parameterized queries only. Never build SQL with string concatenation.
 - Validate all input with Zod at every boundary. The report form rejects pins outside the Iloilo City bounding box.
-- Public pages read the public_reports view, never the reports table.
+- Public pages read the public views (public_reports, public_board and the others), never the reports table. The two exceptions run on the server with the service role and filter by device hash: /me and "Still broken".
 - Resize photos to about 1280 px before upload. Check file type and size.
 - No secrets in the repo. Keep .env.example up to date.
 - Handle errors explicitly. No empty catch blocks.
@@ -107,7 +110,7 @@ The screens and the database rules are both built but NOT connected.
 - Stats are neutral: show median days open by category. Never rank barangays or officials. No red "worst" labels. The rules ban political themes.
 
 ## Hackathon rules that affect code
-- The repo is public. The README needs background, features, architecture, and step-by-step setup and run instructions, plus the demo staff and citizen logins.
+- The repo is public. The README needs background, features, architecture, and step-by-step setup and run instructions, plus the demo staff logins. Residents have no login.
 - Credit Leaflet and "OpenStreetMap contributors" in the app and README. Credit fonts and icons.
 - Disclose AI use in the README: what it does, which model, and that staff can override it.
 - AI-assisted code is allowed, but its owner must be able to explain every module at Demo Day. Prefer simple code. Do not add a dependency nobody can explain.
