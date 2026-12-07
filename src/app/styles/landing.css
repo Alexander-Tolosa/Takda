@@ -223,6 +223,16 @@
   background: var(--color-tint);
   perspective: 1400px;
 }
+/* Where one scene meets the next, the map melts into the page grey instead of being cut off. */
+.lp-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, var(--color-tint), transparent) top / 100% 5rem no-repeat,
+    linear-gradient(to top, var(--color-tint), transparent) bottom / 100% 9rem no-repeat;
+  pointer-events: none;
+}
 .lp-plane {
   position: absolute;
   top: calc(var(--cy) - var(--w) * 0.964 * var(--py));
@@ -234,6 +244,12 @@
   transform-style: preserve-3d;
 }
 .lp-layer {
+  /* The drawing is a finite sheet. It fades out on all four sides, so its edge never shows as a
+     line when a scene zooms out or the window is very wide. Masked here, not on the plane, because
+     a mask on the plane would flatten the 3D that keeps the pins upright. */
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+    linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -424,7 +440,7 @@
     max-width: 40rem;
   }
   .lp-hero-copy .lp-title {
-    font-size: clamp(4rem, 4.6vw, 5rem);
+    font-size: clamp(4rem, 4.6vw, 4.5rem);
   }
 }
 
@@ -839,10 +855,6 @@
   place-items: end center;
   overflow: clip;
   isolation: isolate;
-}
-/* The far city fades out at the top, so the plane's edge never shows as a hard line. */
-.lp-close .lp-sky {
-  mask-image: linear-gradient(to bottom, transparent, #000 30%);
 }
 .lp-close-copy {
   position: relative;
