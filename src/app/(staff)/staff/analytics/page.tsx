@@ -25,14 +25,15 @@ export default async function StaffAnalyticsPage() {
         <p className="panel p-8 text-center text-lg">{t("analytics.empty")}</p>
       ) : (
         <>
-          <section aria-labelledby="by-category" className="panel space-y-3 p-5">
+          <section aria-labelledby="by-category" className="panel space-y-3 p-3 sm:p-5">
             <h2 id="by-category" className="text-2xl">{t("analytics.byCategory")}</h2>
-            <table className="w-full border-collapse text-left">
+            {/* Four columns must fit a 320 px phone, so small screens get tighter text and no icons. */}
+            <table className="w-full border-collapse text-left text-sm sm:text-base">
               <thead>
                 <tr className="border-b-2 border-ink">
-                  <th scope="col" className="py-2 pr-3">{t("stats.col.category")}</th>
-                  <th scope="col" className="py-2 pr-3 text-right">{t("analytics.col.open")}</th>
-                  <th scope="col" className="py-2 pr-3 text-right">{t("analytics.col.fixed")}</th>
+                  <th scope="col" className="py-2 pr-2 sm:pr-3">{t("stats.col.category")}</th>
+                  <th scope="col" className="py-2 pr-2 sm:pr-3 text-right">{t("analytics.col.open")}</th>
+                  <th scope="col" className="py-2 pr-2 sm:pr-3 text-right">{t("analytics.col.fixed")}</th>
                   <th scope="col" className="py-2">{t("analytics.col.median")}</th>
                 </tr>
               </thead>
@@ -41,18 +42,20 @@ export default async function StaffAnalyticsPage() {
                   const shown = describeDays(row.medianDays);
                   return (
                     <tr key={row.category} className="border-b border-line align-middle">
-                      <th scope="row" className="py-3 pr-3 font-bold">
+                      <th scope="row" className="py-3 pr-2 sm:pr-3 font-bold">
                         <span className="flex items-center gap-2">
-                          <CategoryIcon category={row.category} />
+                          <span className="hidden sm:contents">
+                            <CategoryIcon category={row.category} />
+                          </span>
                           {t(`category.${row.category}`)}
                         </span>
                       </th>
-                      <td className="clock-digits py-3 pr-3 text-right text-xl">{row.open}</td>
-                      <td className="clock-digits py-3 pr-3 text-right text-xl">{row.fixed}</td>
+                      <td className="clock-digits py-3 pr-2 sm:pr-3 text-right text-base sm:text-xl">{row.open}</td>
+                      <td className="clock-digits py-3 pr-2 sm:pr-3 text-right text-base sm:text-xl">{row.fixed}</td>
                       <td className="py-3">
                         <div className="flex flex-col gap-1 sm:flex-row-reverse sm:items-center sm:gap-3">
                           {/* The number is always written out; the bar only helps the eye. */}
-                          <span className="clock-digits whitespace-nowrap text-xl sm:w-28">
+                          <span className="clock-digits whitespace-nowrap text-base sm:w-28 sm:text-xl">
                             {shown.unit === "hours" ? t(shown.n === 1 ? "stats.hour" : "stats.hours", { n: shown.n }) : t("stats.days", { n: shown.n })}
                           </span>
                           <div className="h-3 w-full bg-acknowledged-tint sm:flex-1" aria-hidden="true">
