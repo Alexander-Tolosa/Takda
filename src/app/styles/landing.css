@@ -556,50 +556,45 @@
   display: grid;
   grid-template-rows: minmax(12rem, 1fr) auto;
 }
-/* Two prints on a table: "before" lies top left, "after" lands over it bottom right. They are
-   different shots, so each stays a whole picture of its own. */
+/* The example street sits in one framed box, as big as the space allows at 16:10. */
 .lp-pictures {
   display: grid;
   place-items: center;
   min-height: 0;
   overflow: clip;
   padding: 1rem 1rem 0.25rem;
+  container-type: size;
 }
-.lp-prints {
+.lp-frame {
   position: relative;
-  width: 100%;
-  height: 100%;
-}
-.lp-photo {
-  position: absolute;
-  width: 64%;
-  height: 64%;
+  width: min(100cqw, 160cqh);
+  aspect-ratio: 16 / 10;
   overflow: clip;
   border: 0.375rem solid var(--color-surface);
   border-radius: var(--radius-housing);
-  background: var(--color-surface);
+  background: var(--color-tint);
   box-shadow: var(--shadow-lift);
 }
-.lp-photo img {
+.lp-road,
+.lp-road-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lp-road-poster {
   object-fit: cover;
 }
-.lp-before {
-  top: 0;
-  left: 0;
-  rotate: -3deg;
+/* The live scene fades in over the poster once three.js is ready. */
+.lp-road-canvas {
+  display: block;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out-expo);
 }
-.lp-after {
-  right: 0;
-  bottom: 0;
-  rotate: 2deg;
+.lp-road-canvas[data-ready] {
+  opacity: 1;
 }
-@media (max-width: 63.99rem) and (max-height: 44rem) {
-  /* The finished line already says it; the picture needs the room. */
-  .lp-proof-copy .lp-lede {
-    display: none;
-  }
-}
-.lp-picture-label {
+.lp-road-chip {
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
@@ -609,6 +604,30 @@
   padding: 0.25rem 0.875rem;
   font-size: 0.875rem;
   font-weight: 700;
+}
+/* At rest the scene shows the finished repair, so "After" and the check show. */
+.lp-road-chip[data-chip="before"] {
+  opacity: 0;
+}
+.lp-road-check {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  place-items: center;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-fixed);
+  color: var(--color-on-strong);
+  box-shadow: var(--shadow-lift);
+}
+@media (max-width: 63.99rem) and (max-height: 44rem) {
+  /* The finished line already says it; the picture needs the room. */
+  .lp-proof-copy .lp-lede {
+    display: none;
+  }
 }
 .lp-proof-copy {
   display: grid;
@@ -639,12 +658,6 @@
     grid-row: 1;
     align-self: stretch;
     padding: 2rem 0.5rem;
-  }
-  /* Close to the photos' own 900 by 680 shape, so little is cropped. */
-  .lp-prints {
-    height: auto;
-    aspect-ratio: 900 / 680;
-    max-width: min(100%, calc((100svh - var(--lp-header) - 4rem) * 900 / 680));
   }
 }
 
@@ -1016,8 +1029,8 @@
       }
       .lp-wait .lp-plane,
       .lp-wait-after,
-      .lp-before,
-      .lp-after,
+      .lp-road-chip,
+      .lp-road-check,
       .lp-example-clock,
       .lp-steps li,
       .lp-stopped,
@@ -1032,8 +1045,9 @@
       }
       .lp-wait .lp-plane { animation-name: lp-push-in; }
       .lp-wait-after { animation-name: lp-second-beat; }
-      .lp-before { animation-name: lp-tuck; }
-      .lp-after { animation-name: lp-drop; }
+      .lp-road-chip[data-chip="before"] { animation-name: lp-chip-out; }
+      .lp-road-chip[data-chip="after"] { animation-name: lp-chip-in; }
+      .lp-road-check { animation-name: lp-check-in; }
       .lp-example-clock { animation-name: lp-count, lp-clock-colour; }
       .lp-steps li[data-step="acknowledged"] { animation-name: lp-step-two; }
       .lp-steps li[data-step="fixed"],
@@ -1086,8 +1100,8 @@
   0%, 35% { opacity: 0; translate: 0 1rem; }
   60%, 100% { opacity: 1; translate: 0 0; }
 }
-/* The proof timeline: the clock climbs to 70%, the "after" photo drops in from 40% to 70%,
-   and from 70% on nothing moves. */
+/* The proof timeline: the clock climbs to 70% while the 3D street is patched (proofTimeline.ts uses
+   the same stops), and from 70% on nothing moves. */
 @keyframes lp-count {
   0% { --lp-hours: 0; }
   70%, 100% { --lp-hours: 102; }
@@ -1097,15 +1111,18 @@
   22%, 69.9% { color: var(--color-acknowledged); }
   70%, 100% { color: var(--color-fixed); }
 }
-/* "Before" starts centred and straight, then makes room. */
-@keyframes lp-tuck {
-  0%, 40% { translate: 28% 28%; scale: 1.4; rotate: 0deg; animation-timing-function: var(--ease-out-expo); }
-  70%, 100% { translate: 0 0; scale: 1; rotate: -3deg; }
+/* "Before" until the repair is done at 70%, then "After" and the check. */
+@keyframes lp-chip-out {
+  0%, 69.9% { opacity: 1; }
+  70%, 100% { opacity: 0; }
 }
-@keyframes lp-drop {
-  0%, 40% { opacity: 0; translate: 6% 45%; scale: 1.15; rotate: 9deg; animation-timing-function: var(--ease-out-expo); }
-  48% { opacity: 1; }
-  70%, 100% { opacity: 1; translate: 0 0; scale: 1; rotate: 2deg; }
+@keyframes lp-chip-in {
+  0%, 69.9% { opacity: 0; }
+  70%, 100% { opacity: 1; }
+}
+@keyframes lp-check-in {
+  0%, 69% { opacity: 0; scale: 0.5; }
+  74%, 100% { opacity: 1; scale: 1; }
 }
 @keyframes lp-step-two {
   0%, 21% { opacity: 0; }
