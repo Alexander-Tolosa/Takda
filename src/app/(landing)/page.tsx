@@ -2,40 +2,23 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  BadgeCheck,
   Camera,
   CheckCircle2,
   ClipboardList,
-  Clock,
   Eye,
-  Forward,
   Lock,
   MapPin,
+  PlayCircle,
   PlusCircle,
-  Scale,
   ShieldCheck,
-  SignalLow,
   Siren,
-  Users,
   type LucideIcon,
 } from "lucide-react";
-import { ReportRow } from "@/components/ReportRow";
-import { STATUS_LABEL_KEY } from "@/components/StatusStamp";
-import { countByStatus, listBoard } from "@/lib/data/publicReports";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
-import { ReportStatus } from "@/lib/schemas/report";
 
 type Item = { title: DictionaryKey; body: DictionaryKey; icon: LucideIcon };
 
-const CHIPS: { label: DictionaryKey; icon: LucideIcon }[] = [
-  { label: "landing.f.1.title", icon: Clock },
-  { label: "landing.f.2.title", icon: BadgeCheck },
-  { label: "landing.f.3.title", icon: Users },
-  { label: "landing.f.4.title", icon: Forward },
-  { label: "landing.f.5.title", icon: Scale },
-  { label: "landing.f.6.title", icon: SignalLow },
-];
 const STEPS: Omit<Item, "icon">[] = [
   { title: "landing.how.1.title", body: "landing.how.1.body" },
   { title: "landing.how.2.title", body: "landing.how.2.body" },
@@ -99,19 +82,14 @@ function Feature({
   );
 }
 
-// The front door. Layout follows kasama.space (a soft hero, a product preview, a row of feature
-// chips, a short flow, one block per audience, a trust band, a last call to act) without anything
-// Takda does not have: no pricing, no video, no business lists. The numbers and the sample report
-// come from the database, never typed here.
+// The front door. Layout follows kasama.space (a soft hero beside a phone frame, a video slot, a short flow, one block per audience, a trust band, a last call to act) without anything
+// Takda does not have: no pricing, no business lists.
 export default async function LandingPage() {
   const { t } = await getT();
-  const counts = await countByStatus();
-  // The report that has waited longest, so the sample clock is the most telling one.
-  const sample = (await listBoard()).find((report) => report.status !== "fixed");
 
   return (
     <div className="space-y-20 md:space-y-28">
-      <section aria-labelledby="landing-title" className="relative -mx-4 overflow-hidden px-4 pb-4 pt-10 text-center md:pt-16">
+      <section aria-labelledby="landing-title" className="relative -mx-4 grid items-center gap-12 overflow-hidden px-4 py-10 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:py-16">
         {/* Soft colour behind the headline, from the palette tokens only. */}
         <div
           aria-hidden="true"
@@ -121,62 +99,46 @@ export default async function LandingPage() {
               "radial-gradient(40rem 22rem at 15% 0%, var(--color-river-tint), transparent 70%), radial-gradient(34rem 20rem at 90% 10%, var(--color-ochre-tint), transparent 70%)",
           }}
         />
-        <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-rule bg-paper px-3 py-1 text-sm font-semibold text-river">
-          <MapPin aria-hidden="true" size={16} />
-          {t("landing.badge")}
-        </p>
-        <h1 id="landing-title" className="mx-auto mt-5 max-w-4xl text-4xl font-semibold md:text-6xl">
-          {t("landing.title.a")} <span className="text-river">{t("landing.title.b")}</span>
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-lg text-soft">{t("landing.lede")}</p>
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <Link href="/report" className="btn btn-primary">
-            <PlusCircle aria-hidden="true" size={20} />
-            {t("nav.report")}
-            <ArrowRight aria-hidden="true" size={18} />
-          </Link>
-          <Link href="/board" className="btn btn-quiet">
-            <ClipboardList aria-hidden="true" size={20} />
-            {t("landing.cta.board")}
-          </Link>
+        <div>
+          <p className="inline-flex items-center gap-2 rounded-full border border-rule bg-paper px-3 py-1 text-sm font-semibold text-river">
+            <MapPin aria-hidden="true" size={16} />
+            {t("landing.badge")}
+          </p>
+          <h1 id="landing-title" className="mt-5 text-4xl font-semibold md:text-6xl">
+            {t("landing.title.a")} <span className="text-river">{t("landing.title.b")}</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-soft">{t("landing.lede")}</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/report" className="btn btn-primary">
+              <PlusCircle aria-hidden="true" size={20} />
+              {t("nav.report")}
+              <ArrowRight aria-hidden="true" size={18} />
+            </Link>
+            <Link href="/board" className="btn btn-quiet">
+              <ClipboardList aria-hidden="true" size={20} />
+              {t("landing.cta.board")}
+            </Link>
+          </div>
         </div>
 
-        <div className="mx-auto mt-12 max-w-3xl text-left">
-          <div role="img" aria-label={t("landing.preview.label")} className="overflow-hidden rounded-xl border border-rule bg-paper shadow-lift">
-            <div aria-hidden="true" className="flex items-center gap-1.5 border-b border-rule bg-wall px-4 py-2.5">
-              <span className="size-2.5 rounded-full bg-rule" />
-              <span className="size-2.5 rounded-full bg-rule" />
-              <span className="size-2.5 rounded-full bg-rule" />
-              <span className="ml-3 text-xs font-semibold text-soft">{t("landing.live")}</span>
-            </div>
-            <dl className="grid grid-cols-3 border-b border-rule text-center">
-              {ReportStatus.options.map((status) => (
-                <div key={status} className="border-l border-rule p-3 first:border-l-0">
-                  <dd className="clock-digits text-3xl text-river">{counts[status]}</dd>
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-soft">{t(STATUS_LABEL_KEY[status])}</dt>
-                </div>
-              ))}
-            </dl>
-            {sample ? (
-              <ul className="ledger px-3">
-                <ReportRow report={sample} t={t} href={`/reports/${sample.id}`} />
-              </ul>
-            ) : null}
+        {/* Placeholder phone: an interactive dashboard preview goes inside this screen later. */}
+        <div className="mx-auto w-full max-w-[17rem] rounded-[2.5rem] border-8 border-ink bg-paper p-2 shadow-lift">
+          <div aria-hidden="true" className="mx-auto h-5 w-24 rounded-full bg-ink" />
+          <div className="mt-2 grid aspect-[9/17] place-items-center rounded-[1.5rem] border-2 border-dashed border-rule bg-wall p-4 text-center">
+            <p className="font-semibold text-soft">{t("landing.phone.placeholder")}</p>
           </div>
-          {sample ? <p className="mt-3 text-center text-sm text-soft">{t("landing.sample")}</p> : null}
         </div>
       </section>
 
-      <section aria-labelledby="landing-chips" className="space-y-5 text-center">
-        <h2 id="landing-chips" className="text-sm font-bold uppercase tracking-wide text-soft">{t("landing.chips.title")}</h2>
-        <ul className="mx-auto flex max-w-3xl flex-wrap justify-center gap-3">
-          {CHIPS.map(({ label, icon: Icon }) => (
-            <li key={label} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-rule bg-paper px-4 font-semibold">
-              <Icon aria-hidden="true" size={18} className="text-river" />
-              {t(label)}
-            </li>
-          ))}
-        </ul>
+      {/* Placeholder: the motion-graphic showcase is embedded here once the system is finished. */}
+      <section aria-labelledby="landing-video" className="mx-auto w-full max-w-4xl">
+        <h2 id="landing-video" className="mb-6 text-center text-3xl font-semibold md:text-4xl">{t("landing.video.title")}</h2>
+        <div className="grid aspect-video place-items-center rounded-xl border-2 border-dashed border-rule bg-paper p-4 text-center">
+          <div>
+            <PlayCircle aria-hidden="true" size={56} className="mx-auto text-river" />
+            <p className="mt-3 font-semibold text-soft">{t("landing.video.placeholder")}</p>
+          </div>
+        </div>
       </section>
 
       <section aria-labelledby="landing-how" className="space-y-8">
