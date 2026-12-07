@@ -1,6 +1,8 @@
 // FEATURE: resident-dashboard | OWNER: Nizon | STATUS: built (demo data)
 import Link from "next/link";
 import { PlusCircle } from "lucide-react";
+import { Readout } from "@/components/Readout";
+import { ReadoutStrip } from "@/components/ReadoutStrip";
 import { ReportRow } from "@/components/ReportRow";
 import { getDemoStore } from "@/lib/demo/store";
 import { existingDeviceHash, requireResident } from "@/lib/demo/session";
@@ -17,28 +19,25 @@ export default async function ResidentDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="max-w-2xl">
-          <h1 className="text-4xl font-semibold md:text-5xl">{t("me.title")}</h1>
-          <p className="mt-2 text-lg text-soft">{t("me.lede")}</p>
-        </div>
+      <header className="max-w-2xl">
+        <h1 className="text-(length:--text-h1)">{t("me.title")}</h1>
+        <p className="mt-2 text-lg text-soft">{t("me.lede")}</p>
       </header>
 
-      <dl className="grid grid-cols-2 gap-x-4 border-y-2 border-ink py-3 md:max-w-md">
-        <div>
-          <dt className="text-sm font-bold text-soft">{t("me.sum.filed")}</dt>
-          <dd className="clock-digits text-3xl">{reports.length}</dd>
-        </div>
-        <div>
-          <dt className="text-sm font-bold text-soft">{t("me.sum.open")}</dt>
-          <dd className="clock-digits text-3xl">{open}</dd>
-        </div>
-      </dl>
+      <div className="md:max-w-md">
+        <ReadoutStrip
+          items={[
+            { label: t("me.sum.filed"), value: reports.length },
+            { label: t("me.sum.open"), value: open },
+          ]}
+        />
+      </div>
 
       {reports.length === 0 ? (
-        <div className="border-2 border-dashed border-ink p-8 text-center">
+        <div className="panel flex flex-col items-center gap-4 p-8 text-center">
+          <Readout groups={[{ value: 0, digits: 2 }]} spoken="" />
           <p className="text-lg">{t("me.empty")}</p>
-          <Link href="/report" className="btn btn-primary mt-4">
+          <Link href="/report" className="btn btn-primary">
             <PlusCircle aria-hidden="true" size={20} />
             {t("nav.report")}
           </Link>

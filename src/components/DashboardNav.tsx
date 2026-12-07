@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "@/lib/i18n/client";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
+import { navLinkClass } from "./BottomNav";
 
-type Link = { href: string; label: DictionaryKey; match: (path: string) => boolean };
+type NavItem = { href: string; label: DictionaryKey; match: (path: string) => boolean };
 
-const LINKS: Record<"staff" | "resident", Link[]> = {
+const LINKS: Record<"staff" | "resident", NavItem[]> = {
   staff: [
     { href: "/staff", label: "dash.reports", match: (p) => p === "/staff" || p.startsWith("/staff/reports") },
     { href: "/staff/activity", label: "staff.tab.activity", match: (p) => p.startsWith("/staff/activity") },
@@ -21,6 +22,7 @@ const LINKS: Record<"staff" | "resident", Link[]> = {
 };
 
 // The dashboard's own menu: the places a signed-in person works, not the public site menu.
+// It sits on the dark header (or the dark bar under it on a phone).
 export function DashboardNav({ role }: { role: "staff" | "resident" }) {
   const t = useT();
   const path = usePathname();
@@ -32,7 +34,7 @@ export function DashboardNav({ role }: { role: "staff" | "resident" }) {
             <Link
               href={href}
               aria-current={match(path) ? "page" : undefined}
-              className={`flex min-h-11 items-center rounded-md px-3 font-bold no-underline ${match(path) ? "bg-river text-on-strong" : "text-ink hover:bg-river-tint"}`}
+              className={navLinkClass(match(path))}
             >
               {t(label)}
             </Link>

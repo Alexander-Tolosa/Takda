@@ -1,16 +1,16 @@
 // FEATURE: report-detail | OWNER: Nizon | STATUS: built (demo data)
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BadgeCheck, MapPin, Users } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ElectricalWarning } from "@/components/ElectricalWarning";
 import { LiveClock } from "@/components/LiveClock";
+import { ProofPhotos } from "@/components/ProofPhotos";
 import { ReportMap } from "@/components/ReportMap";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { Timeline } from "@/components/Timeline";
 import { getDemoStore } from "@/lib/demo/store";
 import { getT } from "@/lib/i18n/server";
-import { ProofPhotos } from "@/components/ProofPhotos";
 
 export default async function ReportDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,71 +20,100 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
   if (!report) notFound();
   const events = store.getEvents(id);
   const fixed = report.status === "fixed";
+  const confirmed = t(report.confirmations === 1 ? "board.confirm.one" : "board.confirm.other", { n: report.confirmations });
 
   return (
-    <article className="space-y-8">
-      <Link href="/board" className="inline-flex min-h-11 items-center gap-1 font-bold">
+    <article className="rd">
+      <Link href="/board" className="inline-flex min-h-11 items-center gap-1 justify-self-start font-bold">
         <ArrowLeft aria-hidden="true" size={18} />
         {t("detail.back")}
       </Link>
 
-      <header className="space-y-3">
-        <h1 className="flex items-center gap-2 text-2xl font-semibold">
-          <CategoryIcon category={report.category} size={24} />
-          {t(`category.${report.category}`)}
-        </h1>
-        <p className="text-sm font-bold uppercase tracking-wide text-soft">{fixed ? t("clock.fixedIn") : t("clock.waiting")}</p>
-        <LiveClock report={report} size="large" />
-        <div className="flex flex-wrap items-center gap-3">
-          <StatusStamp status={report.status} label={t(STATUS_LABEL_KEY[report.status])} />
-          <span className="text-soft">
-            {report.barangay_name} · {t("board.heldBy", { responder: t(`responder.${report.responder}`) })}
-          </span>
-        </div>
-      </header>
+      <div className="rd-cols">
+        <div className="rd-col">
+          {/* The clock face: the register leads, its seal clunked onto it. */}
+          <section aria-labelledby="report-title" className="rd-clock panel panel-lift">
+            <h1 id="report-title" className="rd-plate">
+              <CategoryIcon category={report.category} size={28} />
+              {t(`category.${report.category}`)}
+            </h1>
+            <div className="rd-face-wrap">
+              <p className="rd-caption">{fixed ? t("clock.fixedIn") : t("clock.waiting")}</p>
+              <div className="rd-face">
+                <LiveClock report={report} size="large" />
+                <span className="rd-seal">
+                  <StatusStamp status={report.status} label={t(STATUS_LABEL_KEY[report.status])} />
+                </span>
+              </div>
+              <p className="rd-meta">
+                <span className="rd-meta-item">
+                  <MapPin aria-hidden="true" size={16} />
+                  {report.barangay_name}
+                </span>
+                <span>{t("board.heldBy", { responder: t(`responder.${report.responder}`) })}</span>
+                {report.confirmations > 0 ? (
+                  <span className="rd-meta-item">
+                    <Users aria-hidden="true" size={16} />
+                    {confirmed}
+                  </span>
+                ) : null}
+              </p>
+            </div>
+          </section>
 
-      {report.category === "electrical" && !fixed ? <ElectricalWarning /> : null}
+          {report.category === "electrical" && !fixed ? <ElectricalWarning /> : null}
 
-      {/* A fixed report leads with its proof: this is the moment the clock stopped. */}
-      {fixed && report.fixed_at ? (
-        <>
-          <p className="border-2 border-moss-deep bg-moss-tint px-3 py-2 font-semibold">
-            {t("detail.closed", {
-              date: new Intl.DateTimeFormat("en-PH", { dateStyle: "long", timeZone: "Asia/Manila" }).format(new Date(report.fixed_at)),
-            })}
-          </p>
+          {fixed && report.fixed_at ? (
+            <p className="rd-closed">
+              <BadgeCheck aria-hidden="true" size={22} className="mt-0.5 shrink-0 text-fixed" />
+              {t("detail.closed", {
+                date: new Intl.DateTimeFormat("en-PH", { dateStyle: "long", timeZone: "Asia/Manila" }).format(new Date(report.fixed_at)),
+              })}
+            </p>
+          ) : null}
+
           <ProofPhotos report={report} t={t} />
-        </>
-      ) : null}
 
-      {report.note ? (
-        <section aria-labelledby="note">
-          <h2 id="note" className="text-xl font-semibold">
-            {t("detail.note")}
-          </h2>
-          {/* Plain text only: a resident's note is never rendered as HTML. */}
-          <p className="mt-1 max-w-prose">{report.note}</p>
-        </section>
-      ) : null}
+          {report.note ? (
+            <section aria-labelledby="note">
+              <h2 id="note" className="rd-h2">
+                {t("detail.note")}
+              </h2>
+              {/* Plain text only: a resident's note is never rendered as HTML. */}
+              <p className="panel max-w-prose p-3 [overflow-wrap:anywhere]">{report.note}</p>
+            </section>
+          ) : null}
+        </div>
 
-      {!fixed ? <ProofPhotos report={report} t={t} /> : null}
+        <div className="rd-col">
+          <section aria-labelledby="where">
+            <h2 id="where" className="rd-h2">
+              {t("detail.location")}
+            </h2>
+            <ReportMap
+              height="h-64"
+              pins={[
+                {
+                  id: report.id,
+                  lat: report.lat,
+                  lng: report.lng,
+                  status: report.status,
+                  title: t(`category.${report.category}`),
+                  href: `/reports/${report.id}`,
+                  age_seconds: report.age_seconds,
+                },
+              ]}
+            />
+          </section>
 
-      <section aria-labelledby="where" className="space-y-2">
-        <h2 id="where" className="text-xl font-semibold">
-          {t("detail.location")}
-        </h2>
-        <ReportMap
-          height="h-64"
-          pins={[{ id: report.id, lat: report.lat, lng: report.lng, status: report.status, title: t(`category.${report.category}`), href: `/reports/${report.id}` }]}
-        />
-      </section>
-
-      <section aria-labelledby="timeline" className="space-y-2">
-        <h2 id="timeline" className="text-xl font-semibold">
-          {t("detail.timeline")}
-        </h2>
-        <Timeline events={events} t={t} lang={lang} />
-      </section>
+          <section aria-labelledby="timeline">
+            <h2 id="timeline" className="rd-h2">
+              {t("detail.timeline")}
+            </h2>
+            <Timeline events={events} t={t} lang={lang} />
+          </section>
+        </div>
+      </div>
     </article>
   );
 }

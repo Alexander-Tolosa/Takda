@@ -20,7 +20,7 @@ export function BarangayFilter({
       {Object.entries(keep).map(([name, value]) =>
         value ? <input key={name} type="hidden" name={name} value={value} /> : null,
       )}
-      <div className="relative min-w-0 max-w-xs">
+      <div className="relative min-w-0 flex-1">
         <label htmlFor="barangay" className="sr-only">
           {t("board.filter.barangay")}
         </label>
@@ -28,7 +28,7 @@ export function BarangayFilter({
           id="barangay"
           name="barangay"
           defaultValue={selected ?? ""}
-          className="min-h-11 w-full cursor-pointer appearance-none truncate bg-transparent pr-7 font-semibold text-river underline underline-offset-4"
+          className="field cursor-pointer appearance-none truncate pr-9 font-semibold"
           onChange={(event) => event.currentTarget.form?.requestSubmit()}
         >
           <option value="">{t("board.filter.all")}</option>
@@ -38,7 +38,7 @@ export function BarangayFilter({
             </option>
           ))}
         </select>
-        <ChevronDown aria-hidden="true" size={18} className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-river" />
+        <ChevronDown aria-hidden="true" size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-bakelite" />
       </div>
       {/* With JavaScript the choice applies on change, so Apply only shows on setups without it. */}
       <noscript>

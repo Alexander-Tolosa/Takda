@@ -1,265 +1,309 @@
 ---
 name: Takda
-description: A public response clock for civic reports in Iloilo City. Every report gets a clock, and the clock stops only with proof.
+description: A public response clock for civic reports in Iloilo City, drawn as a utility meter on a galvanized post.
 colors:
-  wall: "#e8f1f0"
-  paper: "#ffffff"
-  ink: "#0b2e33"
-  soft: "#3c5c60"
-  rule: "#c6dad8"
+  steel: "#e3e7e6"
+  steel-2: "#d2d8d7"
+  wheel: "#fbfbfa"
+  bakelite: "#151817"
+  bakelite-2: "#2a2f2e"
+  soft: "#44504f"
+  alu: "#aeb6b7"
   on-strong: "#ffffff"
-  river: "#0d4a52"
-  river-deep: "#083940"
-  river-tint: "#d3ecef"
-  ochre: "#b07a00"
-  ochre-deep: "#5a4100"
-  ochre-tint: "#fdecc0"
-  slate: "#1d7380"
-  slate-deep: "#0d4a52"
-  slate-tint: "#d3ecef"
+  received: "#e3a200"
+  received-tint: "#fbebb9"
+  acknowledged: "#2155a3"
+  acknowledged-tint: "#dce7f6"
+  fixed: "#157a3c"
+  fixed-tint: "#d8efdf"
   brick: "#b3342b"
   brick-tint: "#f6dcd9"
 typography:
   clock:
-    fontFamily: "Public Sans, system-ui, sans-serif"
-    fontSize: "clamp(2.5rem, 11vw, 5.5rem)"
+    fontFamily: "Barlow Semi Condensed, system-ui, sans-serif"
+    fontSize: "clamp(1.625rem, 8.2vw, 4.25rem)"
     fontWeight: 700
     lineHeight: 1
-    letterSpacing: "-0.01em"
-    fontFeature: "tnum"
-  headline:
-    fontFamily: "Lexend, system-ui, sans-serif"
-    fontSize: "2.25rem"
-    fontWeight: 600
-    lineHeight: 1.15
-    letterSpacing: "-0.01em"
+    letterSpacing: "0"
+    fontFeature: "'tnum' 1"
+  h1:
+    fontFamily: "Barlow Condensed, system-ui, sans-serif"
+    fontSize: "clamp(2rem, 6.5vw, 3.25rem)"
+    fontWeight: 700
+    lineHeight: 1.05
+    letterSpacing: "0.02em"
+  h2:
+    fontFamily: "Barlow Condensed, system-ui, sans-serif"
+    fontSize: "clamp(1.5rem, 4.5vw, 2rem)"
+    fontWeight: 700
+    lineHeight: 1.05
+    letterSpacing: "0.02em"
+  nameplate:
+    fontFamily: "Barlow Condensed, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "0.08em"
+  button:
+    fontFamily: "Barlow Condensed, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "0.06em"
+  stamp:
+    fontFamily: "Barlow Condensed, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "0.08em"
   body:
     fontFamily: "Public Sans, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
-  small:
+    letterSpacing: "normal"
+  help:
     fontFamily: "Public Sans, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
-    lineHeight: 1.5
-  label:
-    fontFamily: "Public Sans, system-ui, sans-serif"
-    fontSize: "0.75rem"
-    fontWeight: 700
-    lineHeight: 1.4
-    letterSpacing: "0.025em"
+    lineHeight: 1.6
+    letterSpacing: "normal"
 rounded:
-  control: "0.5rem"
-  card: "0.75rem"
-  pill: "9999px"
-  pin: "9999px"
+  wheel: "2px"
+  housing: "6px"
+  control: "6px"
+  disc: "9999px"
 spacing:
-  touch: "2.75rem"
-  stamp-x: "0.75rem"
-  control-x: "1rem"
-  field-x: "0.75rem"
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+  touch: "44px"
 components:
   button-primary:
-    backgroundColor: "{colors.river}"
-    textColor: "{colors.on-strong}"
+    backgroundColor: "{colors.bakelite}"
+    textColor: "{colors.wheel}"
+    typography: "{typography.button}"
     rounded: "{rounded.control}"
-    padding: "0.5rem 1rem"
-    height: "{spacing.touch}"
+    padding: "8px 16px"
+    height: "44px"
   button-primary-hover:
-    backgroundColor: "{colors.river-deep}"
+    backgroundColor: "{colors.bakelite-2}"
   button-quiet:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.river}"
+    backgroundColor: "{colors.wheel}"
+    textColor: "{colors.bakelite}"
+    typography: "{typography.button}"
     rounded: "{rounded.control}"
-    padding: "0.5rem 1rem"
-    height: "{spacing.touch}"
+    padding: "8px 16px"
+    height: "44px"
   button-quiet-hover:
-    backgroundColor: "{colors.river-tint}"
-  button-selected:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.control}"
-    height: "{spacing.touch}"
+    backgroundColor: "{colors.steel}"
   button-danger:
     backgroundColor: "{colors.brick}"
     textColor: "{colors.on-strong}"
+    typography: "{typography.button}"
     rounded: "{rounded.control}"
-    height: "{spacing.touch}"
+    padding: "8px 16px"
+    height: "44px"
   field:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.wheel}"
+    textColor: "{colors.bakelite}"
+    typography: "{typography.body}"
     rounded: "{rounded.control}"
-    padding: "0.5rem 0.75rem"
-    height: "{spacing.touch}"
+    padding: "8px 12px"
+    height: "44px"
+  panel:
+    backgroundColor: "{colors.wheel}"
+    textColor: "{colors.bakelite}"
+    rounded: "{rounded.housing}"
+    padding: "16px"
+  housing:
+    backgroundColor: "{colors.bakelite}"
+    textColor: "{colors.wheel}"
+    rounded: "{rounded.housing}"
+    padding: "16px"
+  register:
+    backgroundColor: "{colors.bakelite}"
+    textColor: "{colors.bakelite}"
+    typography: "{typography.clock}"
+    rounded: "{rounded.housing}"
+  register-wheel:
+    backgroundColor: "{colors.wheel}"
+    textColor: "{colors.bakelite}"
+    rounded: "{rounded.wheel}"
   stamp-received:
-    backgroundColor: "{colors.ochre-tint}"
-    textColor: "{colors.ochre-deep}"
+    backgroundColor: "{colors.received}"
+    textColor: "{colors.bakelite}"
+    typography: "{typography.stamp}"
     rounded: "{rounded.control}"
-    padding: "0.125rem 0.75rem"
+    height: "28px"
   stamp-acknowledged:
-    backgroundColor: "{colors.slate-tint}"
-    textColor: "{colors.slate-deep}"
-    rounded: "{rounded.control}"
-    padding: "0.125rem 0.75rem"
-  stamp-fixed:
-    backgroundColor: "{colors.river}"
+    backgroundColor: "{colors.acknowledged}"
     textColor: "{colors.on-strong}"
+    typography: "{typography.stamp}"
     rounded: "{rounded.control}"
-    padding: "0.125rem 0.75rem"
+    height: "28px"
+  stamp-fixed:
+    backgroundColor: "{colors.fixed}"
+    textColor: "{colors.on-strong}"
+    typography: "{typography.stamp}"
+    rounded: "{rounded.control}"
+    height: "28px"
+  notice-error:
+    backgroundColor: "{colors.brick-tint}"
+    textColor: "{colors.brick}"
+    rounded: "{rounded.control}"
 ---
 
 # Design System: Takda
 
 ## Overview
 
-**Creative North Star: "The River Map"**
+**Creative North Star: "The Meter"**
 
-Takda takes its colours from a map of the city read beside the Iloilo River: a sea-glass wall and a deep river teal for everything that matters. Its layout and type follow a national service page (after e.gov.ph): a banner that says what kind of site this is, plain sections, gently rounded controls, Lexend headings over Public Sans text. The system is calm, civic and plain. Nothing competes with the one thing that matters, the live clock counting how long a report has waited.
+Takda looks like the utility meter on a house post: a galvanized-steel ground, black bakelite housings, white register wheels with black digits, an aluminium disc, and crimped seal tags. Every open report is a small register whose wheels roll like an odometer as it ages; a report stops only when it is sealed with proof. The map is the front door, and the whole city reads as a field of running registers, readable across a room on a phone in daylight or a projector at Demo Day.
 
-Density is moderate and list-led. Status is a stamp: a word, an icon and a colour together, so no one has to rely on colour alone. Fixed is the only solid stamp, because it is the only status that ends the clock.
+The meter is a material, never a word. Interface copy says clock, waiting, and the three status words (Received, Acknowledged, Fixed); the word "meter" appears nowhere in the shipped UI. The system is a restyled city rather than a default light map with coloured dots and a sidebar, and it is also not a dark command centre: the ground is light steel, and black is reserved for housings, so black always means "a case holding a reading".
 
-The system is built for phones in the hand of a resident and for a projector in front of a judge. It must read at a glance at 320 px wide and from across a room.
+Density is moderate and mechanical. Chrome is thin (a bakelite header strip, hairlines in aluminium), edges are small (6px housings, 2px wheel windows), and state changes are instant clunks rather than fades. Neutral stats are stated as readouts (a register that shows a figure and does not run), never as rankings.
 
 **Key Characteristics:**
-- Sea-glass wall, white surfaces, one deep teal. Shadows are soft and rare.
-- One loud element per screen: the clock, in tabular Public Sans digits.
-- Three status stamps with fixed colours and icons: Received (amber tint), Acknowledged (teal tint), Fixed (solid teal).
-- Every tappable control is at least 44 px (2.75rem) tall.
-- Neutral by design: it never ranks barangays or officials, and never uses red for "worst".
+- Light steel ground, black housings: contrast comes from material, not from colour.
+- Status is a seal colour plus an icon plus the exact word; colour is never the only signal.
+- Digits are tabular and live in white wheel windows inside a bakelite capsule.
+- One shadow, soft and bakelite-tinted; everything else is a hairline, an inset, or a stacked edge.
+- Motion is opt-in, small, mechanical, and always pausable.
 
 ## Colors
 
-A sea-glass neutral base, one deep teal, and a warm amber for "Received". Each colour does one job.
+A cool, nearly neutral steel palette with one dark (bakelite), one paper white (wheel), and three seal colours that exist only to say what state a report is in.
 
 ### Primary
-- **River Teal** (#0d4a52): the main action button, quiet-button outlines, links, focus rings, the current menu item, the site banner and header rule, the Fixed stamp and pin, the clock hand in the logo. Deep variant (#083940) for hover. Tint (#d3ecef) for quiet highlights, hover, footer text and the Acknowledged stamp.
+- **Bakelite Black** (`bakelite`): the housing colour. Primary buttons, registers, the header strip, the phone bottom bar and list sheet, body text on light grounds, the 4px top edge of ledgers. Text on steel is 14.3:1.
+- **Wheel White** (`wheel`): the register wheel and the card. Panels, fields, quiet buttons, digit windows, and all text on bakelite (17.3:1).
 
-### Secondary
-- **Amber Received** (#b07a00): Received, as a map pin and dot. The stamp is the tint (#fdecc0) with deep amber text (#5a4100, 8:1). White on the pin is 3.7:1, above the 3:1 floor for graphics.
-- **Slate Acknowledged** (#1d7380): Acknowledged, as a map pin and dot. The stamp is the tint (#d3ecef) with river text (#0d4a52, 8:1).
-- **Brick Alert** (#b3342b): errors, invalid fields, the destructive button, and the electrical-hazard warning. Tint (#f6dcd9). Never used to label an office or barangay as slow.
+### Secondary (the seals)
+- **Amber Seal** (`received`): Received only. A fill behind bakelite text or icon (8.0:1): the Received stamp, pin seal, counter seal, and the demo-notice strip. Never used as text, and never as a bare graphic on a light ground; on bakelite it is allowed as a graphic accent (the report-pin register's underline, the pin-stem foot).
+- **Reader Blue** (`acknowledged`): Acknowledged only, with white text (7.3:1). It is also the focus ring on light grounds.
+- **Seal Green** (`fixed`): Fixed only, with white text (5.4:1). On a bakelite register it appears as a 2px inner seal edge (3.3:1) once the clock has stopped.
+
+### Tertiary
+- **Brick** (`brick`): errors and hazards only (the electrical warning, invalid fields, the danger button). White on brick is 6.1:1; brick on brick-tint is 4.7:1.
 
 ### Neutral
-- **Sea-glass Wall** (#e8f1f0): the page background.
-- **White** (#ffffff): the header, fields, panels and the bottom bar.
-- **Deep Ink** (#0b2e33): text, field and button borders, selected views, the footer.
-- **Soft Ink** (#3c5c60): secondary text, helper text, units (6.2:1 on the wall).
-- **Rule** (#c6dad8): hairlines, panel borders and map roads.
-- **Pure White** (#ffffff): text on strong fills (river, slate, brick, ink). Named `on-strong`.
+- **Galvanized Steel** (`steel`, `steel-2`): the page ground and its deeper step (hover fills, map container backing, scrollbar track).
+- **Soft Slate** (`soft`): secondary text, help text, placeholders (6.7:1 on steel, 8.1:1 on wheel).
+- **Aluminium** (`alu`): hairlines and ledger dividers on light grounds, units and the disc on dark housings (8.7:1 on bakelite). Not for text on light grounds.
+- **Bakelite 2** (`bakelite-2`): the hover step of a bakelite control and the stacked edge behind a group register.
+- **Tints** (`received-tint`, `acknowledged-tint`, `fixed-tint`, `brick-tint`): flat backgrounds for notices and states, always with bakelite text (14-15:1), brick text only on brick-tint.
+- **On Strong** (`on-strong`): pure white for text on acknowledged, fixed, brick.
 
 ### Named Rules
-**The One Teal Button Rule.** Each screen has one solid teal button, the main action. Selected views and filters use ink instead, so teal stays the single "do this" signal. Known exception: the office dashboard shows an Acknowledge button on every Received row, because that is the one job of each row.
+**The Seal Rule.** Status colour appears on a seal tag, a pin seal, or a counter seal, together with its icon and exact word. Nowhere else carries a status colour.
 
-**The Status Is Fixed Rule.** Amber, slate and teal mean Received, Acknowledged and Fixed everywhere. Amber appears nowhere else. Only the Fixed stamp is solid.
+**The Amber Rule.** Amber is a fill under bakelite ink. It is never a text colour and never a lone graphic on steel or wheel, because it fails contrast there.
 
-**The Not-A-Scoreboard Rule.** Red never labels a barangay, office or company. Brick is for errors and hazards only.
-
-**Transitional names.** `cobalt-*`, `moss-*` and `marigold-*` are aliases onto river and amber so screens that still use the old class names pick up the palette. New code uses `river`, `ochre` and `slate`.
+**The Dark Ring Rule.** The focus ring is a 3px reader-blue outline on light grounds (5.8:1 on steel). On anything dark it must flip to wheel white (17.3:1) because blue on bakelite is only 2.5:1. Any new dark surface carries `surface-dark` or `housing`, or sets `--focus` to wheel.
 
 ## Typography
 
-**Display Font:** Lexend (with system-ui, sans-serif), `font-display`
-**Body and Clock Font:** Public Sans (with system-ui, sans-serif), `font-body`
+**Nameplate Font:** Barlow Condensed (600/700, system-ui fallback), used for headings, buttons, seal words and units.
+**Digit Font:** Barlow Semi Condensed (600/700, tabular), used for register digits and counters only.
+**Body Font:** Public Sans (variable, system-ui fallback).
 
-**Character:** Lexend, the face e.gov.ph uses, carries headings with clear, open shapes. Public Sans carries reading and the clock. Both are open source (SIL OFL), loaded in `src/app/layout.tsx`, and credited in the footer and README.
+**Character:** Stamped condensed capitals for anything that is a label on the machine, a slightly wider tabular face for the numbers in the windows, and a plain humane sans for sentences. All three are open source (SIL OFL) and credited in the footer and the README.
 
 ### Hierarchy
-- **Clock** (Public Sans 700, clamp(2.5rem, 11vw, 5.5rem), line-height 1): the live age of a report on its detail page. Tabular figures so digits never jump. Row and counter clocks are 1.875rem.
-- **Page title** (Lexend 600, 2.25rem, 3rem from the md breakpoint, line-height 1.15, balanced).
-- **Section title** (Lexend 600, 1.5rem).
-- **Body** (Public Sans 400, 1rem, line-height 1.6): reading text. Form inputs stay at 16 px so iOS does not zoom.
-- **Small** (Public Sans 400, 0.875rem): helper text, error text, status stamps and secondary row details.
-- **Label** (Public Sans 700, 0.75rem, tracked, uppercase): small captions such as "Waiting" and "Fixed in".
+- **Clock** (700, `clamp(1.625rem, 8.2vw, 4.25rem)`, 1): the large register on report detail; scales with the viewport and stays inside 288px phone widths.
+- **H1** (700, `clamp(2rem, 6.5vw, 3.25rem)`, 1.05, uppercase, 0.02em): one page title size on every page.
+- **H2** (700, `clamp(1.5rem, 4.5vw, 2rem)`, 1.05, uppercase): section titles.
+- **Nameplate** (700, 1.375rem, 0.08em, uppercase): stamped labels on housings and panels.
+- **Button / Stamp** (700, 1.0625rem / 1rem, 0.06-0.08em, uppercase): controls and seal words.
+- **Body** (400, 1rem, 1.6): running text; 16px is the floor in fields so iOS does not zoom. Secondary text is 0.875rem in soft slate.
 
 ### Named Rules
-**The Tabular Clock Rule.** Clock digits always use tabular figures (the `clock-digits` class), so the clock never shakes as it ticks.
+**The Stamped Caps Rule.** Uppercase and tracking belong to the nameplate face only (headings, buttons, seals, units). Body copy is never uppercased and never tracked.
 
-**The Never-Inter Rule.** Do not use Inter, Roboto or Arial. The team's rules ban them.
+**The Tabular Rule.** Every number that changes or lines up (ages, counts, counters) uses the digit face with tabular figures. Digits are never set in the body face.
 
 ## Layout
 
-Every page sits in one of four shells (`src/components/SiteShell.tsx`):
+The map is full-bleed: a thin bakelite header, then a main that fills the remaining viewport (`100dvh`). Phone (under 48rem): the map fills the screen above a bakelite bottom sheet that peeks with the three status counters and the File a report action, grows to a card-sized sheet when a pin is open, and expands to 70% for the list; the phone bottom bar sits below it. Tablet and desktop (from 64rem): a nameplate panel floats over the left of the map (wordmark, tagline, three status counters, File a report, How it works) and the list panel is a 26rem column on the right that can be collapsed by its tab.
 
-| Shell | Used for | Header | Menu |
-| :--- | :--- | :--- | :--- |
-| landing | `/` | logo and Sign in | none |
-| auth | `/signin` | logo and Back to home | none |
-| app | board, report form, report detail, stats | logo and public menu | bottom bar on phones |
-| dashboard | `/staff`, `/me` | logo and Sign out | its own menu, under the logo on phones |
+Inner pages (about, report, report detail, stats, staff, sign-in, resident) use a 6xl centred column with a single 24px (1.5rem) rhythm between sections and one page-title size. Spacing steps in use are 4, 8, 12, 16, 24px; sections never invent a fourth. Everything works from 320px; every tappable control is at least 44px tall, and pins carry an extra invisible touch margin so their hit area is 44px or more. Content is a whole-cell grid: counters are three equal columns, registers are fixed-width wheels, ledger rows have status and clock columns from the PC width.
 
-All shells share a river banner that states the site is a demo, a white header with a 4 px river rule, and an ink footer with the emergency line and credits.
-
-Content is a single column on phones, up to a 6xl (72rem) container, with side padding of 1rem. Spacing follows the Tailwind 0.25rem step. Reports are ruled ledger rows with a whole-row tap target of at least 4.5rem. The layout must hold at 320 px wide with no horizontal scroll; the body clips overflow-x.
-
-A large clock sits at the top of a report's detail page. Everything else supports it. The board offers a List and a Map view; pins carry the status colour.
+On the map, registers whose boxes would collide are never shrunk into dots. They merge into one larger group register (the oldest open report seeds it) showing the seals present, the oldest age, and a count, with a second housing edge peeking behind it to read as a stack. Solo pins show days and hours, and minutes from 640px up; the compact form shows only the largest non-zero unit.
 
 ## Elevation & Depth
 
-Flat and ruled. Lists are separated by lines, not boxes. A single shadow token, `shadow-lift` (`0 1px 0 rgb(11 46 51 / 0.06), 0 10px 20px -16px rgb(11 46 51 / 0.45)`), lifts map pins and the landing page panels.
+Depth is mostly material layering, not shadow. Surfaces are flat steel; housings are black; panels are white with a 1px aluminium border. The system has exactly one shadow, and it is soft: a hairline plus a long, low, bakelite-tinted drop. Everything else that looks raised is a ring (a wheel-white outline around pins so they read on any tile), an inset (the shade at the top and bottom of a wheel window, the window cut into a field), or a stacked offset edge in bakelite-2 behind a group register.
+
+### Shadow Vocabulary
+- **Lift** (`box-shadow: 0 1px 0 rgb(21 24 23 / 0.08), 0 12px 22px -14px rgb(21 24 23 / 0.5)`): pins, floating panels, map zoom keys, the selected map card.
+- **Wheel shade** (`inset 0 0.14em 0.12em -0.1em` top and bottom, bakelite at 35%): makes a digit window read as a drum.
+- **Field window** (`inset 0 2px 3px -2px rgb(21 24 23 / 0.3)`): inputs look cut into the housing.
+- **Selected pin** (`0 0 0 3px wheel, 0 0 0 5px bakelite, lift`): a double ring, plus a taller stem and the full row, so selection is never colour alone.
 
 ### Named Rules
-**The Quiet-Shadow Rule.** One shadow token only. No stacked or coloured shadows.
+**The One Shadow Rule.** Only the Lift shadow casts. Never a hard offset, never a coloured glow. Raised-ness otherwise comes from rings and insets.
 
 ## Shapes
 
-Gently rounded. Controls, fields and stamps use a 0.5rem radius (`--radius-control`), cards 0.75rem (`--radius-card`). Full pills are for small eyebrow labels. Map pins are a rotated teardrop that holds an upright white mark. Fields and primary buttons keep a 2 px border, which goes river or brick for a state.
-
-The brand mark is a plain ring with a teal hand.
+Small, engineered corners: 6px housings and controls, 2px wheel windows, fully round discs. The seal tag has a notch bitten from its leading edge by a circular mask (so what is behind it shows through) and a 2px leading corner against 6px trailing corners. Ledgers have a heavy 4px bakelite top edge with a 6px top radius, then aluminium hairlines between rows. Borders are 1px; the "selected" button state adds an aluminium inner line inside its bakelite border.
 
 ## Components
 
-### Buttons (`.btn`)
-- **Shape:** 0.5rem radius, 2 px border, at least 2.75rem tall, bold.
-- **Primary:** river teal fill, white text. Hover deepens to #083940.
-- **Quiet:** white fill, river border and text; hover fills with river tint.
-- **Selected:** ink fill, paper text, used for the chosen view or filter.
-- **Danger:** brick fill, white text.
-- **Press:** scale to 0.98 over 150 ms. Disabled drops to 50% opacity.
-
-### Filters
-- The board's List/Map switch and status filters, and the dashboard's To do / Passed to us / Done tabs, are rows of buttons: Selected for the current one, Quiet for the rest. Counts sit inside the button in clock digits.
-- `.tabs`, `.tab` and `.toggle` are still defined in `globals.css`; the board and dashboard do not use them.
-
-### Fold-away sections
-Every `<summary>` ends in a drawn chevron that turns when open; no browser triangle.
-
-### Status Stamps
-- **Style:** 0.5rem radius, bold 0.875rem text, an icon plus the exact word.
-- **Received:** amber tint, deep amber text, inbox icon. **Acknowledged:** teal tint, river text, eye icon. **Fixed:** solid river teal, white text, badge-check icon.
-- Colour is never the only signal.
+### Buttons
+- **Shape:** 6px corners, 1px bakelite border, 44px minimum height, nameplate caps (1.0625rem, 0.06em).
+- **Primary:** bakelite fill, wheel text. One per screen: File a report on the map.
+- **Quiet:** wheel fill with a bakelite border; hover steps to steel. For secondary and header actions.
+- **Selected:** bakelite fill with a stamped aluminium inner line; marks the chosen filter or view without competing with the primary.
+- **Danger:** brick fill, white text; destructive only.
+- **States:** hover, selected and pressed change instantly with no fade. Press is a 1px drop (`translateY(1px)`), a clunk, not a scale. Disabled is 50% opacity with a not-allowed cursor.
 
 ### Inputs / Fields
-- **Style:** white fill, 2 px ink border, 0.5rem radius, at least 2.75rem tall, 16 px text.
-- **Focus:** a 3 px river-teal outline with a 2 px offset, on every control.
-- **Error:** the border turns brick and a bold brick message sits below. Helper text is 0.875rem soft ink.
+- **Style:** wheel fill, 1px bakelite border, 6px radius, 44px minimum height, 16px text, a soft inner shade at the top edge. Placeholder in soft slate.
+- **Focus:** the 3px reader-blue outline with a 2px offset (wheel on dark surfaces).
+- **Error:** brick border plus an inset brick line, with brick text beneath in 600 weight and an icon; never colour alone.
+
+### Panels and Housings
+A panel is a white card on steel with a 1px aluminium border; a housing is the black case with wheel text and a wheel focus ring. Neither is nested inside the other more than once. Do not build a grid of identical cards; use a ledger (hairline rows under a heavy top edge) for lists.
+
+### Seal Tag (StatusStamp)
+Notched display-caps tag, 28px minimum height: an icon (inbox for Received, eye for Acknowledged, badge-check for Fixed), then the exact word. Amber with bakelite ink; blue and green with white ink. Pins and counters repeat the same seal on a 2.25rem or 1.625rem tile.
 
 ### Navigation
-- **Public, phone:** a fixed bottom bar with four equal items (icon over label), at least 3.5rem tall; the current page is filled ink. The fourth item is Sign in, or the dashboard of the signed-in role.
-- **Public, desktop:** the same links in the header; the current page is filled river.
-- **Dashboard:** a short text menu; the current page is filled river.
-- A skip link appears on focus for keyboard users.
+A thin bakelite header strip: an amber demo-notice line, then the ring-and-hand mark with the wordmark in tracked caps, public links, language toggle (hidden until Hiligaynon is ready) and the Pause motion button. On phones a bottom bar carries the public links and the map screens leave room for it via `--bottom-nav-h`. Dashboards add their own tab menu under the logo on phones. A skip link and visible focus exist on every shell.
 
-### Ledger Row (signature)
-A whole row is one link: category icon and name, barangay and responder in soft text, the stamp, confirmations, and the running clock with a chevron. Hover and focus fill the row with white. On the office dashboard, Acknowledge and the folded referral form sit under the link, never inside it.
+### The Register (signature component)
+A bakelite capsule: an aluminium disc with one black mark, then groups of white wheel windows (days, hours, minutes, and seconds only on the large form while open), each group with a tiny aluminium unit label. Each wheel is a window 1.14em tall onto a vertical strip of 0-9 plus a spare 0; the strip slides to the digit like an odometer, and a 9 rolling to 0 rolls forward onto the spare 0 and then snaps back unseen. Sizes: large (clock), row (list rows and pins, 1.375rem, 1.625rem from 640px), compact (largest unit only). `data-open` turns the disc; `data-status="fixed"` stops it and adds the green seal edge. The same classes serve the React component and the plain-DOM map pins, so both look identical. A Readout is the same capsule without the disc turning or the ticking, used for statistics and counts, which are figures and not clocks; a still disc marks a stuck register (the not-found page). The digits are hidden from screen readers, which get one calm sentence that updates once a minute.
 
-### Live Clock (signature)
-Days, hours and minutes in tabular Public Sans with small unit labels; the large clock also shows seconds while the report is open. The ticking digits are hidden from screen readers, which instead get a calm sentence that changes rarely.
+### Map Ground, Pins and Card
+The Leaflet tiles are filtered into galvanized steel (grayscale, darkened, high contrast, a 4% steel cast) so land reads light steel and roads near white; the attribution control is outside the filtered pane, so credit stays readable. A pin is a seal tile plus a register plus an optional "+n" confirmation badge, on a 3px stem whose foot dot is the exact location, ringed in wheel white. Pins enter once on first load with a staggered 240ms clunk. Tapping a pin or group opens a white card with the register, status seal, and proof.
+
+### Motion
+Motion is opt-in and mechanical. The wheel roll (250ms ease-out-quart curve), the disc (a 14s linear turn, only while open), the pin and seal clunks, the skeleton sweep, and the summary chevron all live inside `prefers-reduced-motion: no-preference` and not `html[data-motion="paused"]`. The Pause motion button in the header (a visible, keyboard-operable control, WCAG 2.2.2) sets that attribute and remembers the choice; digits keep counting, only the roll and the disc stop. Button and state changes never animate colour or opacity.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** take every colour, font and spacing from the tokens in `src/app/globals.css`; never hard-code them.
-- **Do** keep every tappable control at least 2.75rem (44 px) tall.
-- **Do** pair every status colour with its icon and its exact word.
-- **Do** keep text on strong fills white (#ffffff) and body text ink (#0b2e33) for AA contrast.
-- **Do** give every control a visible 3 px river-teal focus ring.
-- **Do** respect `prefers-reduced-motion` by removing movement while keeping short colour feedback (150 ms).
+- **Do** express status as seal colour plus icon plus the exact word Received, Acknowledged or Fixed, everywhere.
+- **Do** put numbers in the digit face with tabular figures, and in a wheel window when they are a reading.
+- **Do** use `.btn`, `.field`, `.panel`, `.housing`, `.ledger`, `.stamp`, `.reg` and the tokens in `globals.css` rather than hard-coded values.
+- **Do** switch the focus ring to wheel on any dark surface (`surface-dark` or `housing`).
+- **Do** keep every control at 44px or more and every layout working at 320px.
+- **Do** gate any new animation behind `prefers-reduced-motion: no-preference` and `html:not([data-motion="paused"])`.
+- **Do** write UI copy as clock, waiting and the status words; the meter stays a material.
+- **Do** show statistics as neutral readouts by category.
 
 ### Don't:
-- **Don't** use Inter, Roboto or Arial, or purple gradients.
-- **Don't** use generic card grids for reports. Reports are rows in one column, not a grid of tiles.
-- **Don't** add a second solid teal action to a screen, beyond the exception above.
-- **Don't** use red, or any ranking language, to label barangays, officials, offices or companies.
-- **Don't** let colour alone carry status.
-- **Don't** add dark-mode or decorative effects; they are outside the scope.
+- **Don't** use amber as text colour or as a bare graphic on steel or wheel.
+- **Don't** use brick for anything except errors and hazards.
+- **Don't** fade, scale or ease button and state changes; the press is a 1px drop.
+- **Don't** add a second shadow style, a hard offset shadow, a glow, or a gradient fill.
+- **Don't** shrink colliding pins into dots; group them into a register.
+- **Don't** use Inter, Roboto, Arial or any other face outside the three above, and no purple.
+- **Don't** rank barangays, offices or officials, or colour any statistic red as "worst".
+- **Don't** let colour alone carry meaning: pair it with an icon, a word, or a shape.
+- **Don't** put the word "meter" in interface copy.

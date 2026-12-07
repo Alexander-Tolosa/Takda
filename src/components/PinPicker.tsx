@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, LocateFixed } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import { inIloilo } from "@/lib/rules/geo";
+import { createRegisterElement } from "./register/registerDom";
 import { createMap } from "./map/leafletBase";
 import type * as Leaflet from "leaflet";
 
@@ -67,16 +68,24 @@ export function PinPicker({ value, onChange, invalid }: { value: Pin | null; onC
   useEffect(() => {
     const state = mapRef.current;
     if (!state || !value) return;
-    const icon = state.L.divIcon({
-      className: "",
-      html: '<div class="takda-pin bg-cobalt"><span></span></div>',
-      iconSize: [44, 44],
-      iconAnchor: [22, 44],
+    // The pin is a small register at 0 in the Received seal colour, on a short stem. It is built from
+    // DOM nodes (no HTML strings) and is not ticking: the real clock starts when the report is filed.
+    const holder = document.createElement("div");
+    holder.className = "pp-pin";
+    const { el } = createRegisterElement({
+      ageSeconds: 0,
+      status: "received",
+      labels: { d: t("clock.d"), h: t("clock.h"), m: t("clock.m"), s: t("clock.s") },
+      compact: true,
     });
+    const stem = document.createElement("span");
+    stem.className = "pp-stem";
+    holder.append(el, stem);
+    const icon = state.L.divIcon({ className: "", html: holder, iconSize: [64, 64], iconAnchor: [32, 64] });
     if (state.marker) state.marker.setLatLng([value.lat, value.lng]);
     else state.marker = state.L.marker([value.lat, value.lng], { icon, keyboard: false }).addTo(state.map);
     state.map.setView([value.lat, value.lng], Math.max(state.map.getZoom(), 16));
-  }, [value]);
+  }, [value, t]);
 
   const locate = () => {
     if (!navigator.geolocation) {
@@ -106,8 +115,10 @@ export function PinPicker({ value, onChange, invalid }: { value: Pin | null; onC
       </button>
       {/* The border lives on a wrapper: Leaflet adds its own classes to the inner element, and a
           className that changes here would make React wipe them (the map then loses its styles). */}
-      <div className={`border-2 bg-paper ${invalid ? "border-brick" : "border-ink"}`}>
+      <div className={`pp-frame ${invalid ? "pp-invalid" : ""}`}>
         <div ref={ref} role="application" aria-label={t("report.map.help")} className="h-72 w-full sm:h-96" />
+        {/* A reticle to aim with until the pin is placed. It is decoration; taps pass through it. */}
+        {value ? null : <span aria-hidden="true" className="pp-reticle" />}
       </div>
       <p className="help" aria-live="polite">
         {value ? t("report.map.pin", { lat: value.lat.toFixed(5), lng: value.lng.toFixed(5) }) : t("report.map.none")}

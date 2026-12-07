@@ -4,13 +4,14 @@ import { TriangleAlert } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 
 // CLAUDE.md rule 12: Takda is not an emergency line. Shown on the form and on electrical reports.
+// Brick is for hazards only: the colour always comes with the icon and the words.
 export function ElectricalWarning() {
   const t = useT();
   return (
-    <div role="note" className="flex gap-3 border-2 border-ink bg-marigold-tint p-4">
-      <TriangleAlert aria-hidden="true" size={28} className="mt-0.5 shrink-0" />
+    <div role="note" className="hazard-note">
+      <TriangleAlert aria-hidden="true" size={28} />
       <div>
-        <p className="font-display text-xl font-semibold">{t("report.warn.electrical.title")}</p>
+        <p className="font-display text-xl font-bold uppercase tracking-wide">{t("report.warn.electrical.title")}</p>
         <p>{t("report.warn.electrical.body")}</p>
       </div>
     </div>

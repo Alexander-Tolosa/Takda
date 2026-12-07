@@ -9,12 +9,12 @@ export default async function SignInPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header className="max-w-2xl space-y-2">
-        <h1 className="text-3xl font-semibold md:text-5xl">{t("signin.title")}</h1>
+        <h1 className="text-(length:--text-h1)">{t("signin.title")}</h1>
         <p className="text-lg text-soft">{t("signin.lede")}</p>
       </header>
       <LoginForm
         residents={[{ email: DEMO_RESIDENT.email, name: DEMO_RESIDENT.name }]}
-        offices={DEMO_ACCOUNTS.map(({ email, name }) => ({ email, name }))}
+        offices={DEMO_ACCOUNTS.map(({ email, name, responder }) => ({ email, name, responder }))}
         password={DEMO_PASSWORD}
       />
     </div>

@@ -9,7 +9,7 @@ const STYLE: Record<ReportStatus, { icon: LucideIcon; className: string; label: 
   fixed: { icon: BadgeCheck, className: "stamp-fixed", label: "status.fixed" },
 };
 
-// Colour is never the only signal: every status has its own icon and its exact word.
+// A seal tag. Colour is never the only signal: every status has its own icon and its exact word.
 // "bare" drops the icon in dense lists, where the written word already carries the meaning.
 export function StatusStamp({ status, label, bare = false }: { status: ReportStatus; label: string; bare?: boolean }) {
   const { icon: Icon, className } = STYLE[status];

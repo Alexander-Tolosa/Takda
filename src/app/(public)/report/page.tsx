@@ -6,12 +6,14 @@ import { ReportForm } from "./ReportForm";
 export default async function ReportPage() {
   const { t } = await getT();
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-5">
       <header>
-        <h1 className="text-3xl font-semibold md:text-5xl">{t("report.title")}</h1>
+        <h1 className="text-[length:var(--text-h1)]">{t("report.title")}</h1>
         <p className="mt-2 text-lg text-soft">{t("report.lede")}</p>
       </header>
-      <ReportForm barangays={getDemoStore().listBarangays()} />
+      <div className="wo panel panel-lift">
+        <ReportForm barangays={getDemoStore().listBarangays()} />
+      </div>
     </div>
   );
 }

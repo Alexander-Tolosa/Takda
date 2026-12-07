@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Users } from "lucide-react";
 import type { BoardReport } from "@/lib/demo/store";
 import type { T } from "@/lib/i18n/server";
-import { LiveClock } from "./LiveClock";
+import { Register } from "./register/Register";
 import { StatusStamp, STATUS_LABEL_KEY } from "./StatusStamp";
 
 // One line of the ledger. The whole row is one link, so the tap target is large.
@@ -32,10 +32,10 @@ export function ReportRow({
     <li className="md:flex md:items-center">
       <Link
         href={href}
-        className="grid min-h-[4.5rem] grid-cols-[1fr_auto] items-center gap-x-3 px-1 py-4 text-ink no-underline hover:bg-paper focus-visible:bg-paper sm:px-3 md:flex-1 md:grid-cols-[minmax(0,1fr)_9.5rem_11rem] md:gap-x-6"
+        className="grid min-h-[4.5rem] grid-cols-[1fr_auto] items-center gap-x-3 px-1 py-4 text-bakelite no-underline hover:bg-wheel focus-visible:bg-wheel sm:px-3 md:flex-1 md:grid-cols-[minmax(0,1fr)_9.5rem_11rem] md:gap-x-6"
       >
         <span className="flex min-w-0 flex-col gap-1.5">
-          <span className="font-display text-lg font-semibold">{t(`category.${report.category}`)}</span>
+          <span className="font-display text-xl font-bold uppercase tracking-[0.04em]">{t(`category.${report.category}`)}</span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-soft">
             {/* On a phone the status sits beside the place; on a PC it gets its own column. */}
             <span className="md:hidden">
@@ -54,10 +54,10 @@ export function ReportRow({
         <span className="hidden md:block">
           <StatusStamp bare status={report.status} label={t(STATUS_LABEL_KEY[report.status])} />
         </span>
-        <span className="text-right">
+        <span className="justify-self-end text-right">
           {/* Only a fixed report needs a caption: its clock has stopped, so it is not "waiting". */}
           {fixed ? <span className="block text-xs font-bold uppercase tracking-wide text-soft">{t("clock.fixedIn")}</span> : null}
-          <LiveClock report={report} />
+          <Register report={report} size="row" />
         </span>
       </Link>
       {children ? (

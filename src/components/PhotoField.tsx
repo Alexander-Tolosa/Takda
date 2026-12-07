@@ -197,7 +197,7 @@ export function PhotoField({
       {data ? (
         <div className="space-y-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- local preview of a data URL */}
-          <img src={data} alt="" className="aspect-[4/3] w-full max-w-sm border-2 border-ink object-cover" />
+          <img src={data} alt="" className="aspect-[4/3] w-full max-w-sm rounded-[var(--radius-housing)] border border-bakelite object-cover" />
           <button type="button" className="btn btn-quiet" onClick={remove}>
             <X aria-hidden="true" size={18} />
             {t("report.photo.remove")}
@@ -273,20 +273,20 @@ export function PhotoField({
           role="dialog"
           aria-modal="true"
           aria-label={t("report.photo.camera")}
-          className="fixed inset-0 z-50 flex flex-col gap-3 bg-ink p-4"
+          className="surface-dark fixed inset-0 z-50 flex flex-col gap-3 bg-bakelite p-4"
           onKeyDown={(event) => {
             if (event.key === "Escape") closeCamera();
           }}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 text-paper">
-            <p className="font-display text-xl font-semibold">{t("report.photo.camera")}</p>
-            <button type="button" className="btn border-paper" onClick={closeCamera}>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-wheel">
+            <p className="nameplate text-xl">{t("report.photo.camera")}</p>
+            <button type="button" className="btn border-wheel text-wheel" onClick={closeCamera}>
               <X aria-hidden="true" size={20} />
               {t("report.photo.close")}
             </button>
           </div>
           <video ref={video} playsInline muted className="min-h-0 w-full flex-1 bg-black object-contain" />
-          <button ref={shutter} type="button" className="btn btn-primary w-full" onClick={shoot}>
+          <button ref={shutter} type="button" className="btn btn-quiet w-full" onClick={shoot}>
             <Camera aria-hidden="true" size={20} />
             {t("report.photo.shutter")}
           </button>

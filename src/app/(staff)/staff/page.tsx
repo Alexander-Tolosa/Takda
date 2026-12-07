@@ -1,6 +1,9 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
 import Link from "next/link";
 import { Eye } from "lucide-react";
+import { Notice } from "@/components/Notice";
+import { Readout } from "@/components/Readout";
+import { ReadoutStrip } from "@/components/ReadoutStrip";
 import { ReferForm } from "@/components/ReferForm";
 import { ReportRow } from "@/components/ReportRow";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -46,44 +49,25 @@ export default async function StaffDashboardPage({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-        <div>
-          <h1 className="text-3xl font-semibold md:text-5xl">{t("staff.title")}</h1>
-          <p className="mt-1 max-w-prose text-soft">
-            {t(`staff.scope.${staff.responder}`, { name: staff.name })} · {t("staff.oldest")}
-          </p>
-        </div>
-        {/* The two numbers that need a decision are big; the weekly counts are one quiet line. */}
-        <dl className="flex gap-8">
-          {SUMMARY.slice(0, 2).map(({ key, label }) => (
-            <div key={key}>
-              <dd className="clock-digits text-4xl">{summary[key]}</dd>
-              <dt className="mt-1 text-sm font-bold text-soft">{t(label)}</dt>
-            </div>
-          ))}
-        </dl>
+      <header className="space-y-2">
+        <h1 className="text-(length:--text-h1)">{t("staff.title")}</h1>
+        <p className="max-w-prose text-soft">
+          {t(`staff.scope.${staff.responder}`, { name: staff.name })} · {t("staff.oldest")}
+        </p>
       </header>
 
-      {flash ? (
-        <p
-          role={flash.isError ? "alert" : "status"}
-          className={`border-2 p-3 font-semibold ${flash.isError ? "border-brick bg-brick-tint" : "border-moss-deep bg-moss-tint"}`}
-        >
-          {t(flash.key)}
-        </p>
-      ) : null}
+      {/* One small strip: the two counts that need a decision first, then the weekly counts. */}
+      <ReadoutStrip
+        items={SUMMARY.map(({ key, label }) => ({ label: t(label), value: summary[key] }))}
+      />
 
-      <p className="text-sm text-soft">
-        {SUMMARY.slice(2)
-          .map(({ key, label }) => `${t(label)}: ${summary[key]}`)
-          .join(" · ")}
-      </p>
+      {flash ? <Notice tone={flash.isError ? "error" : "ok"}>{t(flash.key)}</Notice> : null}
 
       <nav aria-label={t("staff.tabs")}>
-        <ul className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+        <ul className="seg">
           {TABS.map(({ value, label }) => (
             <li key={value}>
-              <Link href={value === "todo" ? "/staff" : `/staff?tab=${value}`} aria-current={tab === value ? "true" : undefined} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-4 font-bold ${tab === value ? "border-ink bg-ink text-paper" : "border-rule bg-transparent text-ink hover:bg-paper"}`}>
+              <Link href={value === "todo" ? "/staff" : `/staff?tab=${value}`} aria-current={tab === value ? "true" : undefined} className="seg-item">
                 {t(label)}
                 {value === "referred" ? <span className="clock-digits text-lg">{referredIn.length}</span> : null}
               </Link>
@@ -93,39 +77,40 @@ export default async function StaffDashboardPage({
       </nav>
 
       {reports.length === 0 ? (
-        <p className="border-2 border-dashed border-ink p-8 text-center text-lg">{t(tab === "referred" ? "staff.empty.referred" : "staff.empty")}</p>
+        <div className="panel flex flex-col items-center gap-4 p-8 text-center">
+          <Readout groups={[{ value: 0, digits: 2 }]} spoken="" />
+          <p className="text-lg">{t(tab === "referred" ? "staff.empty.referred" : "staff.empty")}</p>
+        </div>
       ) : (
         <>
-        {/* The row forms carry h3s, so the list needs an h2 above them to keep the heading order. */}
-        <h2 className="sr-only">{t(TABS.find((x) => x.value === tab)?.label ?? "staff.tabs")}</h2>
-        <ul className="ledger">
-          {reports.map((report) => (
-            <ReportRow key={`${report.id}:${report.age_seconds}`} report={report} t={t} href={`/staff/reports/${report.id}`}>
-              {/* The first job is one tap here; closing needs photos, so it stays on the report page. */}
-              {report.status === "received" ? (
-                <form action={acknowledgeReport}>
-                  <input type="hidden" name="id" value={report.id} />
-                  <input type="hidden" name="back" value="dashboard" />
-                  <SubmitButton className="btn btn-primary" pendingLabel={t("action.sending")}>
-                    <Eye aria-hidden="true" size={20} />
-                    {t("staff.ack")}
-                  </SubmitButton>
-                </form>
-              ) : null}
-              {/* Passing a report on is the less common step, so it stays folded under the row. */}
-              {report.status !== "fixed" ? (
-                <details className="open:basis-full">
-                  <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-river">
-                    <span className="underline underline-offset-4">{t("action.referShort")}</span>
-                  </summary>
-                  <div className="pt-3">
-                    <ReferForm id={report.id} responder={report.responder} back="dashboard" t={t} />
-                  </div>
-                </details>
-              ) : null}
-            </ReportRow>
-          ))}
-        </ul>
+          {/* The row forms carry h3s, so the list needs an h2 above them to keep the heading order. */}
+          <h2 className="sr-only">{t(TABS.find((x) => x.value === tab)?.label ?? "staff.tabs")}</h2>
+          <ul className="ledger">
+            {reports.map((report) => (
+              <ReportRow key={`${report.id}:${report.age_seconds}`} report={report} t={t} href={`/staff/reports/${report.id}`}>
+                {/* The first job is one tap here; closing needs photos, so it stays on the report page. */}
+                {report.status === "received" ? (
+                  <form action={acknowledgeReport}>
+                    <input type="hidden" name="id" value={report.id} />
+                    <input type="hidden" name="back" value="dashboard" />
+                    <SubmitButton className="btn btn-primary" pendingLabel={t("action.sending")}>
+                      <Eye aria-hidden="true" size={20} />
+                      {t("staff.ack")}
+                    </SubmitButton>
+                  </form>
+                ) : null}
+                {/* Passing a report on is the less common step, so it stays folded under the row. */}
+                {report.status !== "fixed" ? (
+                  <details className="open:basis-full">
+                    <summary className="btn btn-quiet">{t("action.referShort")}</summary>
+                    <div className="pt-3">
+                      <ReferForm id={report.id} responder={report.responder} back="dashboard" t={t} />
+                    </div>
+                  </details>
+                ) : null}
+              </ReportRow>
+            ))}
+          </ul>
         </>
       )}
     </div>
