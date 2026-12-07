@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 // The live clock map. The Leaflet map is created once and never rebuilt: a refresh of the page data
 // only changes the pins that differ, so pan and zoom survive it. Every pin is a register (plain DOM,
 // see pinDom.ts) and one shared timer rolls all their digits, so no pin is ever re-created per tick.

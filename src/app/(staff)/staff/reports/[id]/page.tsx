@@ -1,4 +1,4 @@
-// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Eye } from "lucide-react";
@@ -12,8 +12,8 @@ import { ReportMap } from "@/components/ReportMap";
 import { SubmitButton } from "@/components/SubmitButton";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { Timeline } from "@/components/Timeline";
-import { getDemoStore } from "@/lib/demo/store";
-import { requireStaff } from "@/lib/demo/session";
+import { requireStaff } from "@/lib/auth/staff";
+import { getEvents, getReport } from "@/lib/data/publicReports";
 import { getT } from "@/lib/i18n/server";
 import { PHOTO_NEAR_PIN_METERS } from "@/lib/rules/geo";
 import { acknowledgeReport } from "../../actions";
@@ -31,8 +31,7 @@ export default async function StaffReportPage({
   const { id } = await params;
   const { flash } = await searchParams;
   const { t, lang } = await getT();
-  const store = getDemoStore();
-  const report = store.getReport(id);
+  const report = await getReport(id);
   if (!report) notFound();
 
   // Staff see only what their responder holds (CLAUDE.md rule 10).
@@ -40,7 +39,7 @@ export default async function StaffReportPage({
     report.responder === staff.responder && (staff.responder !== "barangay" || staff.barangay_id === report.barangay_id);
   if (!holds && report.status !== "fixed") notFound();
 
-  const events = store.getEvents(id);
+  const events = await getEvents(id);
   const fixed = report.status === "fixed";
   const message = flashMessage(flash);
   // Where the camera was when the resident took the photo, compared with the pin. A hint only:
@@ -69,6 +68,8 @@ export default async function StaffReportPage({
               <CategoryIcon category={report.category} size={28} />
               {t(`category.${report.category}`)}
             </h1>
+            {/* Same label as the public page, so a stopped clock reads as stopped. */}
+            <p className="rd-caption">{report.status === "fixed" ? t("clock.fixedIn") : t("clock.waiting")}</p>
             {/* Same crimped seal as the public detail page (.rd-face / .rd-seal in report.css). */}
             <div className="rd-face">
               <LiveClock report={report} size="large" />

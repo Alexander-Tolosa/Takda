@@ -1,4 +1,4 @@
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 import { MapScreen } from "@/components/map/MapScreen";
 
 // The front door is the live map itself: every open report counting, with the map leading.

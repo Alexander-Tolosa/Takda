@@ -1,4 +1,4 @@
-// FEATURE: live-clock | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: live-clock | OWNER: Nizon | STATUS: built
 import { Readout } from "./Readout";
 
 // A strip of small counts, each a wheel readout over its stamped label. Hairlines between cells.

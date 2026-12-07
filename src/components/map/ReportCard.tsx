@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 // The card for the selected pin: the live register, the seal, what and where, and the way into the
 // full report. Opens in the list panel on a PC and in the bottom sheet on a phone.
 import Link from "next/link";

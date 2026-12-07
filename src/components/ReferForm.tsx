@@ -1,4 +1,4 @@
-// FEATURE: referral | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: referral | OWNER: Nizon | STATUS: built
 import { Forward } from "lucide-react";
 import { referReport } from "@/app/(staff)/staff/referActions";
 import type { T } from "@/lib/i18n/server";
@@ -15,7 +15,7 @@ export function ReferForm({
 }: {
   id: string;
   responder: Responder;
-  back: "dashboard" | "report";
+  back: "dashboard" | "reports" | "report";
   t: T;
 }) {
   return (

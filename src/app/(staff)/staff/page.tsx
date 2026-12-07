@@ -1,95 +1,135 @@
-// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
 import Link from "next/link";
-import { Eye } from "lucide-react";
+import { Download, Eye, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { CategoryBars } from "@/components/CategoryBars";
 import { Notice } from "@/components/Notice";
-import { Readout } from "@/components/Readout";
-import { ReadoutStrip } from "@/components/ReadoutStrip";
-import { ReferForm } from "@/components/ReferForm";
 import { ReportRow } from "@/components/ReportRow";
 import { SubmitButton } from "@/components/SubmitButton";
-import { getDemoStore } from "@/lib/demo/store";
-import { requireStaff } from "@/lib/demo/session";
-import type { DictionaryKey } from "@/lib/i18n/dictionary";
-import { getT } from "@/lib/i18n/server";
+import { WeeklyChart } from "@/components/WeeklyChart";
+import { requireStaff } from "@/lib/auth/staff";
+import { officeCategoryStats, officeWeekly } from "@/lib/data/officeStats";
+import { activity, listHeld, officeSummary } from "@/lib/data/staffReports";
+import { getT, type T } from "@/lib/i18n/server";
 import { flashMessage } from "./act";
 import { acknowledgeReport } from "./actions";
 
-type Tab = "todo" | "referred" | "done";
+// Compares this calendar week with the last one, in words as well as a symbol, and never in red:
+// a bigger number is not "bad". It is this office's own figure, never set against another office
+// (CLAUDE.md rule 11).
+function Change({ now, before, t }: { now: number; before: number; t: T }) {
+  const diff = now - before;
+  const Icon = diff > 0 ? TrendingUp : diff < 0 ? TrendingDown : Minus;
+  return (
+    <p className="mt-1 flex items-center gap-1 text-sm text-soft">
+      <Icon aria-hidden="true" size={16} />
+      {diff === 0 ? t("kpi.same") : t(diff > 0 ? "kpi.more" : "kpi.fewer", { n: Math.abs(diff) })}
+    </p>
+  );
+}
 
-const TABS: { value: Tab; label: DictionaryKey }[] = [
-  { value: "todo", label: "staff.tab.todo" },
-  { value: "referred", label: "staff.tab.referred" },
-  { value: "done", label: "staff.tab.done" },
-];
-
-// Counts for this office only. Takda never compares offices with each other (CLAUDE.md rule 11).
-const SUMMARY: { key: "needsAction" | "open" | "closedThisWeek" | "passedOnThisWeek"; label: DictionaryKey }[] = [
-  { key: "needsAction", label: "staff.sum.needs" },
-  { key: "open", label: "staff.sum.open" },
-  { key: "closedThisWeek", label: "staff.sum.closed" },
-  { key: "passedOnThisWeek", label: "staff.sum.passed" },
-];
-
-export default async function StaffDashboardPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tab?: string; flash?: string }>;
-}) {
+export default async function StaffOverviewPage({ searchParams }: { searchParams: Promise<{ flash?: string; range?: string }> }) {
   const staff = await requireStaff();
   const { t } = await getT();
-  const params = await searchParams;
-  // An unknown tab falls back to the to-do list.
-  const tab: Tab = params.tab === "referred" || params.tab === "done" ? params.tab : "todo";
-  const flash = flashMessage(params.flash);
-  const store = getDemoStore();
-  const summary = store.officeSummary(staff);
-  const referredIn = store.listReferredIn(staff);
-  const held = store.listHeld(staff);
-  const reports = tab === "referred" ? referredIn : tab === "done" ? held.filter((r) => r.status === "fixed") : held.filter((r) => r.status !== "fixed");
+  const query = await searchParams;
+  const flash = flashMessage(query.flash);
+  // Four weeks or eight; anything else in the address falls back to eight.
+  const range = query.range === "4" ? 4 : 8;
+  const [summary, held, recent, weeks, categories] = await Promise.all([
+    officeSummary(staff),
+    listHeld(staff),
+    activity(staff, 5),
+    officeWeekly(),
+    officeCategoryStats(),
+  ]);
+  const waiting = held.filter((report) => report.status === "received").slice(0, 5);
+  const thisWeek = weeks.at(-1) ?? { weekStart: "", filed: 0, closed: 0 };
+  const lastWeek = weeks.at(-2) ?? thisWeek;
+  const format = new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" });
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-(length:--text-h1)">{t("staff.title")}</h1>
-        <p className="max-w-prose text-soft">
-          {t(`staff.scope.${staff.responder}`, { name: staff.name })} · {t("staff.oldest")}
-        </p>
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-(length:--text-h1)">{t("overview.title")}</h1>
+          <p className="mt-1 max-w-prose text-soft">{t("overview.lede")} {t(`staff.scope.${staff.responder}`, { name: staff.name })}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <nav aria-label={t("range.label")}>
+            <ul className="toggle">
+              {([4, 8] as const).map((weeksShown) => (
+                <li key={weeksShown}>
+                  <Link href={weeksShown === 8 ? "/staff" : `/staff?range=${weeksShown}`} aria-current={range === weeksShown ? "true" : undefined} className={`btn ${range === weeksShown ? "btn-selected" : "btn-quiet"}`}>
+                    {t(`range.${weeksShown}`)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <a href="/staff/export" className="btn btn-primary" download>
+            <Download aria-hidden="true" size={18} />
+            {t("export.button")}
+          </a>
+        </div>
       </header>
 
-      {/* One small strip: the two counts that need a decision first, then the weekly counts. */}
-      <ReadoutStrip
-        items={SUMMARY.map(({ key, label }) => ({ label: t(label), value: summary[key] }))}
-      />
+      {flash ? (
+        <Notice tone={flash.isError ? "error" : "ok"}>{t(flash.key)}</Notice>
+      ) : null}
 
-      {flash ? <Notice tone={flash.isError ? "error" : "ok"}>{t(flash.key)}</Notice> : null}
-
-      <nav aria-label={t("staff.tabs")}>
-        <ul className="seg">
-          {TABS.map(({ value, label }) => (
-            <li key={value}>
-              <Link href={value === "todo" ? "/staff" : `/staff?tab=${value}`} aria-current={tab === value ? "true" : undefined} className="seg-item">
-                {t(label)}
-                {value === "referred" ? <span className="clock-digits text-lg">{referredIn.length}</span> : null}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {reports.length === 0 ? (
-        <div className="panel flex flex-col items-center gap-4 p-8 text-center">
-          <Readout groups={[{ value: 0, digits: 2 }]} spoken="" />
-          <p className="text-lg">{t(tab === "referred" ? "staff.empty.referred" : "staff.empty")}</p>
+      {/* The numbers an office checks first, in one panel. Only the weekly ones carry a comparison. */}
+      <dl className="panel grid grid-cols-2 lg:grid-cols-5">
+        <div className="p-4">
+          <dt className="text-sm font-bold text-soft">{t("staff.sum.needs")}</dt>
+          <dd className="clock-digits mt-1 text-4xl">{summary.needsAction}</dd>
         </div>
-      ) : (
-        <>
-          {/* The row forms carry h3s, so the list needs an h2 above them to keep the heading order. */}
-          <h2 className="sr-only">{t(TABS.find((x) => x.value === tab)?.label ?? "staff.tabs")}</h2>
-          <ul className="ledger">
-            {reports.map((report) => (
-              <ReportRow key={`${report.id}:${report.age_seconds}`} report={report} t={t} href={`/staff/reports/${report.id}`}>
-                {/* The first job is one tap here; closing needs photos, so it stays on the report page. */}
-                {report.status === "received" ? (
+        <div className="border-l border-alu p-4">
+          <dt className="text-sm font-bold text-soft">{t("staff.sum.open")}</dt>
+          <dd className="clock-digits mt-1 text-4xl">{summary.open}</dd>
+        </div>
+        <div className="border-t border-alu p-4 lg:border-l lg:border-t-0">
+          <dt className="text-sm font-bold text-soft">{t("kpi.filed")}</dt>
+          <dd className="clock-digits mt-1 text-4xl">{thisWeek.filed}</dd>
+          <Change now={thisWeek.filed} before={lastWeek.filed} t={t} />
+        </div>
+        <div className="border-l border-t border-alu p-4 lg:border-t-0">
+          <dt className="text-sm font-bold text-soft">{t("staff.sum.closed")}</dt>
+          <dd className="clock-digits mt-1 text-4xl">{thisWeek.closed}</dd>
+          <Change now={thisWeek.closed} before={lastWeek.closed} t={t} />
+        </div>
+        <div className="col-span-2 border-t border-alu p-4 lg:col-span-1 lg:border-l lg:border-t-0">
+          <dt className="text-sm font-bold text-soft">{t("staff.sum.passed")}</dt>
+          <dd className="clock-digits mt-1 text-4xl">{summary.passedOnThisWeek}</dd>
+        </div>
+      </dl>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <section aria-labelledby="trend" className="panel space-y-3 p-5">
+          <div>
+            <h2 id="trend" className="text-2xl">{t("overview.trend")}</h2>
+            <p className="text-sm text-soft">{t("overview.trend.lede")}</p>
+          </div>
+          <WeeklyChart weeks={weeks.slice(-range)} t={t} />
+        </section>
+        <section aria-labelledby="by-category" className="panel space-y-3 p-5">
+          <div>
+            <h2 id="by-category" className="text-2xl">{t("overview.byCategory")}</h2>
+            <p className="text-sm text-soft">{t("overview.byCategory.lede")}</p>
+          </div>
+          {categories.length === 0 ? <p className="text-soft">{t("analytics.empty")}</p> : <CategoryBars rows={categories} t={t} />}
+          <Link href="/staff/analytics" className="inline-flex min-h-11 items-center font-bold">{t("overview.moreInsights")}</Link>
+        </section>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section aria-labelledby="attention" className="panel p-5">
+          <h2 id="attention" className="mb-2 text-2xl">{t("overview.attention")}</h2>
+          {waiting.length === 0 ? (
+            <p className="rounded-housing border border-dashed border-alu p-6 text-center">{t("overview.attention.empty")}</p>
+          ) : (
+            <ul className="ledger">
+              {waiting.map((report) => (
+                <ReportRow key={`${report.id}:${report.age_seconds}`} report={report} t={t} href={`/staff/reports/${report.id}`}>
+                  {/* The first job is one tap here; closing needs photos, so it stays on the report page. */}
                   <form action={acknowledgeReport}>
                     <input type="hidden" name="id" value={report.id} />
                     <input type="hidden" name="back" value="dashboard" />
@@ -98,21 +138,32 @@ export default async function StaffDashboardPage({
                       {t("staff.ack")}
                     </SubmitButton>
                   </form>
-                ) : null}
-                {/* Passing a report on is the less common step, so it stays folded under the row. */}
-                {report.status !== "fixed" ? (
-                  <details className="open:basis-full">
-                    <summary className="btn btn-quiet">{t("action.referShort")}</summary>
-                    <div className="pt-3">
-                      <ReferForm id={report.id} responder={report.responder} back="dashboard" t={t} />
-                    </div>
-                  </details>
-                ) : null}
-              </ReportRow>
-            ))}
-          </ul>
-        </>
-      )}
+                </ReportRow>
+              ))}
+            </ul>
+          )}
+          <Link href="/staff/reports" className="mt-2 inline-flex min-h-11 items-center font-bold">{t("overview.allReports")}</Link>
+        </section>
+
+        <section aria-labelledby="recent" className="panel p-5">
+          <h2 id="recent" className="mb-2 text-2xl">{t("overview.recent")}</h2>
+          {recent.length === 0 ? (
+            <p className="rounded-housing border border-dashed border-alu p-6 text-center">{t("overview.recent.empty")}</p>
+          ) : (
+            <ol className="ledger">
+              {recent.map((item) => (
+                <li key={item.id} className="py-3">
+                  <p className="font-bold">
+                    {t(`activity.${item.kind}`, { category: t(`category.${item.category}`), barangay: item.barangay_name, other: item.other ? t(`responder.${item.other}`) : "" })}
+                  </p>
+                  <p className="text-sm text-soft"><time dateTime={item.created_at}>{format.format(new Date(item.created_at))}</time></p>
+                </li>
+              ))}
+            </ol>
+          )}
+          <Link href="/staff/audit" className="mt-2 inline-flex min-h-11 items-center font-bold">{t("overview.fullLog")}</Link>
+        </section>
+      </div>
     </div>
   );
 }

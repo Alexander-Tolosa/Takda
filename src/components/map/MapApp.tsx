@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 // The map app shell for / and /board: the live clock map, the nameplate panel, and the list panel
 // (a side panel on a PC, a bottom sheet on a phone). It holds only what the visitor changes here:
 // which pin is selected and whether the list is open. The list and filters arrive as server-rendered

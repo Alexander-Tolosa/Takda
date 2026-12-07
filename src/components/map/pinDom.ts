@@ -1,4 +1,4 @@
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 // One map pin as plain DOM, built once per report: a status seal, the register, a count badge and a
 // stem whose tip is the exact location. Leaflet gets this element as the marker icon. Only
 // textContent, classes and attributes are written, never HTML built from report data.

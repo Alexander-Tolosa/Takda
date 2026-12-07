@@ -1,10 +1,14 @@
-// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
 // Not a "use server" file, so it can export a plain helper shared by the staff actions.
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { StoreError, type StaffAccount } from "@/lib/demo/store";
+import { requireStaff, type StaffAccount } from "@/lib/auth/staff";
+import { StaffError } from "@/lib/data/staffErrors";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
-import { requireStaff } from "@/lib/demo/session";
+
+// Where a form returns to. Only these three words are accepted, never an address from the form.
+export type Back = "dashboard" | "reports" | "report";
+export const parseBack = (value: string): Back => (value === "dashboard" || value === "reports" ? value : "report");
 
 export const formText = (formData: FormData, name: string): string => {
   const value = formData.get(name);
@@ -32,22 +36,26 @@ export function flashMessage(code: string | undefined): { key: DictionaryKey; is
 }
 
 // Runs a store change as the signed-in account, then returns to the page the form was on with a message.
-// Every rule (holder, order, proof, note) is enforced in the store, never only in the form.
+// Every rule (holder, order, proof, note) is enforced by the database functions, never only in the form.
 export async function act(
   id: string,
   done: "acknowledged" | "fixed" | "referred",
-  run: (staff: StaffAccount) => void,
-  back: "dashboard" | "report" = "report",
+  run: (staff: StaffAccount) => Promise<void>,
+  back: Back = "report",
 ): Promise<never> {
   const staff = await requireStaff();
   let outcome: string = done;
   try {
-    run(staff);
+    await run(staff);
   } catch (error) {
-    if (!(error instanceof StoreError)) throw error;
+    if (!(error instanceof StaffError)) throw error;
     outcome = `error.${error.code}`;
   }
   revalidatePath("/", "layout");
   // redirect() throws by design, so it stays outside the try block.
-  redirect(`${back === "dashboard" ? "/staff" : `/staff/reports/${id}`}?flash=${outcome}`);
+  // A successful referral hands the report to another office, so this office can no longer open
+  // its page: go back to the list instead of a "not found".
+  const list = back === "reports" ? "/staff/reports" : "/staff";
+  const toList = back !== "report" || outcome === "referred";
+  redirect(`${toList ? list : `/staff/reports/${id}`}?flash=${outcome}`);
 }

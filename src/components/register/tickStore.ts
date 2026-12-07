@@ -1,4 +1,4 @@
-// FEATURE: live-clock | OWNER: Alexander | STATUS: built (demo data)
+// FEATURE: live-clock | OWNER: Alexander | STATUS: built
 // One shared 1 second timer for every clock on the page (React registers and map pins alike),
 // instead of one timer per clock. Framework-free, so plain DOM code can subscribe too.
 // LiveClock.tsx re-exports it, so import from either.

@@ -35,6 +35,7 @@ Package manager: npm. Node 22 or newer (CI uses 24).
 - npm test: Vitest over src/**/*.test.ts and tests/**/*.test.ts. Database tests run the migrations on in-memory PGlite with PostGIS, so no Supabase or Docker is needed.
 - npx vitest run src/lib/rules/geo.test.ts: one file. Add -t "name" for one test.
 - On Windows, run from a path with an uppercase drive letter (D:\, not d:\), or Vitest fails.
+- CI (.github/workflows/ci.yml) runs lint, typecheck, test and build as four separate jobs, plus a commit check that fails on `@anthropic.com` emails, a `Claude <` author, `Co-authored-by: ...claude` or "Generated with [Claude Code]". Run all four locally before pushing.
 - npx supabase db push: apply migrations (never run against production without telling Alexander)
 
 `next dev` writes AGENTS.md. Read the guides in node_modules/next/dist/docs/ before using a Next.js API you are unsure of.
@@ -47,7 +48,7 @@ The screens and the database rules are both built but NOT connected.
 - The rules exist three times: SQL (supabase/migrations), TypeScript (src/lib/rules, src/lib/schemas) and the demo store. Change them together. tests/db/parity.test.ts checks only the enums and default responders.
 - Duplicate merging and the spam limit exist only in the demo store. supabase/drafts/ holds notes and is never applied.
 - Writes go through server actions: Zod, then rules, then store. Staff actions share act() in src/app/(staff)/staff/act.ts, which redirects with a short flash code mapped to a dictionary key.
-- Route groups pick a shell (src/components/SiteShell.tsx): (map) is / and /board (the full-bleed live clock map), (auth) is /signin, (public) is /about, /report, /reports/[id] and /stats, (staff) is /staff and /staff/activity, (resident) is /me. /staff/login redirects to /signin.
+- Route groups pick a shell (src/components/SiteShell.tsx): (map) is / and /board (the full-bleed live clock map), (auth) is /signin, (public) is /about, /report, /reports/[id], /stats and /me, (staff) is /staff and its sub-pages (reports, map, analytics, audit). /staff/login redirects to /signin and /staff/activity to /staff/audit.
 - The demo has a resident sign-in whose /me page lists reports filed from the same device hash. Whether it fits the "no citizen accounts" scope rule is an open decision for Theodore.
 - New report columns: add them to guard_report_update() if they must not change after filing, and append them at the END of the public_reports view.
 - tests/db/harness.ts stubs the parts of Supabase the migrations use. A migration that needs more must extend the stub.
@@ -67,8 +68,8 @@ The screens and the database rules are both built but NOT connected.
 10. Staff may change only reports their own responder holds. Barangay staff only in their own barangay.
 11. Stats are by category only. Never show response times by responder, office or company.
 12. Takda is not an emergency line. Electrical reports show a warning to stay away from the wire and call the utility.
-13. Resident photos use the in-app camera. If it cannot start, the phone's camera app opens through a capture input. Staff closing a report may pick a file.
-14. Location checks warn staff and never block: pin over 500 m from the barangay centre, or photo taken over 150 m from the pin. Store the flag and the distance, never the phone's position.
+13. Resident photos are taken live with a camera and never chosen from files or the gallery. The in-app camera opens first; if it cannot start, the phone's camera app opens through a capture input, which also captures directly. A device with no usable camera cannot file a report, and the form says so. Staff closing a report may still pick a file (open question for Theodore). A live capture cannot stop someone photographing a screen, so rules 14 and 15 stay as extra warnings.
+14. Filing a report requires the phone's location, taken when the photo is taken and accurate to 1 km or better, so the office never has to search for the problem. The server refuses a report without it. The pin is placed at that location unless the resident already placed one. Distance checks warn staff and never block: pin over 500 m from the barangay centre, or photo taken over 150 m from the pin. Store the flag and the distance, never the phone's position.
 15. Reused-photo detection (planned, not built) flags and never blocks. Do not add an AI detector for fake images.
 
 ## AI rules
@@ -101,7 +102,7 @@ The screens and the database rules are both built but NOT connected.
 - Colors, fonts, and spacing come from the design tokens in src/app/globals.css. Do not hard-code them. Read DESIGN.md before changing a screen.
 - Mobile first. Must work from 320 px wide. Touch targets at least 44 px. Text contrast meets WCAG AA.
 - Avoid Inter, Roboto, and Arial. No purple gradients. No generic card grids.
-- Labels support English and Hiligaynon through a dictionary file, not hard-coded strings. The language toggle stays hidden while the Hiligaynon dictionary is empty.
+- Labels come from the dictionary file, not hard-coded strings. Hiligaynon is cut (BUILD-GUIDE.md decision D9): the app ships in English only, the `hil` dictionary stays empty and the language toggle stays hidden.
 - Low-signal mode: the report flow must work on a slow network and on an old school computer.
 - Stats are neutral: show median days open by category. Never rank barangays or officials. No red "worst" labels. The rules ban political themes.
 
@@ -114,7 +115,7 @@ The screens and the database rules are both built but NOT connected.
 
 ## Scope
 Must ship: file a report with pin and photo; public board with live clocks; staff acknowledge and close with photo; duplicate merging; neutral stats.
-Should ship: Hiligaynon toggle; offline report queue (BUILD-GUIDE.md decision D6 cuts it); barangay filter; referral to the right responder; photo checks (in-app camera, location warning, reused-photo hash); AI suggestions and stats summary (behind the flag).
+Should ship: offline report queue (BUILD-GUIDE.md decision D6 cuts it); barangay filter; referral to the right responder; photo checks (in-app camera, location warning, reused-photo hash); AI suggestions and stats summary (behind the flag).
 Do not build: SMS or push alerts, AI that sets urgency alone, AI photo checking, barangay rankings, citizen accounts, multiple cities.
 Ask Theodore before adding anything outside Must and Should.
 

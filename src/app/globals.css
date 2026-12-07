@@ -294,8 +294,31 @@
     border-top: 1px solid var(--color-alu);
   }
 
+  /* Small ring inside a button that is waiting on the server. Under reduced motion it stays a
+     still ring; the button's changed label still says what is happening. */
+  .spinner {
+    display: inline-block;
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 9999px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .spinner {
+      animation: spinner-turn 0.8s linear infinite;
+    }
+  }
+  @keyframes spinner-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
   /* Seal tags: a small notch bitten out of the leading edge, an icon and the exact word in display
      caps. The notch is a mask, so whatever is behind the tag shows through it. */
+
   .stamp {
     display: inline-flex;
     min-height: 1.75rem;

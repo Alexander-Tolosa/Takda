@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: live-clock | OWNER: Alexander | STATUS: built (demo data)
+// FEATURE: live-clock | OWNER: Alexander | STATUS: built
 // The signature clock: a bakelite capsule with a turning disc and white wheel windows whose digits
 // roll like an odometer. The server decides the age; this only adds the time since the page arrived,
 // measured with performance.now() so a wrong device date cannot change it.

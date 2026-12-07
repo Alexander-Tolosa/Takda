@@ -1,4 +1,4 @@
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 import { MapScreen } from "@/components/map/MapScreen";
 
 // The same screen as the home map, opened with the list showing. ?view=list is the plain list

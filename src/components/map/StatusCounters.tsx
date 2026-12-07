@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 // Three small wheel readouts: how many reports are Received, Acknowledged and Fixed. Each carries its
 // seal icon and its exact word, so colour is never the only signal. Counts come from the server.
 import { BadgeCheck, Eye, Inbox, type LucideIcon } from "lucide-react";

@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 // The small map other screens use (report detail, staff report). One pin shows as a register pin;
 // several show as the city map. The full-screen map lives in map/MapApp.tsx.
 import { ClockMap } from "./map/ClockMap";

@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: barangay-filter | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: barangay-filter | OWNER: Nizon | STATUS: built
 import { ChevronDown } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 

@@ -1,4 +1,4 @@
-// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
 import type { ReactNode } from "react";
 import { CircleAlert, CircleCheck, Info, TriangleAlert, type LucideIcon } from "lucide-react";
 

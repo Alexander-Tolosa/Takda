@@ -1,4 +1,4 @@
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 // The server half of the map screens: reads the board, builds the filters, the list and the pins, and
 // hands them to MapApp. Both / (map leads) and /board (list open) use it, so they never drift apart.
 import Link from "next/link";
@@ -6,7 +6,7 @@ import { AutoRefresh } from "@/components/AutoRefresh";
 import { BarangayFilter } from "@/components/BarangayFilter";
 import { ReportRow } from "@/components/ReportRow";
 import { STATUS_LABEL_KEY } from "@/components/StatusStamp";
-import { getDemoStore } from "@/lib/demo/store";
+import { countByStatus, listBarangays, listBoard } from "@/lib/data/publicReports";
 import { getT } from "@/lib/i18n/server";
 import { ReportStatus } from "@/lib/schemas/report";
 import { MapApp } from "./MapApp";
@@ -20,8 +20,7 @@ const STATUSES = ReportStatus.options;
 export async function MapScreen({ searchParams, basePath, home }: { searchParams: SearchParams; basePath: "/" | "/board"; home: boolean }) {
   const params = await searchParams;
   const { t } = await getT();
-  const store = getDemoStore();
-  const barangays = store.listBarangays();
+  const barangays = await listBarangays();
 
   // Unknown values in the address fall back to "no filter" rather than failing.
   const barangayId = barangays.some((b) => b.id === params.barangay) ? params.barangay : undefined;
@@ -29,8 +28,7 @@ export async function MapScreen({ searchParams, basePath, home }: { searchParams
   const status = parsedStatus.success ? parsedStatus.data : undefined;
   const listOnly = params.view === "list";
 
-  const reports = store.listBoard({ barangayId, status });
-  const counts = store.countByStatus(barangayId);
+  const [reports, counts] = await Promise.all([listBoard({ barangayId, status }), countByStatus(barangayId)]);
 
   // An address on this page or on the plain list, keeping the filters that are not being changed.
   const address = (path: string, change: { status?: string; list?: boolean }) => {

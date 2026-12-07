@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: report-filing | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: report-filing | OWNER: Nizon | STATUS: built
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Check, MapPinned, Send } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
@@ -7,6 +7,7 @@ import { ElectricalWarning } from "@/components/ElectricalWarning";
 import { PhotoField } from "@/components/PhotoField";
 import { PinPicker, type Pin } from "@/components/PinPicker";
 import { useT } from "@/lib/i18n/client";
+import { inIloilo } from "@/lib/rules/geo";
 import { defaultResponder } from "@/lib/rules/responder";
 import { ReportCategory } from "@/lib/schemas/report";
 import { submitReport, type FormField, type ReportFormState } from "./actions";
@@ -20,6 +21,7 @@ const TARGET: Record<FormField, string> = {
   barangayId: "barangayId",
   pin: "f-pin",
   photo: "f-photo",
+  location: "f-photo",
   note: "note",
   form: "f-category",
 };
@@ -42,10 +44,17 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
   const clear = (field: FormField) => setCleared({ answer: state, fields: [...fixed, field] });
   const errors = Object.fromEntries(Object.entries(state.errors).filter(([field]) => !fixed.includes(field as FormField))) as ReportFormState["errors"];
   // List the messages in the order the fields appear on the page.
-  const ORDER: FormField[] = ["category", "barangayId", "pin", "photo", "note", "form"];
+  const ORDER: FormField[] = ["category", "barangayId", "pin", "photo", "location", "note", "form"];
   const errorList = (Object.entries(errors) as [FormField, NonNullable<ReportFormState["errors"][FormField]>][]).sort(
     ([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b),
   );
+  // The phone's position puts the pin where the resident is standing, unless they already placed
+  // one. A position outside Iloilo City is ignored here; the pin rule still applies to the form.
+  const placePinHere = (fix: Pin) => {
+    if (!inIloilo(fix)) return;
+    setPin((current) => current ?? fix);
+    clear("pin");
+  };
   const parsed = ReportCategory.safeParse(category);
   const chosenBarangay = barangays.find((barangay) => barangay.id === barangayId);
 
@@ -200,10 +209,14 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
         <PhotoField
           name="photo"
           label={t("report.photo.take")}
-          error={errors.photo}
+          error={errors.photo ?? errors.location}
           picker={false}
           location
-          onPicked={() => clear("photo")}
+          onLocated={placePinHere}
+          onPicked={() => {
+            clear("photo");
+            clear("location");
+          }}
         />
       </fieldset>
 

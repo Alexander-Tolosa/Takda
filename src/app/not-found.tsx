@@ -1,12 +1,12 @@
 // FEATURE: public-board | OWNER: Nizon | STATUS: built
+import { NotFoundMessage } from "@/components/NotFoundMessage";
 import { SiteShell } from "@/components/SiteShell";
-import { NotFoundPanel } from "@/components/NotFoundPanel";
 
-// Unmatched URLs render under the root layout only, which has no shell, so this one adds it.
+// Unknown addresses have no route group and the root layout has no shell, so this page brings its own.
 export default function NotFound() {
   return (
     <SiteShell variant="app">
-      <NotFoundPanel />
+      <NotFoundMessage href="/board" label="detail.back" />
     </SiteShell>
   );
 }

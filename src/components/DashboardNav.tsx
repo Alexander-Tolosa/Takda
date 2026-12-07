@@ -1,46 +1,70 @@
 "use client";
-// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ChartColumn, ClipboardList, Globe, LayoutDashboard, Map, ScrollText, type LucideIcon } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
-import { navLinkClass } from "./BottomNav";
 
-type NavItem = { href: string; label: DictionaryKey; match: (path: string) => boolean };
+type Item = { href: string; label: DictionaryKey; icon: LucideIcon; match: (path: string) => boolean; badge?: "needs" };
 
-const LINKS: Record<"staff" | "resident", NavItem[]> = {
-  staff: [
-    { href: "/staff", label: "dash.reports", match: (p) => p === "/staff" || p.startsWith("/staff/reports") },
-    { href: "/staff/activity", label: "staff.tab.activity", match: (p) => p.startsWith("/staff/activity") },
-    { href: "/board", label: "dash.public", match: () => false },
-  ],
-  resident: [
-    { href: "/me", label: "dash.mine", match: (p) => p.startsWith("/me") },
-    { href: "/report", label: "nav.report", match: () => false },
-    { href: "/board", label: "dash.public", match: () => false },
-  ],
-};
+// Few groups with few links each, so a first-time user sees where each job lives instead of one
+// long list: Work (what to do now), Insights (how it is going), Records (what happened).
+const GROUPS: { label: DictionaryKey; items: Item[] }[] = [
+  {
+    label: "dash.group.work",
+    items: [
+      { href: "/staff", label: "dash.overview", icon: LayoutDashboard, match: (p) => p === "/staff" },
+      { href: "/staff/reports", label: "dash.reports", icon: ClipboardList, match: (p) => p.startsWith("/staff/reports"), badge: "needs" },
+      { href: "/staff/map", label: "dash.map", icon: Map, match: (p) => p.startsWith("/staff/map") },
+    ],
+  },
+  { label: "dash.group.insights", items: [{ href: "/staff/analytics", label: "dash.analytics", icon: ChartColumn, match: (p) => p.startsWith("/staff/analytics") }] },
+  { label: "dash.group.records", items: [{ href: "/staff/audit", label: "dash.audit", icon: ScrollText, match: (p) => p.startsWith("/staff/audit") || p.startsWith("/staff/activity") }] },
+];
+const PUBLIC: Item = { href: "/board", label: "dash.public", icon: Globe, match: () => false };
 
-// The dashboard's own menu: the places a signed-in person works, not the public site menu.
-// It sits on the dark header (or the dark bar under it on a phone).
-export function DashboardNav({ role }: { role: "staff" | "resident" }) {
+const itemClass = (current: boolean) =>
+  `flex min-h-11 items-center gap-3 rounded-control px-3 font-display text-base font-bold uppercase tracking-[0.06em] no-underline ${current ? "bg-wheel text-bakelite" : "text-wheel hover:bg-bakelite-2"}`;
+
+// "side" is the sidebar on wide screens; "strip" is the single row under the logo on phones.
+// The badge says how many reports wait for this office, and only that: one number to act on.
+export function DashboardNav({ layout, needsAction = 0 }: { layout: "side" | "strip"; needsAction?: number }) {
   const t = useT();
   const path = usePathname();
+
+  const link = ({ href, label, icon: Icon, match, badge }: Item, withIcon: boolean) => (
+    <li key={href}>
+      <Link href={href} aria-current={match(path) ? "page" : undefined} className={itemClass(match(path))}>
+        {withIcon ? <Icon aria-hidden="true" size={20} /> : null}
+        <span className="flex-1">{t(label)}</span>
+        {badge === "needs" && needsAction > 0 ? (
+          <span className="clock-digits min-w-6 rounded-control bg-received px-2 text-center text-sm text-bakelite" aria-label={t("dash.badge", { n: needsAction })}>
+            {needsAction}
+          </span>
+        ) : null}
+      </Link>
+    </li>
+  );
+
+  if (layout === "strip") {
+    return (
+      <nav aria-label={t("nav.main")}>
+        <ul className="flex flex-wrap items-center gap-1">{[...GROUPS.flatMap((group) => group.items), PUBLIC].map((item) => link(item, false))}</ul>
+      </nav>
+    );
+  }
+
   return (
-    <nav aria-label={t("nav.main")}>
-      <ul className="flex flex-wrap items-center gap-1">
-        {LINKS[role].map(({ href, label, match }) => (
-          <li key={href}>
-            <Link
-              href={href}
-              aria-current={match(path) ? "page" : undefined}
-              className={navLinkClass(match(path))}
-            >
-              {t(label)}
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <nav aria-label={t("nav.main")} className="space-y-5">
+      {GROUPS.map((group) => (
+        <div key={group.label}>
+          <p className="mb-1 px-3 text-xs font-bold uppercase tracking-wide text-alu">{t(group.label)}</p>
+          <ul className="space-y-1">{group.items.map((item) => link(item, true))}</ul>
+        </div>
+      ))}
+      {/* Leaving the dashboard sits apart from the places inside it. */}
+      <ul className="border-t border-alu/40 pt-3">{link(PUBLIC, true)}</ul>
     </nav>
   );
 }

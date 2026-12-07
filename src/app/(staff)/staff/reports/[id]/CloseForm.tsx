@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
 import { useState } from "react";
 import { BadgeCheck } from "lucide-react";
 import { PhotoField } from "@/components/PhotoField";

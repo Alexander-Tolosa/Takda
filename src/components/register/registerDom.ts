@@ -1,4 +1,4 @@
-// FEATURE: live-clock | OWNER: Alexander | STATUS: built (demo data)
+// FEATURE: live-clock | OWNER: Alexander | STATUS: built
 // The register as plain DOM, for Leaflet pins, where one React tree per pin would be heavy.
 // It uses the same CSS classes as Register.tsx, so both look identical. Only textContent, classes
 // and a CSS variable are written, never HTML built from data.

@@ -1,4 +1,4 @@
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 import type { ReportCategory, ReportStatus } from "@/lib/schemas/report";
 
 // One report on the map. The first six fields are the shared contract (ReportMap callers pass only

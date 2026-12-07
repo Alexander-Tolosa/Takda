@@ -1,4 +1,4 @@
-// FEATURE: photos | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: photos | OWNER: Nizon | STATUS: built
 export const PHOTO_MAX_EDGE = 1280;
 export const PHOTO_MAX_BYTES = 15 * 1024 * 1024;
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;

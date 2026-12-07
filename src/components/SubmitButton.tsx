@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
 import { useFormStatus } from "react-dom";
 import type { ReactNode } from "react";
 

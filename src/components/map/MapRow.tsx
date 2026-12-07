@@ -1,4 +1,4 @@
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 // One line of the list beside the map. The same facts as ReportRow, laid out for a narrow panel
 // (ReportRow's columns follow the viewport width, which is wrong inside a 26 rem side panel).
 // data-report-id lets the map shell select the pin when the row is clicked.
@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Users } from "lucide-react";
 import { Register } from "@/components/register/Register";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
-import type { BoardReport } from "@/lib/demo/store";
+import type { BoardReport } from "@/lib/schemas/report";
 import type { T } from "@/lib/i18n/server";
 
 export function MapRow({ report, t, href }: { report: BoardReport; t: T; href?: string }) {

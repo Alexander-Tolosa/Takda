@@ -1,9 +1,9 @@
-// FEATURE: public-board | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: public-board | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import { ChevronDown, PlusCircle } from "lucide-react";
 import { Register } from "@/components/register/Register";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
-import { getDemoStore } from "@/lib/demo/store";
+import { listBoard } from "@/lib/data/publicReports";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
 import { ReportStatus } from "@/lib/schemas/report";
@@ -46,14 +46,12 @@ const FAQ: { q: DictionaryKey; a: DictionaryKey }[] = [
 ];
 
 // The printed instruction card: one readable column of ruled sections. The live examples (a running
-// register, the three status tags) are the real components, and the sample report comes from the store,
+// register, the three status tags) are the real components, and the sample report comes from the board,
 // never typed here.
 export default async function AboutPage() {
   const { t } = await getT();
   // The report that has waited longest, so the sample clock is the most telling one.
-  const sample = getDemoStore()
-    .listBoard({})
-    .find((report) => report.status !== "fixed");
+  const sample = (await listBoard({})).find((report) => report.status !== "fixed");
 
   return (
     <article className="about">

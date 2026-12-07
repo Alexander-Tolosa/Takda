@@ -1,5 +1,5 @@
 "use client";
-// FEATURE: live-clock | OWNER: Alexander | STATUS: built (demo data)
+// FEATURE: live-clock | OWNER: Alexander | STATUS: built
 // The Pause motion button (WCAG 2.2.2): the register discs turn for longer than 5 seconds, so a
 // visible, keyboard-operable control must stop them. It sets html[data-motion="paused"], which the
 // CSS reads; the digits keep counting, only the roll and the disc stop. The choice is remembered.

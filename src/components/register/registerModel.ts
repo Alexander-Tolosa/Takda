@@ -1,4 +1,4 @@
-// FEATURE: live-clock | OWNER: Alexander | STATUS: built (demo data)
+// FEATURE: live-clock | OWNER: Alexander | STATUS: built
 // Which wheels a register shows for a given age. Pure, so the React component and the map pins agree.
 import { splitDuration } from "../../lib/rules/clock";
 

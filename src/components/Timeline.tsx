@@ -1,4 +1,4 @@
-// FEATURE: report-detail | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: report-detail | OWNER: Nizon | STATUS: built
 import { ArrowRightLeft, BadgeCheck, Eye, Inbox, Link2, type LucideIcon } from "lucide-react";
 import type { PublicReportEvent } from "@/lib/schemas/report";
 import type { T } from "@/lib/i18n/server";

@@ -1,7 +1,7 @@
-// FEATURE: stats | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: stats | OWNER: Nizon | STATUS: built
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { Readout } from "@/components/Readout";
-import { getDemoStore } from "@/lib/demo/store";
+import { categoryStats } from "@/lib/data/stats";
 import { getT } from "@/lib/i18n/server";
 import { describeDays } from "@/lib/rules/stats";
 
@@ -9,7 +9,7 @@ import { describeDays } from "@/lib/rules/stats";
 // Never sorted by "worst", never by barangay, office or company, and no bars that set rows against each other.
 export default async function StatsPage() {
   const { t } = await getT();
-  const rows = getDemoStore().stats();
+  const rows = await categoryStats();
 
   return (
     <div className="space-y-6">

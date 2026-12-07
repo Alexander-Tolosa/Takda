@@ -1,4 +1,4 @@
-// FEATURE: live-clock | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: live-clock | OWNER: Nizon | STATUS: built
 // A register that shows a reading and does not run: white wheel windows in the bakelite capsule,
 // with no turning disc and no ticking. Used for statistics and counts, which are figures, not live
 // clocks. The wheels are decoration; the number is also written for screen readers.

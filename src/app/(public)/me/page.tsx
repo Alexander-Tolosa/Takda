@@ -1,20 +1,19 @@
-// FEATURE: resident-dashboard | OWNER: Nizon | STATUS: built (demo data)
+// FEATURE: resident-dashboard | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import { PlusCircle } from "lucide-react";
 import { Readout } from "@/components/Readout";
 import { ReadoutStrip } from "@/components/ReadoutStrip";
 import { ReportRow } from "@/components/ReportRow";
-import { getDemoStore } from "@/lib/demo/store";
-import { existingDeviceHash, requireResident } from "@/lib/demo/session";
+import { listByDevice } from "@/lib/data/residentReports";
+import { existingDeviceHash } from "@/lib/reports/device";
 import { getT } from "@/lib/i18n/server";
 
-// The resident's own page. It lists reports filed from this phone by its scrambled device code, so
-// Takda still keeps no name, number or account details (CLAUDE.md rule 5).
+// The resident's own page. There is no sign-in: it lists reports filed from this phone by its
+// scrambled device code, so Takda keeps no name, number or account (CLAUDE.md rule 5).
 export default async function ResidentDashboardPage() {
-  await requireResident();
   const { t } = await getT();
   const hash = await existingDeviceHash();
-  const reports = hash ? getDemoStore().listByDevice(hash) : [];
+  const reports = hash ? await listByDevice(hash) : [];
   const open = reports.filter((report) => report.status !== "fixed").length;
 
   return (
