@@ -79,7 +79,7 @@ Received  ──►  Acknowledged  ──►  Fixed
 
 ### Who responds
 
-Every report has a responder: **barangay**, **city office**, **electric utility** or **water utility**. The category sets the default: electrical reports go to the electric utility, water reports to the water utility, and the rest to the barangay. Staff can change only the reports their own responder holds, and barangay staff only in their own barangay.
+Every report has a responder: **barangay**, **city office**, **electric utility** or **water utility**. The category sets the default: electrical reports go to the electric utility, water reports to the water utility, and the rest to the barangay. The pin decides which of the city's 180 barangays a report belongs to; the resident does not choose it. Staff can change only the reports their own responder holds, and barangay staff only in their own barangay.
 
 ### What makes the clock trustworthy
 
@@ -163,7 +163,7 @@ The schema is in [`supabase/migrations/`](supabase/migrations/).
 
 | Table or view | Purpose |
 | :--- | :--- |
-| `barangays` | The barangays of Iloilo City. |
+| `barangays` | The 180 barangays of Iloilo City, with district, 2024 population and boundary ([source list](supabase/data/iloilo_city_barangays.csv)). |
 | `profiles` | Staff accounts: the responder each person works for, and their barangay if they are barangay staff. |
 | `reports` | One row per report: category, location, status, responder, filing time, and the hashed device id used only for rate limiting. |
 | `report_events` | Append-only history of every status change and referral. |
@@ -267,7 +267,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### 4. Try the full flow
 
-1. Open `/report` on your phone, or in browser dev tools in mobile view. Pick a category, choose a barangay and place the pin, add a photo and send.
+1. Open `/report` on your phone, or in browser dev tools in mobile view. Pick a category, place the pin (the form names the barangay it falls in), add a photo and send.
 2. See the new report on the board with a running clock.
 3. File a second report of the **same category within 30 m**. It links to the first one and counts as a confirmation.
 4. Sign in at `/signin` as the responder that holds the report (see [Demo logins](#demo-logins)) and **Acknowledge** it.
@@ -289,7 +289,7 @@ npx supabase db push --remote --yes
 npm run seed
 ```
 
-`npm run seed` creates the photo bucket, 8 sample barangays, the four demo staff logins and 17 sample reports. It refuses to run if reports already exist.
+`npm run seed` creates the photo bucket, the five demo staff logins and 18 sample reports. The 180 barangays come from the migrations. It refuses to run if reports already exist.
 
 > Tell Alexander before you run `db push` against production. The files in `supabase/drafts/` are notes and are never applied.
 
@@ -328,9 +328,12 @@ Residents need no account. These staff accounts are for judging only. They are r
 | Responder | Email | Password |
 | :--- | :--- | :--- |
 | Barangay (Calumpang) | `barangay@takda.test` | `takda-demo` |
+| Barangay (Bakhaw) | `barangay2@takda.test` | `takda-demo` |
 | City office | `city@takda.test` | `takda-demo` |
 | Electric utility | `electric@takda.test` | `takda-demo` |
 | Water utility | `water@takda.test` | `takda-demo` |
+
+Only Calumpang and Bakhaw have barangay logins for judging. A report pinned in another barangay stays Received until that barangay has a login.
 
 All responders and reports in the demo are sample data. The utility and office accounts are placeholders, not real organisations.
 
@@ -441,6 +444,8 @@ Team **Lrak 5.2**
 
 ## Credits and licences
 
+- Barangay list (names, codes, districts, urban or rural class, 2024 population): Philippine Statistics Authority, PSGC masterlist, 3rd quarter 2026.
+- Barangay boundaries: Philippine Standard Geographic Code (3Q 2026), from PSA and NAMRIA data, via [faeldon/philippines-json-maps](https://github.com/faeldon/philippines-json-maps) (MIT).
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL).
 - [Leaflet](https://leafletjs.com/), BSD 2-Clause License.
 - [Next.js](https://github.com/vercel/next.js), MIT License.

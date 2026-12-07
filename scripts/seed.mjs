@@ -1,4 +1,5 @@
-// Seeds the Takda database with sample barangays, the four demo staff logins and sample reports.
+// Seeds the Takda database with the demo staff logins and sample reports. The barangays themselves
+// come from the boundary migration.
 // Run once on an empty project: npm run seed. It uses the secret key from .env.local, so it only
 // ever runs on a developer machine. It refuses to run when reports already exist, because the
 // events table is append-only and cannot be cleared through the API.
@@ -17,24 +18,8 @@ const BUCKET = "report-photos";
 const PASSWORD = "takda-demo"; // public on purpose, for judges (see src/lib/auth/demoAccounts.ts)
 const HOUR = 3_600_000;
 
-// Sample barangays with approximate centres. This is not the official list.
-const BARANGAYS = [
-  ["Calumpang", 10.695, 122.545],
-  ["Bakhaw", 10.7155, 122.54],
-  ["Tabuc Suba", 10.723, 122.556],
-  ["San Isidro", 10.744, 122.559],
-  ["Hibao-an Norte", 10.733, 122.537],
-  ["Lapuz Norte", 10.715, 122.575],
-  ["Santa Rosa", 10.733, 122.548],
-  ["Bolilao", 10.742, 122.542],
-].map(([name, lat, lng], i) => ({ id: `b1a00000-0000-4000-8000-00000000000${i + 1}`, name, lat, lng }));
-
-const STAFF = [
-  { email: "barangay@takda.test", responder: "barangay", barangay_id: BARANGAYS[0].id },
-  { email: "city@takda.test", responder: "city_office", barangay_id: null },
-  { email: "electric@takda.test", responder: "electric_utility", barangay_id: null },
-  { email: "water@takda.test", responder: "water_utility", barangay_id: null },
-];
+// The barangays that get sample reports. SEEDS refers to them by position.
+const NAMES = ["Calumpang", "Bakhaw", "Tabuc Suba (Jaro)", "San Isidro (Jaro)", "Hibao-an Norte", "Lapuz Norte", "Santa Rosa", "Bolilao"];
 
 const SEEDS = [
   { category: "pothole", barangay: 0, hoursAgo: 52, ackAfterHours: 20, confirmations: 3, note: "Deep hole near the corner store. Motorbikes swerve around it." },
@@ -50,10 +35,11 @@ const SEEDS = [
   { category: "streetlight", barangay: 4, hoursAgo: 96 },
   { category: "electrical", barangay: 4, hoursAgo: 18, ackAfterHours: 6 },
   { category: "drainage", barangay: 5, hoursAgo: 14 },
-  { category: "garbage", barangay: 5, hoursAgo: 60, note: "Dumped building debris on the corner.", farPin: true },
+  { category: "garbage", barangay: 5, hoursAgo: 60, note: "Dumped building debris on the corner." },
   { category: "pothole", barangay: 6, hoursAgo: 5 },
   { category: "drainage", barangay: 6, hoursAgo: 90, ackAfterHours: 20, fixedAfterHours: 50 },
   { category: "other", barangay: 7, hoursAgo: 40, ackAfterHours: 16, note: "Fallen tree branch partly blocking the lane." },
+  { category: "garbage", barangay: 1, hoursAgo: 12 },
 ];
 
 function fail(step, error) {
@@ -81,8 +67,21 @@ for (const name of ["before", "after"]) {
   if (up.error) fail(`Could not upload ${name}.jpg`, up.error);
 }
 
-const barangays = await admin.from("barangays").upsert(BARANGAYS, { onConflict: "id" });
-if (barangays.error) fail("Could not write barangays", barangays.error);
+const found = await admin.from("barangays").select("id, name, lat, lng").in("name", NAMES);
+if (found.error) fail("Could not read barangays", found.error);
+const BARANGAYS = NAMES.map((name) => {
+  const row = found.data.find((b) => b.name === name);
+  if (!row || row.lat === null) fail("Barangays are missing", new Error(`${name}: apply the migrations first`));
+  return row;
+});
+// Two barangay logins, so judges can see that one cannot act on the other's reports.
+const STAFF = [
+  { email: "barangay@takda.test", responder: "barangay", barangay_id: BARANGAYS[0].id },
+  { email: "barangay2@takda.test", responder: "barangay", barangay_id: BARANGAYS[1].id },
+  { email: "city@takda.test", responder: "city_office", barangay_id: null },
+  { email: "electric@takda.test", responder: "electric_utility", barangay_id: null },
+  { email: "water@takda.test", responder: "water_utility", barangay_id: null },
+];
 
 // Staff logins. A login that already exists is reused, so the script can be re-run.
 const listed = await admin.auth.admin.listUsers({ perPage: 200 });
@@ -103,9 +102,10 @@ const now = Date.now();
 let count = 0;
 for (const [index, seed] of SEEDS.entries()) {
   const centre = BARANGAYS[seed.barangay];
-  // Small steady offsets keep the pins apart (over 30 m) without random numbers.
-  const lat = centre.lat + ((index % 5) - 2) * 0.0011 + (seed.farPin ? 0.006 : 0);
-  const lng = centre.lng + ((index % 3) - 1) * 0.0013;
+  // Small steady offsets keep the pins apart (over 30 m) without random numbers, and small enough
+  // to stay inside the barangay.
+  const lat = centre.lat + ((index % 5) - 2) * 0.0004;
+  const lng = centre.lng + ((index % 3) - 1) * 0.0004;
   const created = now - seed.hoursAgo * HOUR;
   const acknowledged = seed.ackAfterHours === undefined ? null : created + seed.ackAfterHours * HOUR;
   const fixed = seed.fixedAfterHours === undefined ? null : created + seed.fixedAfterHours * HOUR;
@@ -120,7 +120,6 @@ for (const [index, seed] of SEEDS.entries()) {
     fixed_at: fixed === null ? null : new Date(fixed).toISOString(),
     before_photo: "seed/before.jpg",
     after_photo: fixed ? "seed/after.jpg" : null,
-    far_from_pin: seed.farPin ?? false,
     photo_in_app: true,
     photo_distance_m: seed.photoDistance ?? ((index % 4) + 1) * 7,
     device_hash: `seed-${index}`,
@@ -136,7 +135,6 @@ for (const [index, seed] of SEEDS.entries()) {
       location: row.location,
       barangay_id: centre.id,
       before_photo: "seed/before.jpg",
-      far_from_pin: false,
       photo_in_app: true,
       photo_distance_m: 12,
       device_hash: `seed-${index}-${i}`,
@@ -145,4 +143,4 @@ for (const [index, seed] of SEEDS.entries()) {
   }
 }
 
-console.log(`Seeded ${BARANGAYS.length} barangays, ${STAFF.length} staff logins and ${count} reports.`);
+console.log(`Seeded ${STAFF.length} staff logins and ${count} reports.`);

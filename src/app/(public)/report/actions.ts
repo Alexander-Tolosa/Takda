@@ -2,21 +2,28 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { barangayAt } from "@/lib/data/publicReports";
 import { currentDeviceHash } from "@/lib/reports/device";
-import { fileReport, RateLimitedError } from "@/lib/reports/fileReport";
+import { fileReport, OutsideCityError, RateLimitedError } from "@/lib/reports/fileReport";
 import { uploadPhoto } from "@/lib/photos/uploadPhoto";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { distanceMeters } from "@/lib/rules/geo";
 import { PhotoData } from "@/lib/schemas/photo";
 import { ReportInput } from "@/lib/schemas/report";
 
-export type FormField = "category" | "barangayId" | "pin" | "photo" | "location" | "note" | "form";
+export type FormField = "category" | "pin" | "photo" | "location" | "note" | "form";
 export type ReportFormState = { errors: Partial<Record<FormField, DictionaryKey>> };
 
 const text = (formData: FormData, name: string) => {
   const value = formData.get(name);
   return typeof value === "string" ? value : "";
 };
+
+// Lets the form name the barangay before sending. Filing decides it again in the database.
+export async function findBarangay(lat: number, lng: number): Promise<string | null> {
+  const pin = ReportInput.pick({ lat: true, lng: true }).safeParse({ lat, lng });
+  return pin.success ? barangayAt(pin.data) : null;
+}
 
 // Everything the browser sends is checked again here. The browser checks are only for convenience.
 export async function submitReport(_previous: ReportFormState, formData: FormData): Promise<ReportFormState> {
@@ -26,7 +33,6 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
   const lng = Number.parseFloat(text(formData, "lng"));
   const parsed = ReportInput.safeParse({
     category: text(formData, "category"),
-    barangayId: text(formData, "barangayId"),
     note: text(formData, "note"),
     lat,
     lng,
@@ -47,7 +53,6 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
     for (const issue of parsed.error.issues) {
       const field = issue.path[0];
       if (field === "category") errors.category = "error.category";
-      else if (field === "barangayId") errors.barangayId = "error.barangay";
       else if (field === "lat" || field === "lng") errors.pin = "error.pin";
       else if (field === "note") errors.note = "error.note";
     }
@@ -67,6 +72,7 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
     outcome = await fileReport(parsed.data, await currentDeviceHash(), photoPath, photoInApp, photoDistance);
   } catch (error) {
     if (error instanceof RateLimitedError) return { errors: { form: "error.rate_limited" } };
+    if (error instanceof OutsideCityError) return { errors: { pin: "error.outsideCity" } };
     // Anything else is a bug, not a user mistake: let Next.js show its error page and log it.
     throw error;
   }

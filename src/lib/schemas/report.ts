@@ -18,14 +18,13 @@ export type ReportStatus = z.infer<typeof ReportStatus>;
 export type ReportCategory = z.infer<typeof ReportCategory>;
 export type Responder = z.infer<typeof Responder>;
 
-// What a resident sends. Status, responder and filing time are decided by the server.
+// What a resident sends. Barangay, status, responder and filing time are decided by the server.
 export const ReportInput = z.object({
   category: ReportCategory,
   note: z.string().trim().max(280).optional(),
   // Rough bounding box around Iloilo City: rejects pins outside the service area.
   lat: z.number().min(10.62).max(10.8),
   lng: z.number().min(122.45).max(122.64),
-  barangayId: z.uuid(),
 });
 export type ReportInput = z.infer<typeof ReportInput>;
 
@@ -48,8 +47,8 @@ export const PublicReport = z.object({
   before_photo: z.string().nullable(),
   after_photo: z.string().nullable(),
   age_seconds: z.number().int().nonnegative(),
-  // Stored at filing, when the pin is far from the centre of the barangay the resident chose.
-  // Staff see a warning; the report is never blocked and the clock never waits.
+  // Only true on reports filed while residents still chose the barangay: the pin was far from its
+  // centre. Staff see a warning; the report is never blocked and the clock never waits.
   far_from_pin: z.boolean(),
   // False when the in-app camera did not open and the resident used the file picker instead.
   photo_in_app: z.boolean(),
@@ -86,7 +85,7 @@ export const DetailReport = BoardReport.extend({
 });
 export type DetailReport = z.infer<typeof DetailReport>;
 
-// A barangay with the centre the form and the location check use.
+// A barangay with the centre the form can drop the pin on.
 export const Barangay = z.object({ id: z.uuid(), name: z.string(), lat: z.number(), lng: z.number() });
 export type Barangay = z.infer<typeof Barangay>;
 

@@ -10,7 +10,7 @@ import { useT } from "@/lib/i18n/client";
 import { inIloilo } from "@/lib/rules/geo";
 import { defaultResponder } from "@/lib/rules/responder";
 import { ReportCategory } from "@/lib/schemas/report";
-import { submitReport, type FormField, type ReportFormState } from "./actions";
+import { findBarangay, submitReport, type FormField, type ReportFormState } from "./actions";
 
 const NOTE_MAX = 280;
 const initial: ReportFormState = { errors: {} };
@@ -18,7 +18,6 @@ const initial: ReportFormState = { errors: {} };
 // Where each error message should send the resident.
 const TARGET: Record<FormField, string> = {
   category: "f-category",
-  barangayId: "barangayId",
   pin: "f-pin",
   photo: "f-photo",
   location: "f-photo",
@@ -44,7 +43,7 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
   const clear = (field: FormField) => setCleared({ answer: state, fields: [...fixed, field] });
   const errors = Object.fromEntries(Object.entries(state.errors).filter(([field]) => !fixed.includes(field as FormField))) as ReportFormState["errors"];
   // List the messages in the order the fields appear on the page.
-  const ORDER: FormField[] = ["category", "barangayId", "pin", "photo", "location", "note", "form"];
+  const ORDER: FormField[] = ["category", "pin", "photo", "location", "note", "form"];
   const errorList = (Object.entries(errors) as [FormField, NonNullable<ReportFormState["errors"][FormField]>][]).sort(
     ([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b),
   );
@@ -57,6 +56,26 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
   };
   const parsed = ReportCategory.safeParse(category);
   const chosenBarangay = barangays.find((barangay) => barangay.id === barangayId);
+
+  // The barangay the pin is in, kept with its pin so an answer for an older pin is never shown.
+  const [located, setLocated] = useState<{ pin: Pin; id: string | null } | null>(null);
+  useEffect(() => {
+    if (!pin) return;
+    let stale = false;
+    findBarangay(pin.lat, pin.lng).then(
+      (id) => {
+        if (!stale) setLocated({ pin, id });
+      },
+      // Only a preview: with no signal the line stays hidden and sending still works it out.
+      (error: unknown) => console.warn("Could not look up the barangay", error),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [pin]);
+  const answer = located && located.pin === pin ? located : null;
+  const pinBarangay = barangays.find((barangay) => barangay.id === answer?.id);
+  const goesToBarangay = parsed.success && defaultResponder(parsed.data) === "barangay";
 
   // After a failed send, bring the summary into view and move focus to it for screen readers.
   useEffect(() => {
@@ -140,19 +159,10 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
         </legend>
         <div>
           <label htmlFor="barangayId" className="label">
-            {t("report.barangay")} <span className="font-normal text-soft">({t("report.required")})</span>
+            {t("report.barangay")}
           </label>
-          <select
-            id="barangayId"
-            name="barangayId"
-            value={barangayId}
-            onChange={(event) => {
-              setBarangayId(event.target.value);
-              clear("barangayId");
-            }}
-            className="field"
-            aria-invalid={Boolean(errors.barangayId)}
-          >
+          {/* No name: this only helps place the pin. The pin decides who gets the report. */}
+          <select id="barangayId" value={barangayId} onChange={(event) => setBarangayId(event.target.value)} className="field">
             <option value="" disabled>
               {t("report.barangay.choose")}
             </option>
@@ -162,7 +172,6 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
               </option>
             ))}
           </select>
-          {errors.barangayId ? <p className="error-text">{t(errors.barangayId)}</p> : null}
         </div>
 
         <div id="f-pin" tabIndex={-1} className="grid gap-3">
@@ -192,6 +201,14 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
             }}
             invalid={Boolean(errors.pin)}
           />
+          {/* Always in the page, so screen readers hear the line when it changes. */}
+          <p aria-live="polite" className="font-bold">
+            {pinBarangay
+              ? t(goesToBarangay ? "report.pin.goesTo" : "report.pin.in", { name: pinBarangay.name })
+              : answer && answer.id === null
+                ? t("error.outsideCity")
+                : null}
+          </p>
         </div>
         <input type="hidden" name="lat" value={pin?.lat ?? ""} />
         <input type="hidden" name="lng" value={pin?.lng ?? ""} />

@@ -2,6 +2,12 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Mon, Dec 7 (barangay from the pin)
+
+- **Built:** all 180 barangays with boundaries (PSGC 3Q 2026). The pin decides which barangay gets a report; the form names it, and the dropdown only helps place the pin. Second demo login for Bakhaw.
+- **Decided:** electrical and water still go to the utilities. The "pin far from the barangay centre" warning is retired. Only two barangays have logins.
+- **Open:** pushed to `main` before the migration was applied. Filing fails on the live site until Alexander applies it.
+
 ## Mon, Dec 7 (logo)
 
 - **Built:** new logo and favicon (a clock inside the map pin, black and white), with files and rules in `design/logo/`.

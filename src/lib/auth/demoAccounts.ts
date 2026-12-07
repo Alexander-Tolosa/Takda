@@ -8,6 +8,7 @@ export const DEMO_PASSWORD = "takda-demo";
 
 export const DEMO_ACCOUNTS: readonly { email: string; name: string; responder: Responder }[] = [
   { email: "barangay@takda.test", name: "Barangay Calumpang", responder: "barangay" },
+  { email: "barangay2@takda.test", name: "Barangay Bakhaw", responder: "barangay" },
   { email: "city@takda.test", name: "City office", responder: "city_office" },
   { email: "electric@takda.test", name: "Electric utility", responder: "electric_utility" },
   { email: "water@takda.test", name: "Water utility", responder: "water_utility" },

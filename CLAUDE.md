@@ -29,7 +29,7 @@ Package manager: npm. Node 22 or newer (CI uses 24).
 
 ## Commands
 - npm run dev: dev server at localhost:3000. Needs .env.local (copy .env.example) pointing at a Supabase project; without it the pages that read data fail. Restart it after pulling large changes, or it can serve a mix of old and new modules.
-- npm run seed: sample barangays, the photo bucket, the four demo staff logins and sample reports. Reads .env.local and only runs on a database with no reports.
+- npm run seed: the photo bucket, the demo staff logins and sample reports. Reads .env.local and only runs on a database with no reports.
 - npm run build: production build (must pass before merging)
 - npm run lint: ESLint
 - npm run typecheck: tsc --noEmit
@@ -45,7 +45,7 @@ Package manager: npm. Node 22 or newer (CI uses 24).
 The screens run on Supabase. There is no demo store.
 
 - src/lib/supabase/server.ts makes three clients: public (anonymous reads of the public views and barangays), session (the signed-in staff member) and admin (service role: filing, photo upload, /me, "Still broken", seeding).
-- Filing: ReportForm, then the submitReport action, then uploadPhoto, then fileReport (insert). Database triggers apply the spam limit, link duplicates, set the responder and log the event.
+- Filing: ReportForm, then the submitReport action, then uploadPhoto, then fileReport (insert). Database triggers set the barangay from the pin (barangay_at), apply the spam limit, link duplicates, set the responder and log the event.
 - Staff sign in with Supabase Auth and need a row in profiles. src/proxy.ts refreshes the session on /staff pages. Staff changes go through the database functions acknowledge_report, close_report and refer_report. Their actions share act() in src/app/(staff)/staff/act.ts, which redirects with a short flash code mapped to a dictionary key.
 - Residents have no sign-in. An httpOnly cookie holds a device id and only its salted hash is stored. /me lists the reports filed from that phone.
 - "Still broken": a phone that filed or confirmed a Fixed report can add to a public count. It never changes status or the clock.
@@ -72,7 +72,7 @@ The screens run on Supabase. There is no demo store.
 11. Stats are by category only. Never show response times by responder, office or company.
 12. Takda is not an emergency line. Electrical reports show a warning to stay away from the wire and call the utility.
 13. Resident photos are taken live with a camera and never chosen from files or the gallery. The in-app camera opens first; if it cannot start, the phone's camera app opens through a capture input, which also captures directly. A device with no usable camera cannot file a report, and the form says so. Staff closing a report may still pick a file (open question for Theodore). A live capture cannot stop someone photographing a screen, so rules 14 and 15 stay as extra warnings.
-14. Filing a report requires the phone's location, taken when the photo is taken and accurate to 1 km or better, so the office never has to search for the problem. The server refuses a report without it. The pin is placed at that location unless the resident already placed one. Distance checks warn staff and never block: pin over 500 m from the barangay centre, or photo taken over 150 m from the pin. Store the flag and the distance, never the phone's position.
+14. Filing a report requires the phone's location, taken when the photo is taken and accurate to 1 km or better, so the office never has to search for the problem. The server refuses a report without it. The pin is placed at that location unless the resident already placed one. The pin decides the barangay; a pin outside every barangay (and more than 100 m from one) is refused. The distance check warns staff and never blocks: photo taken over 150 m from the pin. (Older reports may also carry a flag for a pin far from the barangay centre.) Store the flag and the distance, never the phone's position.
 15. Reused-photo detection (planned, not built) flags and never blocks. Do not add an AI detector for fake images.
 
 ## AI rules

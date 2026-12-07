@@ -26,6 +26,12 @@ export async function listBarangays(): Promise<Barangay[]> {
   return z.array(Barangay).parse(check(result, "the barangays") ?? []);
 }
 
+// Which barangay a pin is in, by the same database rule that files the report. Null outside the city.
+export async function barangayAt({ lat, lng }: { lat: number; lng: number }): Promise<string | null> {
+  const result = await createPublicClient().rpc("barangay_at", { p_lat: lat, p_lng: lng });
+  return z.uuid().nullable().parse(check(result, "the barangay at this pin"));
+}
+
 export async function listBoard({ barangayId, status }: { barangayId?: string; status?: ReportStatus } = {}): Promise<BoardReport[]> {
   let query = createPublicClient().from("public_board").select("*");
   if (barangayId) query = query.eq("barangay_id", barangayId);
