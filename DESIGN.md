@@ -76,6 +76,10 @@ The header is a frosted sheet that lifts into a floating bar over the first scro
 
 The proof section is a small 3D street drawn with three.js (`ProofRoad.tsx`, `proofScene3d.ts`): scrolling fills a pothole with fresh asphalt, in step with the example clock (`proofTimeline.ts` shares its 22% and 70% stops). Shapes and textures are built in code from the colour tokens. three.js loads only near the section. A still poster of the finished repair (`public/landing/proof-poster.webp`) shows first, and stays under reduced motion, without WebGL, or on short screens.
 
+## About page
+
+`/about` is a page to read, deliberately calmer than the landing page: one column on white, the English headline beside a grey panel of equal height holding the mark and *takdang oras* set like a dictionary entry, small drawings of why reports go quiet, then one report's life along a single line. No city map, no giant type; the line filling with the scroll is its only motion. Styles: `src/app/styles/about.css`.
+
 ## Do not
 
 - Black title bands, boxed digits, notched tags (the earlier "Meter" look).

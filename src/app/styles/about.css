@@ -1,0 +1,381 @@
+/* FEATURE: public-board | OWNER: Deghne
+   The story page at /about. A page to read, deliberately calmer than the landing page: one column on
+   white, no city map, modest type, and a single piece of motion (the line through the three steps).
+   Same tokens as the board: colour only means status. */
+
+.story {
+  display: grid;
+  gap: clamp(3rem, 7vw, 4.5rem);
+  max-width: 60rem;
+  margin-inline: auto;
+  padding-block: 1rem 2rem;
+}
+.story > * {
+  min-width: 0;
+}
+.story-section {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  border-top: 1px solid var(--color-line);
+  padding-top: 1.5rem;
+}
+.story-h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.story-lede {
+  max-width: 36rem;
+  font-size: 1.0625rem;
+  color: var(--color-soft);
+}
+
+/* The opening: what it does, beside what the name means. */
+.story-open {
+  display: grid;
+  gap: 2rem;
+}
+.story-intro {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+}
+.story-intro h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.story-intro h1 span {
+  color: var(--color-soft);
+}
+.story-name {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  border-radius: var(--radius-housing);
+  background: var(--color-tint);
+  padding: 1.5rem;
+}
+.story-name dt {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.story-name dd {
+  margin-top: 0.25rem;
+  color: var(--color-soft);
+}
+@media (min-width: 48rem) {
+  .story-open {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 3rem;
+  }
+}
+
+/* Why reports go quiet: three columns, each with a small drawing of what is missing. */
+.story-problems {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1rem;
+}
+.story-problems li {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+}
+.story-problems li > :first-child {
+  height: 5rem;
+  margin-bottom: 0.5rem;
+}
+.story-problems h3,
+.story-features h3,
+.story-trust h3 {
+  font-size: 1.1875rem;
+}
+.story-problems li p:last-child,
+.story-features p,
+.story-trust li p {
+  color: var(--color-soft);
+}
+.story-problems .story-noclock {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--color-soft) 60%, var(--color-surface));
+}
+.story-noclock small {
+  margin-inline-end: 0.5rem;
+  font-size: 1rem;
+}
+.story-noproof {
+  display: grid;
+  place-items: center;
+  width: 8rem;
+  border: 2px dashed color-mix(in srgb, var(--color-soft) 45%, transparent);
+  border-radius: var(--radius-field);
+  color: var(--color-soft);
+}
+.story-noproof svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.story-repeats {
+  position: relative;
+  width: 8rem;
+  container-type: size;
+}
+.story-repeats span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.875rem;
+  height: 0.875rem;
+  translate: -50% -50%;
+  transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqh));
+  border-radius: 50%;
+  background: var(--color-received);
+}
+@media (min-width: 48rem) {
+  .story-problems {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* The one sentence the whole product is. */
+.story-turn {
+  max-width: 24ch;
+  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* One report's life, along one line. */
+.story-line {
+  position: relative;
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 1rem;
+}
+.story-line::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  bottom: 1rem;
+  left: calc(1rem - 1px);
+  width: 2px;
+  background: var(--color-line);
+  transform-origin: top;
+}
+.story-line > li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem 1.25rem;
+}
+.story-stop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
+  color: var(--color-on-strong);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.story-step {
+  display: grid;
+  justify-items: start;
+  gap: 0.375rem;
+}
+.story-step h3 {
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+.story-step p {
+  max-width: 30rem;
+  color: var(--color-soft);
+}
+.story-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.story-statuses li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.story-scene {
+  grid-column: 2;
+  width: 100%;
+  max-width: 18rem;
+}
+.story-scene figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-soft);
+}
+.story-pindrop,
+.story-running,
+.story-proof > div {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-field);
+}
+.story-pindrop {
+  display: grid;
+  place-items: center;
+  height: 6rem;
+  background: var(--color-surface) url("/landing/streets.svg") center / 320%;
+}
+.story-pindrop span {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-received);
+}
+.story-running {
+  --reg-size: 2rem;
+  padding: 1rem;
+}
+.story-proof > div {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: clip;
+}
+.story-proof img {
+  object-fit: cover;
+}
+.story-check {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-fixed);
+  color: var(--color-on-strong);
+}
+@media (min-width: 48rem) {
+  .story-line > li {
+    grid-template-columns: 2rem minmax(0, 1fr) 18rem;
+  }
+  .story-scene {
+    grid-column: 3;
+  }
+}
+
+/* What it does, the promises, who it is for, questions. */
+.story-features {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  margin-top: 1rem;
+}
+.story-features li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 0.25rem 0.875rem;
+}
+.story-features svg {
+  grid-row: span 2;
+  margin-top: 0.125rem;
+}
+.story-trust li {
+  display: grid;
+  gap: 0.125rem;
+  padding-block: 0.75rem;
+}
+.story-doors {
+  display: grid;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+.story-doors a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 0.25rem 1rem;
+  height: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-housing);
+  padding: 1.25rem;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.story-doors h3 {
+  font-size: 1.1875rem;
+}
+.story-doors span {
+  grid-column: 1;
+  color: var(--color-soft);
+}
+.story-doors svg {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+}
+.story-doors a:hover {
+  background: var(--color-tint);
+}
+@media (min-width: 48rem) {
+  .story-features,
+  .story-doors {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.story-faq details {
+  border-bottom: 1px solid var(--color-line);
+}
+.story-faq summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  font-weight: 700;
+}
+.story-faq details p {
+  max-width: 40rem;
+  padding-bottom: 1rem;
+  color: var(--color-soft);
+}
+.story-end {
+  justify-items: start;
+}
+
+/* The one piece of motion: the line fills in as the report moves along it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .story-line {
+      view-timeline: --story-line block;
+    }
+    .story-line::after {
+      content: "";
+      position: absolute;
+      top: 1rem;
+      bottom: 1rem;
+      left: calc(1rem - 1px);
+      width: 2px;
+      background: var(--color-ink);
+      transform-origin: top;
+      animation: lp-draw-down linear both;
+      animation-timeline: --story-line;
+      animation-range: entry 30% exit 20%;
+    }
+  }
+}
