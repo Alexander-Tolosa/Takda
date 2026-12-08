@@ -8,7 +8,7 @@ A public response clock for civic reports in Iloilo City.
 
 [Live app](https://takda.vercel.app) · [Demo logins](#demo-logins) · [Setup](#getting-started)
 
-Team Lrak 5.2 · Code 99: CSS Hackathon 2027 · Track 2: Smart Cities and Civic Tech
+Team Lrak 5.2 · Code 99: CSS Hackathon 2026 · Track 2: Smart Cities and Civic Tech
 
 </div>
 
