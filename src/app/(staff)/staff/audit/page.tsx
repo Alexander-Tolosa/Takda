@@ -1,10 +1,14 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
+import type { Metadata } from "next";
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth/staff";
 import { activity } from "@/lib/data/staffReports";
 import { getT } from "@/lib/i18n/server";
 import { AUDIT_KINDS, filterAudit, parseAuditFilters } from "@/lib/rules/auditFilter";
 import { ReportCategory } from "@/lib/schemas/report";
+import { dictionary } from "@/lib/i18n/dictionary";
+
+export const metadata: Metadata = { title: dictionary["audit.title"] };
 
 const SHOWN = 100;
 

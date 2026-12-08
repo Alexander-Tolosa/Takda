@@ -1,4 +1,5 @@
 // FEATURE: resident-dashboard | OWNER: Nizon | STATUS: built
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PlusCircle } from "lucide-react";
 import { ReadoutStrip } from "@/components/ReadoutStrip";
@@ -6,6 +7,9 @@ import { ReportRow } from "@/components/ReportRow";
 import { listByDevice } from "@/lib/data/residentReports";
 import { existingDeviceHash } from "@/lib/reports/device";
 import { getT } from "@/lib/i18n/server";
+import { dictionary } from "@/lib/i18n/dictionary";
+
+export const metadata: Metadata = { title: dictionary["me.title"] };
 
 // The resident's own page. There is no sign-in: it lists reports filed from this phone by its
 // scrambled device code, so Takda keeps no name, number or account (CLAUDE.md rule 5).

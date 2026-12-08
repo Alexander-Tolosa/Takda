@@ -5,6 +5,7 @@
 @import "./styles/report.css" layer(components);
 @import "./styles/staff.css" layer(components);
 @import "./styles/landing.css" layer(components);
+@import "./styles/about.css" layer(components);
 
 /* Design tokens. Colours, fonts and spacing come from here, never from a component.
    Black and white map product: white floating panels over the map, black text and buttons, and

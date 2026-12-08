@@ -1,10 +1,14 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
+import type { Metadata } from "next";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { WeeklyChart } from "@/components/WeeklyChart";
 import { requireStaff } from "@/lib/auth/staff";
 import { officeCategoryStats, officeWeekly } from "@/lib/data/officeStats";
 import { getT } from "@/lib/i18n/server";
 import { describeDays } from "@/lib/rules/stats";
+import { dictionary } from "@/lib/i18n/dictionary";
+
+export const metadata: Metadata = { title: dictionary["analytics.title"] };
 
 // The office's own numbers, all calculated in SQL. Categories and weeks only: never a comparison
 // with another office, barangay or company (CLAUDE.md rule 11).

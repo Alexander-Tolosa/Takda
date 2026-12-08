@@ -2,6 +2,17 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Tue, Dec 8 (About page)
+
+- **Built:** /about rebuilt as a calm reading page around the meaning of the name, with the same facts.
+- **Decided:** the landing page is the cinematic one; About stays quiet.
+- **Decided:** a redesign after the Dec 7 freeze, in Nizon's and Deghne's areas. Needs their and Theodore's OK before merging.
+
+## Tue, Dec 8 (UI fixes)
+
+- **Built:** landing text no longer fades during scroll; every page has its own tab title; the empty weekly chart says so.
+- **Broke:** About told residents to sign in (they have no accounts), and the public not-found page spoke of offices. Both fixed.
+
 ## Tue, Dec 8 (landing header and scroll)
 
 - **Built:** a frosted header that floats on scroll and takes over the longest wait once its big clock scrolls by; one grey map ground between scenes; a quieter city name; pinned scenes about a quarter shorter.

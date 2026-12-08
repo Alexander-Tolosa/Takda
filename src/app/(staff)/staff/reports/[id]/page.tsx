@@ -1,4 +1,5 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Eye } from "lucide-react";
@@ -19,6 +20,9 @@ import { PHOTO_NEAR_PIN_METERS } from "@/lib/rules/geo";
 import { acknowledgeReport } from "../../actions";
 import { flashMessage } from "../../act";
 import { CloseForm } from "./CloseForm";
+import { dictionary } from "@/lib/i18n/dictionary";
+
+export const metadata: Metadata = { title: dictionary["detail.pageTitle"] };
 
 export default async function StaffReportPage({
   params,

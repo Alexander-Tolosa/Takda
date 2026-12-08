@@ -1,10 +1,14 @@
 // FEATURE: report-filing | OWNER: Nizon | STATUS: built
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CircleCheck, Link2 } from "lucide-react";
 import { LiveClock } from "@/components/LiveClock";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { getReport } from "@/lib/data/publicReports";
 import { getT } from "@/lib/i18n/server";
+import { dictionary } from "@/lib/i18n/dictionary";
+
+export const metadata: Metadata = { title: dictionary["done.title"] };
 
 // The signature moment: the clock has started. The new report's register is live and rolling.
 export default async function ReportDonePage({ searchParams }: { searchParams: Promise<{ id?: string; merged?: string }> }) {
