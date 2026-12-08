@@ -294,6 +294,17 @@ npm run seed
 
 > Tell Alexander before you run `db push` against production. The files in `supabase/drafts/` are notes and are never applied.
 
+### Add staff accounts
+
+There is no public sign-up. A city office account adds barangay staff on the **Add staff** page (`/staff/accounts`): type the barangay, enter their email and a temporary password. The demo logins can open the page but cannot create accounts, because their password is public.
+
+Make the first real city office account by hand. In the Supabase dashboard, add a user with a private password (auto-confirm), then run this in the SQL Editor:
+
+```sql
+insert into public.profiles (id, responder)
+select id, 'city_office' from auth.users where email = '<that email>';
+```
+
 ### Available scripts
 
 | Command | What it does |

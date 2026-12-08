@@ -2,6 +2,11 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Tue, Dec 8 (staff accounts)
+
+- **Built:** the city office can add barangay staff at /staff/accounts, picking the barangay by typing.
+- **Decided:** no public sign-up, and the demo logins cannot create accounts. Theodore approved it after the freeze.
+
 ## Tue, Dec 8 (About page)
 
 - **Built:** /about rebuilt as a calm reading page around the meaning of the name, with the same facts.

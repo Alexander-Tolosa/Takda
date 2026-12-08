@@ -23,7 +23,7 @@ export function DashboardShell({ staff, needsAction, t, children }: { staff: Sta
           <LogoMark />
           <span className="text-xl font-bold">{t("brand.name")}</span>
         </Link>
-        <DashboardNav layout="side" needsAction={needsAction} />
+        <DashboardNav layout="side" needsAction={needsAction} canSeeAccounts={staff.responder === "city_office"} />
 
         <div className="mt-auto space-y-3">
           {/* The one number to act on, always in view. */}
@@ -66,7 +66,7 @@ export function DashboardShell({ staff, needsAction, t, children }: { staff: Sta
             </div>
           </div>
           <div className="border-t border-line px-4 py-1">
-            <DashboardNav layout="strip" needsAction={needsAction} />
+            <DashboardNav layout="strip" needsAction={needsAction} canSeeAccounts={staff.responder === "city_office"} />
           </div>
         </header>
 

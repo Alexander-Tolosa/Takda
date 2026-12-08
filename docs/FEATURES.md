@@ -123,6 +123,7 @@ A resident sees the reports filed from this phone, found by the scrambled device
 - One sign-in for residents and offices at `/signin`: [page](../src/app/%28auth%29/signin/page.tsx), [form](../src/components/LoginForm.tsx). Demo accounts sign in with one tap. `/staff/login` redirects there: [old address](../src/app/%28staff%29/staff/login/page.tsx).
 - Clients: [server](../src/lib/supabase/server.ts), [browser](../src/lib/supabase/browser.ts). Session refresh: [proxy](../src/proxy.ts). Account lookup and sign-in: [staff auth](../src/lib/auth/staff.ts), [demo accounts](../src/lib/auth/demoAccounts.ts).
 - A login can act only if it has a row in the `profiles` table.
+- The city office adds barangay staff at `/staff/accounts`, picking the barangay by typing: [page](../src/app/%28staff%29/staff/accounts/page.tsx), [form](../src/app/%28staff%29/staff/accounts/AccountForm.tsx), [action](../src/app/%28staff%29/staff/accounts/actions.ts), [input rules](../src/lib/schemas/staffAccount.ts), [who may create](../src/lib/rules/staffAccounts.ts) with [tests](../src/lib/rules/staffAccounts.test.ts). The demo logins can open the page but cannot create.
 
 ## Staff dashboard `staff-dashboard`
 

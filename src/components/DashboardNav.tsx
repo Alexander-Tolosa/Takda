@@ -2,7 +2,7 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartColumn, ClipboardList, Globe, LayoutDashboard, Map, ScrollText, type LucideIcon } from "lucide-react";
+import { ChartColumn, ClipboardList, Globe, LayoutDashboard, Map, ScrollText, UserPlus, type LucideIcon } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 
@@ -22,16 +22,22 @@ const GROUPS: { label: DictionaryKey; items: Item[] }[] = [
   { label: "dash.group.insights", items: [{ href: "/staff/analytics", label: "dash.analytics", icon: ChartColumn, match: (p) => p.startsWith("/staff/analytics") }] },
   { label: "dash.group.records", items: [{ href: "/staff/audit", label: "dash.audit", icon: ScrollText, match: (p) => p.startsWith("/staff/audit") || p.startsWith("/staff/activity") }] },
 ];
-const PUBLIC: Item = { href: "/board", label: "dash.public", icon: Globe, match: () => false };
+// City office only.
+const ADMIN: (typeof GROUPS)[number] = {
+  label: "dash.group.admin",
+  items: [{ href: "/staff/accounts", label: "accounts.title", icon: UserPlus, match: (p) => p.startsWith("/staff/accounts") }],
+};
+const PUBLIC: Item ={ href: "/board", label: "dash.public", icon: Globe, match: () => false };
 
 const itemClass = (current: boolean) =>
   `flex min-h-11 items-center gap-3 rounded-control px-3 text-[0.9375rem] font-semibold no-underline ${current ? "bg-ink text-surface" : "text-ink hover:bg-tint"}`;
 
 // "side" is the sidebar on wide screens; "strip" is the single row under the logo on phones.
 // The badge says how many reports wait for this office, and only that: one number to act on.
-export function DashboardNav({ layout, needsAction = 0 }: { layout: "side" | "strip"; needsAction?: number }) {
+export function DashboardNav({ layout, needsAction = 0, canSeeAccounts = false }: { layout: "side" | "strip"; needsAction?: number; canSeeAccounts?: boolean }) {
   const t = useT();
   const path = usePathname();
+  const groups = canSeeAccounts ? [...GROUPS, ADMIN] : GROUPS;
 
   const link = ({ href, label, icon: Icon, match, badge }: Item, withIcon: boolean) => (
     <li key={href}>
@@ -50,14 +56,14 @@ export function DashboardNav({ layout, needsAction = 0 }: { layout: "side" | "st
   if (layout === "strip") {
     return (
       <nav aria-label={t("nav.main")}>
-        <ul className="flex flex-wrap items-center gap-1">{[...GROUPS.flatMap((group) => group.items), PUBLIC].map((item) => link(item, false))}</ul>
+        <ul className="flex flex-wrap items-center gap-1">{[...groups.flatMap((group) => group.items), PUBLIC].map((item) => link(item, false))}</ul>
       </nav>
     );
   }
 
   return (
     <nav aria-label={t("nav.main")} className="space-y-5">
-      {GROUPS.map((group) => (
+      {groups.map((group) => (
         <div key={group.label}>
           <p className="mb-1 px-3 text-xs font-bold text-soft">{t(group.label)}</p>
           <ul className="space-y-1">{group.items.map((item) => link(item, true))}</ul>
