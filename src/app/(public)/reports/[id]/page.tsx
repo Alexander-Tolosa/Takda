@@ -1,4 +1,5 @@
 // FEATURE: report-detail | OWNER: Nizon | STATUS: built
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, MapPin, Users } from "lucide-react";
@@ -14,6 +15,9 @@ import { countStillBroken, flagState } from "@/lib/data/fixFlags";
 import { getEvents, getReport } from "@/lib/data/publicReports";
 import { existingDeviceHash } from "@/lib/reports/device";
 import { getT } from "@/lib/i18n/server";
+import { dictionary } from "@/lib/i18n/dictionary";
+
+export const metadata: Metadata = { title: dictionary["detail.pageTitle"] };
 
 export default async function ReportDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ checked?: string }> }) {
   const { id } = await params;

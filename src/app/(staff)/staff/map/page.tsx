@@ -1,4 +1,5 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
+import type { Metadata } from "next";
 import { ReportFilterForm } from "@/components/ReportFilterForm";
 import { ReportMap } from "@/components/ReportMap";
 import { requireStaff } from "@/lib/auth/staff";
@@ -6,6 +7,9 @@ import { listBarangays } from "@/lib/data/publicReports";
 import { listHeld } from "@/lib/data/staffReports";
 import { getT } from "@/lib/i18n/server";
 import { filterReports, parseReportFilters } from "@/lib/rules/reportFilter";
+import { dictionary } from "@/lib/i18n/dictionary";
+
+export const metadata: Metadata = { title: dictionary["map.title"] };
 
 // Where the reports are, for planning a round. Fixed reports stay off unless asked for, so the map
 // shows work still to do.

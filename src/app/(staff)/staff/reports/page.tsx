@@ -1,4 +1,5 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Download, Eye } from "lucide-react";
 import { ReferForm } from "@/components/ReferForm";
@@ -9,11 +10,13 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { requireStaff } from "@/lib/auth/staff";
 import { listBarangays } from "@/lib/data/publicReports";
 import { listHeld, listReferredIn } from "@/lib/data/staffReports";
-import type { DictionaryKey } from "@/lib/i18n/dictionary";
+import { dictionary, type DictionaryKey } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
 import { filterReports, parseReportFilters } from "@/lib/rules/reportFilter";
 import { flashMessage } from "../act";
 import { acknowledgeReport } from "../actions";
+
+export const metadata: Metadata = { title: dictionary["reports.title"] };
 
 type Tab = "todo" | "referred" | "done";
 

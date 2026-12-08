@@ -1,4 +1,5 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Download, Eye, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { CategoryBars } from "@/components/CategoryBars";
@@ -12,6 +13,9 @@ import { activity, listHeld, officeSummary } from "@/lib/data/staffReports";
 import { getT, type T } from "@/lib/i18n/server";
 import { flashMessage } from "./act";
 import { acknowledgeReport } from "./actions";
+import { dictionary } from "@/lib/i18n/dictionary";
+
+export const metadata: Metadata = { title: dictionary["overview.title"] };
 
 // Compares this calendar week with the last one, in words as well as a symbol, and never in red:
 // a bigger number is not "bad". It is this office's own figure, never set against another office

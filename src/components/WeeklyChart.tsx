@@ -11,6 +11,8 @@ const BAR = 18;
 // Filed and closed reports for the last weeks, as columns. The numbers sit on the bars and the same
 // data is in a table for screen readers, so colour is never the only way to read it.
 export function WeeklyChart({ weeks, t }: { weeks: OfficeWeek[]; t: T }) {
+  // Bare gridlines read as a chart that failed to load.
+  if (weeks.every((week) => week.filed === 0 && week.closed === 0)) return <p className="text-soft">{t("analytics.weekly.empty")}</p>;
   const busiest = Math.max(1, ...weeks.flatMap((week) => [week.filed, week.closed]));
   const plot = H - TOP - BOTTOM;
   const slot = W / Math.max(1, weeks.length);

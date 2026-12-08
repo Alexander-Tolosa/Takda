@@ -1,9 +1,13 @@
 // FEATURE: stats | OWNER: Nizon | STATUS: built
+import type { Metadata } from "next";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { Readout } from "@/components/Readout";
 import { categoryStats } from "@/lib/data/stats";
 import { getT } from "@/lib/i18n/server";
 import { describeDays } from "@/lib/rules/stats";
+import { dictionary } from "@/lib/i18n/dictionary";
+
+export const metadata: Metadata = { title: dictionary["stats.title"] };
 
 // Neutral by design (CLAUDE.md rule 11): categories only, a fixed order, one reading per row.
 // Never sorted by "worst", never by barangay, office or company, and no bars that set rows against each other.

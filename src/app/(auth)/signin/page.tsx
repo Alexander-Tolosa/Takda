@@ -1,7 +1,11 @@
 // FEATURE: staff-login | OWNER: Alexander | STATUS: built
+import type { Metadata } from "next";
 import { LoginForm } from "@/components/LoginForm";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/lib/auth/demoAccounts";
 import { getT } from "@/lib/i18n/server";
+import { dictionary } from "@/lib/i18n/dictionary";
+
+export const metadata: Metadata = { title: dictionary["signin.title"] };
 
 // One door for the offices. Residents do not sign in: they file anonymously.
 export default async function SignInPage() {
