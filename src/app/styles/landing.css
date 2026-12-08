@@ -1177,15 +1177,19 @@ html:has(.landing) {
         animation-name: lp-draw-across;
       }
     }
-    /* Each office lights up as the line reaches it. */
-    .lp-relay li {
+    /* Each office rises, and its dot fills, as the line reaches it. */
+    .lp-relay li,
+    .lp-relay li::before {
       animation: lp-hand-over linear both;
       animation-timeline: --lp-relay;
     }
-    .lp-relay li:nth-child(1) { animation-range: entry 20% entry 50%; }
-    .lp-relay li:nth-child(2) { animation-range: entry 50% entry 90%; }
-    .lp-relay li:nth-child(3) { animation-range: entry 90% cover 27%; }
-    .lp-relay li:nth-child(4) { animation-range: cover 24% cover 36%; }
+    .lp-relay li::before {
+      animation-name: lp-dot-fill;
+    }
+    .lp-relay li:nth-child(1), .lp-relay li:nth-child(1)::before { animation-range: entry 20% entry 50%; }
+    .lp-relay li:nth-child(2), .lp-relay li:nth-child(2)::before { animation-range: entry 50% entry 90%; }
+    .lp-relay li:nth-child(3), .lp-relay li:nth-child(3)::before { animation-range: entry 90% cover 27%; }
+    .lp-relay li:nth-child(4), .lp-relay li:nth-child(4)::before { animation-range: cover 24% cover 36%; }
 
     /* The city pulls back behind the closing call. */
     .lp-close {
@@ -1260,7 +1264,11 @@ html:has(.landing) {
   }
 }
 @keyframes lp-hand-over {
-  from { opacity: 0.35; translate: 0 0.75rem; }
+  from { translate: 0 0.75rem; }
+}
+@keyframes lp-dot-fill {
+  from { background: var(--color-tint); }
+  to { background: var(--color-ink); }
 }
 @keyframes lp-travel {
   from { translate: 0 4rem; }
@@ -1304,8 +1312,8 @@ html:has(.landing) {
   to { scale: 1.5; }
 }
 @keyframes lp-second-beat {
-  0%, 35% { opacity: 0; translate: 0 1rem; }
-  60%, 100% { opacity: 1; translate: 0 0; }
+  0%, 20% { translate: 0 1rem; }
+  45%, 100% { translate: 0 0; }
 }
 /* The proof timeline: the clock climbs to 70% while the 3D street is patched (proofTimeline.ts uses
    the same stops), and from 70% on nothing moves. */
@@ -1332,12 +1340,12 @@ html:has(.landing) {
   74%, 100% { opacity: 1; scale: 1; }
 }
 @keyframes lp-step-two {
-  0%, 21% { opacity: 0; }
-  23%, 100% { opacity: 1; }
+  0%, 21.9% { opacity: 0; }
+  22%, 100% { opacity: 1; }
 }
 @keyframes lp-step-three {
-  0%, 69% { opacity: 0; }
-  73%, 100% { opacity: 1; }
+  0%, 69.9% { opacity: 0; }
+  70%, 100% { opacity: 1; }
 }
 @keyframes lp-join {
   0%, 18% { transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqh)); opacity: 1; }
@@ -1349,6 +1357,7 @@ html:has(.landing) {
   72%, 100% { scale: 1.2; }
 }
 @keyframes lp-merged {
-  0%, 64% { opacity: 0; translate: -50% -20%; }
+  0%, 67.9% { opacity: 0; translate: -50% -20%; }
+  68% { opacity: 1; translate: -50% -20%; }
   76%, 100% { opacity: 1; translate: -50% -50%; }
 }
