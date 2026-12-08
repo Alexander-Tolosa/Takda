@@ -1,26 +1,29 @@
 // FEATURE: public-board | OWNER: Deghne | STATUS: built
-import Image from "next/image";
+import { Check } from "lucide-react";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import type { T } from "@/lib/i18n/server";
 import { ReportStatus } from "@/lib/schemas/report";
+import { ProofRoad } from "./ProofRoad";
 
-// The peak of the page. As the visitor scrolls, an example clock climbs; the "after" photo drops
-// on top of the "before" one like a print, and from there the clock no longer moves. All of it is CSS (landing.css),
-// and without scroll animation the scene rests on its finished state.
+// The peak of the page. As the visitor scrolls, an example clock climbs while a 3D street (ProofRoad)
+// shows a pothole being patched; at Fixed the clock stops and nothing moves again. The clock, steps and
+// labels are CSS (landing.css); both rest on the finished state without scroll animation.
 export function ProofScene({ t }: { t: T }) {
   return (
     <section className="lp-scene lp-proof" aria-labelledby="lp-proof-title">
       <div className="lp-stage">
         <div className="lp-pictures">
-          <div className="lp-prints">
-            <figure className="lp-photo lp-before">
-              <Image src="/landing/proof-before.jpg" alt={t("home.proof.beforeAlt")} fill sizes="(min-width: 64rem) 45vw, 80vw" />
-              <figcaption className="lp-picture-label">{t("home.proof.before")}</figcaption>
-            </figure>
-            <figure className="lp-photo lp-after">
-              <Image src="/landing/proof-after.jpg" alt={t("home.proof.afterAlt")} fill sizes="(min-width: 64rem) 45vw, 80vw" />
-              <figcaption className="lp-picture-label">{t("home.proof.after")}</figcaption>
-            </figure>
+          <div className="lp-frame">
+            <ProofRoad label={t("home.proof.sceneAlt")} />
+            <span className="lp-road-chip" data-chip="before" aria-hidden="true">
+              {t("home.proof.before")}
+            </span>
+            <span className="lp-road-chip" data-chip="after" aria-hidden="true">
+              {t("home.proof.after")}
+            </span>
+            <span className="lp-road-check" aria-hidden="true">
+              <Check size={28} strokeWidth={3} />
+            </span>
           </div>
         </div>
 

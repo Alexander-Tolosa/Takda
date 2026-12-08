@@ -2,6 +2,12 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Tue, Dec 8 (3D proof scene)
+
+- **Built:** the proof section's blurry 900 px photos are replaced by a three.js street where scrolling patches a pothole, in step with the example clock. A sharp poster shows first and is the fallback.
+- **Built:** "Iloilo City" is lettered on the hero map like a place name (a badge and a headline change were tried and dropped).
+- **Decided:** three.js is a new dependency, after the Dec 7 freeze and a day after Alexander added the photos (PR #30). Needs Theodore's and Alexander's OK before merging.
+
 ## Tue, Dec 8 (flat landing map)
 
 - **Broke:** the tilted 3D map flickered while scrolling and left blank slanted strips on a teammate's machine.

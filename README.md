@@ -449,6 +449,7 @@ Team **Lrak 5.2**
 - Barangay boundaries: Philippine Standard Geographic Code (3Q 2026), from PSA and NAMRIA data, via [faeldon/philippines-json-maps](https://github.com/faeldon/philippines-json-maps) (MIT).
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL).
 - [Leaflet](https://leafletjs.com/), BSD 2-Clause License.
+- [three.js](https://threejs.org/), MIT License. Draws the example street on the landing page; every shape is built in code.
 - [Next.js](https://github.com/vercel/next.js), MIT License.
 - [React](https://github.com/facebook/react), MIT License.
 - [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss), MIT License.

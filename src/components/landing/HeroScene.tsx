@@ -50,7 +50,14 @@ export function HeroScene({ open, t }: { open: BoardReport[]; t: T }) {
         </div>
       </div>
 
+      {/* The city's name lettered on the map like a printed map's place name. Screen readers hear
+          it in the card instead. */}
+      <p className="lp-city-name" aria-hidden="true">
+        {t("landing.city")}
+      </p>
+
       <div className="lp-card lp-hero-copy">
+        <p className="sr-only">{t("landing.badge")}</p>
         <h1 id="lp-title" className="lp-title">
           {t("landing.title.a")} <span>{t("landing.title.b")}</span>
         </h1>
