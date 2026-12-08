@@ -72,6 +72,8 @@ A clock inside the map pin, in ink or white only, never a status colour. Files a
 
 The hero map is alive: the city comes into focus, the open reports land oldest first with a ripple on the street, then the map drifts slowly and each pin pulses on its own beat. The oldest waits carry a running clock with seconds (`live` register size), chosen so labels never overlap (`src/components/landing/labels.ts`). A Pause motion button in the hero card stops the drift and pulses; the clocks keep running. Under reduced motion everything rests.
 
+The header is a frosted sheet that lifts into a floating bar over the first scroll. Once the big clock of the longest wait has passed under it, that wait carries on in the header as a running clock in a white pill, so the same time is never shown large and small at once. It is the one translucent surface; it turns solid where blur is unsupported or reduced transparency is asked for. Below 768 px the header's report button only appears after the hero's has gone. The whole page sits on the map grey, and the proof and duplicate scenes share the same streets.
+
 The proof section is a small 3D street drawn with three.js (`ProofRoad.tsx`, `proofScene3d.ts`): scrolling fills a pothole with fresh asphalt, in step with the example clock (`proofTimeline.ts` shares its 22% and 70% stops). Shapes and textures are built in code from the colour tokens. three.js loads only near the section. A still poster of the finished repair (`public/landing/proof-poster.webp`) shows first, and stays under reduced motion, without WebGL, or on short screens.
 
 ## Do not
