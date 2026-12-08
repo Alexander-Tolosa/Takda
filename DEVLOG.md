@@ -2,6 +2,11 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Tue, Dec 8 (landing header and scroll)
+
+- **Built:** a frosted header that floats on scroll and takes over the longest wait once its big clock scrolls by; one grey map ground between scenes; a quieter city name; pinned scenes about a quarter shorter.
+- **Decided:** visual polish after the Dec 7 freeze, in Deghne's area. Needs Theodore's and Deghne's OK before merging. Check the blur on a school computer.
+
 ## Tue, Dec 8 (3D proof scene)
 
 - **Built:** the proof section's blurry 900 px photos are replaced by a three.js street where scrolling patches a pothole, in step with the example clock. A sharp poster shows first and is the fallback.
