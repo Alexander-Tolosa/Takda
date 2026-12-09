@@ -147,3 +147,8 @@ Taken from the team's planning notes, which do not date them.
 - "Something else" now requires a note: a box under the category tiles, the shared schema, and a database trigger (`20261209000000_other_needs_note.sql`, a trigger rather than a CHECK so older "other" reports can still be acknowledged and closed). Run `npx supabase db push` only after telling Alexander.
 - Decided: road damage that a barangay cannot repair stays with the current rules. Potholes default to the barangay, which refers them to the city office with a public note; the clock never resets. No change to the default responder.
 - Broke: one run of the database tests failed all at once while the build ran beside it, and passed on a re-run. Not tracked down.
+
+## Dec 10
+
+- Reviewed the README against what shipped: camera-only staff photos, photo checks, withdraw and the seed counts. Migrations for reused photo, "something else" note and withdraw are now on production.
+- Tested the live site end to end (file, merge, refer, close, "Still broken", withdraw) and deleted the test data afterwards.
