@@ -11,6 +11,8 @@ import { ReportMap } from "@/components/ReportMap";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { Timeline } from "@/components/Timeline";
 import { StillBroken } from "@/components/StillBroken";
+import { WithdrawReport } from "@/components/WithdrawReport";
+import { withdrawState } from "@/lib/data/withdraw";
 import { countStillBroken, flagState } from "@/lib/data/fixFlags";
 import { getEvents, getReport } from "@/lib/data/publicReports";
 import { existingDeviceHash } from "@/lib/reports/device";
@@ -30,6 +32,9 @@ export default async function ReportDetailPage({ params, searchParams }: { param
   // Only a fixed original can be checked. Everyone sees the count; only a phone that filed or
   // confirmed it gets the button.
   const check = fixed && report.duplicate_of === null ? { count: await countStillBroken(id), state: await flagState(id, await existingDeviceHash()) } : null;
+  // Only the phone that filed or confirmed the report may withdraw it, and the database decides when.
+  const deviceHash = await existingDeviceHash();
+  const withdraw = report.duplicate_of === null ? await withdrawState(id, deviceHash) : "unavailable";
   const confirmed = t(report.confirmations === 1 ? "board.confirm.one" : "board.confirm.other", { n: report.confirmations });
 
   return (
@@ -83,6 +88,8 @@ export default async function ReportDetailPage({ params, searchParams }: { param
           ) : null}
 
           <ProofPhotos report={report} t={t} />
+
+          {withdraw !== "unavailable" ? <WithdrawReport reportId={id} own={withdraw === "withdraw_report"} t={t} /> : null}
 
           {check ? <StillBroken reportId={id} count={check.count} state={check.state} justFlagged={checked === "1"} t={t} /> : null}
 

@@ -1,5 +1,5 @@
 // FEATURE: report-detail | OWNER: Nizon | STATUS: built
-import { ArrowRightLeft, BadgeCheck, Eye, Inbox, Link2, type LucideIcon } from "lucide-react";
+import { ArrowRightLeft, BadgeCheck, Eye, Inbox, Link2, Undo2, type LucideIcon } from "lucide-react";
 import type { PublicReportEvent } from "@/lib/schemas/report";
 import type { T } from "@/lib/i18n/server";
 
@@ -10,6 +10,8 @@ const ICON: Record<PublicReportEvent["kind"], LucideIcon> = {
   acknowledged: Eye,
   referred: ArrowRightLeft,
   fixed: BadgeCheck,
+  // The public views hide withdrawn reports, so this is never shown; the record needs a complete map.
+  withdrawn: Undo2,
 };
 
 // The report's history, oldest first. Events are append-only, so this list only ever grows.

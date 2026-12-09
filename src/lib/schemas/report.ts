@@ -12,7 +12,7 @@ export const ReportCategory = z.enum([
   "other",
 ]);
 export const Responder = z.enum(["barangay", "city_office", "electric_utility", "water_utility"]);
-export const ReportEventKind = z.enum(["filed", "merged", "acknowledged", "referred", "fixed"]);
+export const ReportEventKind = z.enum(["filed", "merged", "acknowledged", "referred", "fixed", "withdrawn"]);
 
 export type ReportStatus = z.infer<typeof ReportStatus>;
 export type ReportCategory = z.infer<typeof ReportCategory>;

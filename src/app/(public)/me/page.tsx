@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlusCircle } from "lucide-react";
+import { Notice } from "@/components/Notice";
 import { ReadoutStrip } from "@/components/ReadoutStrip";
 import { ReportRow } from "@/components/ReportRow";
 import { listByDevice } from "@/lib/data/residentReports";
@@ -13,7 +14,8 @@ export const metadata: Metadata = { title: dictionary["me.title"] };
 
 // The resident's own page. There is no sign-in: it lists reports filed from this phone by its
 // scrambled device code, so Takda keeps no name, number or account (CLAUDE.md rule 5).
-export default async function ResidentDashboardPage() {
+export default async function ResidentDashboardPage({ searchParams }: { searchParams: Promise<{ withdrawn?: string }> }) {
+  const { withdrawn } = await searchParams;
   const { t } = await getT();
   const hash = await existingDeviceHash();
   const reports = hash ? await listByDevice(hash) : [];
@@ -25,6 +27,8 @@ export default async function ResidentDashboardPage() {
         <h1 className="text-(length:--text-h1)">{t("me.title")}</h1>
         <p className="mt-2 text-lg text-soft">{t("me.lede")}</p>
       </header>
+
+      {withdrawn === "1" ? <Notice tone="ok">{t("me.withdrawn")}</Notice> : null}
 
       <div className="md:max-w-md">
         <ReadoutStrip
