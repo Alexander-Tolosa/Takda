@@ -44,7 +44,8 @@ Package manager: npm. Node 22 or newer (CI uses 24).
 ## Architecture
 The screens run on Supabase. There is no demo store.
 
-- src/lib/supabase/server.ts makes three clients: public (anonymous reads of the public views and barangays), session (the signed-in staff member) and admin (service role: filing, photo upload, /me, "Still broken", seeding).
+- src/lib/supabase/server.ts makes three clients: public (anonymous reads of the public views and barangays), session (the signed-in staff member) and admin (service role: filing, photo upload, /me, "Still broken", adding staff accounts, seeding).
+- Adding staff: a city office account creates barangay logins at /staff/accounts. There is no public sign-up, and the demo logins cannot create (canCreateStaff in src/lib/rules/staffAccounts.ts).
 - Filing: ReportForm, then the submitReport action, then uploadPhoto, then fileReport (insert). Database triggers set the barangay from the pin (barangay_at), apply the spam limit, link duplicates, set the responder and log the event.
 - Staff sign in with Supabase Auth and need a row in profiles. src/proxy.ts refreshes the session on /staff pages. Staff changes go through the database functions acknowledge_report, close_report and refer_report. Their actions share act() in src/app/(staff)/staff/act.ts, which redirects with a short flash code mapped to a dictionary key.
 - Residents have no sign-in. An httpOnly cookie holds a device id and only its salted hash is stored. /me lists the reports filed from that phone.

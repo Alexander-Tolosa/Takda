@@ -7,6 +7,11 @@ A few lines each working day: what was built, what broke, what was decided. Newe
 - **Broke:** staff never saw "Still broken" replies, and the server (US East) was far from the database (Mumbai), so staff actions took 4 to 9 seconds.
 - **Built:** the count now shows to staff on the report page and in the Done list; the Vercel server region is set to Mumbai.
 
+## Tue, Dec 8 (staff accounts)
+
+- **Built:** the city office can add barangay staff at /staff/accounts, picking the barangay by typing.
+- **Decided:** no public sign-up, and the demo logins cannot create accounts. Theodore approved it after the freeze.
+
 ## Tue, Dec 8 (About page)
 
 - **Built:** /about rebuilt as a calm reading page around the meaning of the name, with the same facts.
