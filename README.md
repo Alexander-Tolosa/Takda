@@ -338,11 +338,12 @@ Residents need no account. These staff accounts are for judging only. They are r
 | :--- | :--- | :--- |
 | Barangay (Calumpang) | `barangay@takda.test` | `takda-demo` |
 | Barangay (Bakhaw) | `barangay2@takda.test` | `takda-demo` |
+| Barangay (Bito-on) | `barangay3@takda.test` | `takda-demo` |
 | City office | `city@takda.test` | `takda-demo` |
 | Electric utility | `electric@takda.test` | `takda-demo` |
 | Water utility | `water@takda.test` | `takda-demo` |
 
-Only Calumpang and Bakhaw have barangay logins for judging. A report pinned in another barangay stays Received until that barangay has a login.
+Only Calumpang, Bakhaw and Bito-on have barangay logins for judging. A report pinned in another barangay stays Received until that barangay has a login.
 
 All responders and reports in the demo are sample data. The utility and office accounts are placeholders, not real organisations.
 
