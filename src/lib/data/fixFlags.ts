@@ -21,6 +21,14 @@ export async function countStillBroken(reportId: string): Promise<number> {
   return z.object({ flags: z.number().int().nonnegative() }).nullable().parse(result.data)?.flags ?? 0;
 }
 
+// The same counts for a whole list, in one query. Reports nobody flagged are absent.
+export async function listStillBroken(): Promise<Map<string, number>> {
+  const result = await createPublicClient().from("public_still_broken").select("report_id, flags");
+  if (result.error) throw new Error(`Could not read the check counts: ${result.error.message}`);
+  const rows = z.array(z.object({ report_id: z.string(), flags: z.number().int().nonnegative() })).parse(result.data);
+  return new Map(rows.map((row) => [row.report_id, row.flags]));
+}
+
 // A phone that has never filed has no hash, so it can never flag.
 export async function flagState(reportId: string, deviceHash: string | null): Promise<FlagState> {
   if (deviceHash === null) return "unavailable";
