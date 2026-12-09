@@ -19,16 +19,16 @@ export async function addStaff(db: PGlite, responder: string, barangayId: string
 export async function fileReport(
   db: PGlite,
   barangayId: string,
-  options: { category?: string; beforePhoto?: string | null; duplicateOf?: string; beforePhash?: string | null } = {},
+  options: { category?: string; beforePhoto?: string | null; duplicateOf?: string; beforePhash?: string | null; note?: string | null } = {},
 ): Promise<string> {
-  const { category = "pothole", beforePhoto = "before.jpg", duplicateOf = null, beforePhash = null } = options;
+  const { category = "pothole", beforePhoto = "before.jpg", duplicateOf = null, beforePhash = null, note = null } = options;
   const rows = await queryAs<{ id: string }>(
     db,
     "service_role",
-    `insert into reports (category, location, barangay_id, device_hash, before_photo, duplicate_of, before_phash)
-     values ($1, extensions.st_geogfromtext('SRID=4326;POINT(122.56 10.72)'), $2, gen_random_uuid()::text, $3, $4, $5)
+    `insert into reports (category, location, barangay_id, device_hash, before_photo, duplicate_of, before_phash, note)
+     values ($1, extensions.st_geogfromtext('SRID=4326;POINT(122.56 10.72)'), $2, gen_random_uuid()::text, $3, $4, $5, $6)
      returning id`,
-    [category, barangayId, beforePhoto, duplicateOf, beforePhash],
+    [category, barangayId, beforePhoto, duplicateOf, beforePhash, note],
   );
   return rows[0].id;
 }
