@@ -6,9 +6,9 @@
 
 A public response clock for civic reports in Iloilo City.
 
-[Live app](https://takda.vercel.app) · [Demo logins](#demo-logins) · [Setup](#getting-started)
+[Live app](https://takda-iloilo.vercel.app) · [Demo logins](#demo-logins) · [Setup](#getting-started)
 
-Team Lrak 5.2 · Code 99: CSS Hackathon 2026 · Track 2: Smart Cities and Civic Tech
+Team Lrak 5.2 · Code 99: CSS Hackathon 2027 · Track 2: Smart Cities and Civic Tech
 
 </div>
 
@@ -109,6 +109,7 @@ Every report has a responder: **barangay**, **city office**, **electric utility*
 | Referral between responders | Staff pass a report to the right responder with a short public note. The clock keeps running. | Built |
 | Barangay filter | Filter the public board by barangay. | Built |
 | Offline report queue | A report filed on a weak connection is sent later. | Not built yet |
+| Still broken | Someone who filed or confirmed a Fixed report can say the fix did not hold. It adds to a count seen by the public and staff, and does not change the status or clock. | Built |
 | AI suggestions and stats summary | Behind a feature flag. See [Use of AI](#use-of-ai). | Not built yet. The app runs on rules alone. |
 
 ### Out of scope
@@ -141,7 +142,6 @@ flowchart LR
         DB[(Postgres and PostGIS<br/>row level security)]
         ST[(Storage<br/>report photos)]
         AU[Auth<br/>staff login]
-        RT[Realtime]
     end
 
     OSM[OpenStreetMap tiles]
@@ -154,7 +154,7 @@ flowchart LR
     SA --> ST
     SA -.-> AI
     S --> AU
-    DB --> RT --> P
+    P -.->|re-reads every 60 s| UI
     UI --> OSM
 ```
 
@@ -197,7 +197,7 @@ Takda runs on one TypeScript codebase and one managed backend, so a five-person 
 | Geospatial | [PostGIS](https://postgis.net/) | Finds open reports within 30 m for duplicate merging | Distance queries run inside the database. |
 | Auth | Supabase Auth | Staff and responder logins. Residents stay anonymous. | Built in and tied to the same security rules. |
 | Storage | Supabase Storage | Before and after photos | Same project and access rules as the data. |
-| Live updates | Supabase Realtime | New reports appear on the public board | Delivers the live clock without extra infrastructure. |
+| Live updates | Timed page refresh | The public board re-reads every 60 seconds while it is on screen | The public cannot read the reports table, so Realtime is not used. |
 | Validation | [Zod](https://zod.dev/) | Checks every input and every AI reply on the server | Nothing unchecked reaches the database. |
 | Map | [Leaflet](https://leafletjs.com/) with [OpenStreetMap](https://www.openstreetmap.org/) | Pin placement and the board map | Free, no API key, works on low-end devices. |
 | AI (optional) | A hosted language model, called from the server only | Suggests category and hazard flag, and describes statistics | Behind a feature flag with a 3 second timeout. The app works fully without it. |
@@ -268,7 +268,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### 4. Try the full flow
 
-1. Open `/report` on your phone, or in browser dev tools in mobile view. Pick a category, place the pin (the form names the barangay it falls in), add a photo and send.
+1. Open `/report` on a phone, or a computer with a camera. Pick a category, take a photo and allow location. The pin goes where you are (the form names the barangay it falls in). Send. Filing needs a camera and a location inside Iloilo City.
 2. See the new report on the board with a running clock.
 3. File a second report of the **same category within 30 m**. It links to the first one and counts as a confirmation.
 4. Sign in at `/signin` as the responder that holds the report (see [Demo logins](#demo-logins)) and **Acknowledge** it.
@@ -321,7 +321,7 @@ select id, 'city_office' from auth.users where email = '<that email>';
 1. Push the repository to GitHub.
 2. In [Vercel](https://vercel.com/new), import the repository. Next.js is detected automatically.
 3. Under **Settings, Environment Variables**, add the variables from `.env.local`.
-4. Deploy. Every merge to `main` deploys again to [takda.vercel.app](https://takda.vercel.app).
+4. Deploy. Every merge to `main` deploys again to [takda-iloilo.vercel.app](https://takda-iloilo.vercel.app).
 
 ### Troubleshooting
 
@@ -365,7 +365,7 @@ Takda/
 │       ├── rules/             # Pure functions for geo and stats, unit tested
 │       ├── i18n/              # Label dictionary (English)
 │       ├── photos/            # In-browser resize and size rules
-│       ├── data/              # Supabase queries (skeleton)
+│       ├── data/              # Supabase queries
 │       ├── ai/                # Optional AI suggestions, server only (skeleton)
 │       └── supabase/          # Browser and server clients
 ├── supabase/
@@ -428,7 +428,7 @@ Takda has not been piloted, so we make no claims about real-world results. We cl
 
 **Built:** the public and staff screens on Supabase, the database schema and its tests, and the rules, schemas and dictionary with unit tests.
 
-**Next:** connect the screens to Supabase, live updates through Realtime (the board re-reads every 60 seconds for now), the offline report queue, and AI suggestions behind the flag. Feature freeze is December 7. After that, only bug fixes.
+**Not built:** the offline report queue and the AI suggestions.
 
 **After the hackathon:**
 
