@@ -70,16 +70,16 @@ Received  ──►  Acknowledged  ──►  Fixed
 (clock starts)                    (clock stops, proof is public)
 ```
 
-1. **Received.** A resident drops a pin, picks a category (pothole, streetlight, drainage, garbage, electrical hazard, water leak or something else) and adds a photo and an optional short note. The public clock starts at that moment.
+1. **Received.** A resident drops a pin, picks a category (pothole, streetlight, drainage, garbage, electrical hazard, water leak or something else) and adds a photo and a short note. The note is optional, except for "something else", where it is required so the office knows what the problem is. The public clock starts at that moment.
 2. **Merged.** If an open report of the same category is within 30 metres, the new report links to it and counts as a confirmation. Ten reports of one pothole show as one report with ten confirmations.
 3. **Acknowledged.** Staff at the responsible office acknowledge it in two taps, so everyone can see someone has it.
-4. **Referred, if needed.** If the report belongs to another office, staff refer it with a short public note. The referral is saved as an event and the clock keeps running.
+4. **Referred, if needed.** If the report belongs to another office, staff refer it with a short public note. Road damage that the barangay cannot repair, such as a large pothole on a city road, is passed to the city office this way. The referral is saved as an event and the clock keeps running.
 5. **Repaired.** The work is done outside the app.
 6. **Fixed.** Staff upload the after photo and mark the report Fixed. The database requires both photos. The clock stops and the proof stays public.
 
 ### Who responds
 
-Every report has a responder: **barangay**, **city office**, **electric utility** or **water utility**. The category sets the default: electrical reports go to the electric utility, water reports to the water utility, and the rest to the barangay. The pin decides which of the city's 180 barangays a report belongs to; the resident does not choose it. Staff can change only the reports their own responder holds, and barangay staff only in their own barangay.
+Every report has a responder: **barangay**, **city office**, **electric utility** or **water utility**. The category sets the default: electrical reports go to the electric utility, water reports to the water utility, and the rest to the barangay, which is the first office to see a road problem and refers it on if the work is beyond it. The pin decides which of the city's 180 barangays a report belongs to; the resident does not choose it. Staff can change only the reports their own responder holds, and barangay staff only in their own barangay.
 
 ### What makes the clock trustworthy
 
