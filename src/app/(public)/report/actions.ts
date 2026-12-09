@@ -9,7 +9,7 @@ import { uploadPhoto } from "@/lib/photos/uploadPhoto";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { distanceMeters, isPinNearFix, isUsableFix } from "@/lib/rules/geo";
 import { PhotoData } from "@/lib/schemas/photo";
-import { ReportInput } from "@/lib/schemas/report";
+import { ReportFields, ReportInput } from "@/lib/schemas/report";
 
 export type FormField = "category" | "pin" | "photo" | "location" | "note" | "form";
 export type ReportFormState = { errors: Partial<Record<FormField, DictionaryKey>> };
@@ -21,7 +21,7 @@ const text = (formData: FormData, name: string) => {
 
 // Lets the form name the barangay before sending. Filing decides it again in the database.
 export async function findBarangay(lat: number, lng: number): Promise<string | null> {
-  const pin = ReportInput.pick({ lat: true, lng: true }).safeParse({ lat, lng });
+  const pin = ReportFields.pick({ lat: true, lng: true }).safeParse({ lat, lng });
   return pin.success ? barangayAt(pin.data) : null;
 }
 
@@ -55,7 +55,7 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
       const field = issue.path[0];
       if (field === "category") errors.category = "error.category";
       else if (field === "lat" || field === "lng") errors.pin = "error.pin";
-      else if (field === "note") errors.note = "error.note";
+      else if (field === "note") errors.note = issue.message === "note_required_for_other" ? "error.note_other" : "error.note";
     }
   }
   if (!photo.success) errors.photo = "error.photo";

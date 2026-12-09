@@ -175,6 +175,34 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
         </div>
         {errors.category ? <p className="error-text">{t(errors.category)}</p> : null}
         {category === "electrical" ? <ElectricalWarning /> : null}
+        {category === "other" ? (
+          // "Something else" tells the office nothing by itself, so the details are required here.
+          // It is the same note the last step would show, so only one of the two is on the page.
+          <div className="mt-4">
+            <label htmlFor="note" className="label">
+              {t("report.other.label")}
+            </label>
+            <textarea
+              id="note"
+              name="note"
+              rows={3}
+              maxLength={NOTE_MAX}
+              required
+              className="field"
+              aria-describedby="note-help"
+              aria-invalid={Boolean(errors.note)}
+              value={note}
+              onChange={(event) => {
+                setNote(event.target.value);
+                clear("note");
+              }}
+            />
+            <p id="note-help" className="help">
+              {t("report.other.help")} · {t("report.note.count", { n: note.length })}
+            </p>
+            {errors.note ? <p className="error-text">{t(errors.note)}</p> : null}
+          </div>
+        ) : null}
         {parsed.success ? (
           <p className="help">{t("report.goesTo", { responder: t(`responder.${defaultResponder(parsed.data)}`) })}</p>
         ) : null}
@@ -267,36 +295,38 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
         />
       </fieldset>
 
-      <fieldset className="wo-section">
-        <legend className="wo-legend">
-          <span className="wo-plate">
-            <span className="wo-step" aria-hidden="true">4</span>
-            {t("report.step4")}
-            <span className="wo-stepof sr-only">{t("report.stepOf", { n: 4 })}</span>
-          </span>
-        </legend>
-        <label htmlFor="note" className="label">
-          {t("report.note.label")}
-        </label>
-        <textarea
-          id="note"
-          name="note"
-          rows={3}
-          maxLength={NOTE_MAX}
-          className="field"
-          aria-describedby="note-help"
-          aria-invalid={Boolean(errors.note)}
-          value={note}
-          onChange={(event) => {
-            setNote(event.target.value);
-            clear("note");
-          }}
-        />
-        <p id="note-help" className="help">
-          {t("report.note.help")} · {t("report.note.count", { n: note.length })}
-        </p>
-        {errors.note ? <p className="error-text">{t(errors.note)}</p> : null}
-      </fieldset>
+      {category === "other" ? null : (
+        <fieldset className="wo-section">
+          <legend className="wo-legend">
+            <span className="wo-plate">
+              <span className="wo-step" aria-hidden="true">4</span>
+              {t("report.step4")}
+              <span className="wo-stepof sr-only">{t("report.stepOf", { n: 4 })}</span>
+            </span>
+          </legend>
+          <label htmlFor="note" className="label">
+            {t("report.note.label")}
+          </label>
+          <textarea
+            id="note"
+            name="note"
+            rows={3}
+            maxLength={NOTE_MAX}
+            className="field"
+            aria-describedby="note-help"
+            aria-invalid={Boolean(errors.note)}
+            value={note}
+            onChange={(event) => {
+              setNote(event.target.value);
+              clear("note");
+            }}
+          />
+          <p id="note-help" className="help">
+            {t("report.note.help")} · {t("report.note.count", { n: note.length })}
+          </p>
+          {errors.note ? <p className="error-text">{t(errors.note)}</p> : null}
+        </fieldset>
+      )}
 
       {errors.form ? (
         <p role="alert" className="error-text mx-4 mb-3">
