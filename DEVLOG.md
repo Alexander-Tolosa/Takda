@@ -141,3 +141,8 @@ Taken from the team's planning notes, which do not date them.
 - Built reused-photo detection (after the freeze, at Theodore's request to be confirmed): the server hashes each stored photo (dHash, `sharp`), the database compares by Hamming distance (6 bits or fewer) and sets `photo_reused`. It flags and never blocks. Migration `20261208000000_reused_photo.sql` changes `close_report`; run `npx supabase db push` only after telling Alexander.
 - Staff can no longer choose a file for the after (or missing before) photo: camera only, checked again on the server. The file picker code in `PhotoField` is deleted.
 - Removed all AI code and docs.
+- Added demo barangay logins for Bito-on (`barangay3@takda.test`) and Dungon B (`barangay4@takda.test`). They exist on the project that `.env.local` points to; the seed creates them on a fresh database, and the README lists them.
+- Added one shared `Select` for every dropdown (custom arrow, long names cut with an ellipsis, 44 px high, checked at 320 px).
+- "Something else" now requires a note: a box under the category tiles, the shared schema, and a database trigger (`20261209000000_other_needs_note.sql`, a trigger rather than a CHECK so older "other" reports can still be acknowledged and closed). Run `npx supabase db push` only after telling Alexander.
+- Decided: road damage that a barangay cannot repair stays with the current rules. Potholes default to the barangay, which refers them to the city office with a public note; the clock never resets. No change to the default responder.
+- Broke: one run of the database tests failed all at once while the build ran beside it, and passed on a re-run. Not tracked down.
