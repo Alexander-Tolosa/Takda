@@ -110,7 +110,7 @@ Every report has a responder: **barangay**, **city office**, **electric utility*
 | Barangay filter | Filter the public board by barangay. | Built |
 | Offline report queue | A report filed on a weak connection is sent later. | Not built yet |
 | Still broken | Someone who filed or confirmed a Fixed report can say the fix did not hold. It adds to a count seen by the public and staff, and does not change the status or clock. | Built |
-| AI suggestions and stats summary | Behind a feature flag. See [Use of AI](#use-of-ai). | Not built yet. The app runs on rules alone. |
+| AI suggestions and stats summary | A possible later step. See [Use of AI](#use-of-ai). | Not built. The app uses no AI. |
 
 ### Out of scope
 
@@ -135,7 +135,6 @@ flowchart LR
     subgraph Vercel["Vercel: Next.js App Router"]
         UI[Server Components and<br/>small client islands<br/>Tailwind, Leaflet]
         SA[Server actions<br/>Zod validation and rules]
-        AI[(Optional AI call<br/>feature flag, 3 s timeout)]
     end
 
     subgraph Supabase
@@ -152,7 +151,6 @@ flowchart LR
     UI --> SA
     SA --> DB
     SA --> ST
-    SA -.-> AI
     S --> AU
     P -.->|re-reads every 60 s| UI
     UI --> OSM
@@ -198,9 +196,8 @@ Takda runs on one TypeScript codebase and one managed backend, so a five-person 
 | Auth | Supabase Auth | Staff and responder logins. Residents stay anonymous. | Built in and tied to the same security rules. |
 | Storage | Supabase Storage | Before and after photos | Same project and access rules as the data. |
 | Live updates | Timed page refresh | The public board re-reads every 60 seconds while it is on screen | The public cannot read the reports table, so Realtime is not used. |
-| Validation | [Zod](https://zod.dev/) | Checks every input and every AI reply on the server | Nothing unchecked reaches the database. |
+| Validation | [Zod](https://zod.dev/) | Checks every input on the server | Nothing unchecked reaches the database. |
 | Map | [Leaflet](https://leafletjs.com/) with [OpenStreetMap](https://www.openstreetmap.org/) | Pin placement and the board map | Free, no API key, works on low-end devices. |
-| AI (optional) | A hosted language model, called from the server only | Suggests category and hazard flag, and describes statistics | Behind a feature flag with a 3 second timeout. The app works fully without it. |
 | Hosting | [Vercel](https://vercel.com/) | Deploys the main branch | Zero-config for Next.js and matches the `appname.vercel.app` format. |
 | Tests | [Vitest](https://vitest.dev/) with PGlite and PostGIS | Unit tests for rules and schemas, and database tests for the migration | Database rules are tested against a real Postgres in memory. |
 
@@ -244,7 +241,7 @@ All four Supabase and salt values are required:
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase connection. Safe for the browser. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only. Never put it in a `NEXT_PUBLIC_` variable. |
 | `DEVICE_HASH_SALT` | A long random string used to hash device ids for rate limiting. |
-| `AI_ENABLED`, `AI_API_KEY` | Optional AI features. Leave `AI_ENABLED=false` and the app works fully. |
+| `AI_ENABLED`, `AI_API_KEY` | Reserved for later. Nothing uses them yet, so leave `AI_ENABLED=false`. |
 
 > Never commit `.env.local`. It is already in `.gitignore`.
 
@@ -366,7 +363,7 @@ Takda/
 │       ├── i18n/              # Label dictionary (English)
 │       ├── photos/            # In-browser resize and size rules
 │       ├── data/              # Supabase queries
-│       ├── ai/                # Optional AI suggestions, server only (skeleton)
+│       ├── ai/                # Placeholder only, not built or used
 │       └── supabase/          # Browser and server clients
 ├── supabase/
 │   ├── migrations/            # Every schema change, as SQL
@@ -389,7 +386,7 @@ The database and the server enforce the key rules, so a bug in one screen cannot
 - **Secrets stay on the server.** The service role key never reaches the browser.
 - **Parameterized queries only.** No SQL is built from strings.
 - **Validation at every boundary.** Zod checks each input. The report form rejects pins outside the Iloilo City bounding box. Photos are checked for type and size.
-- **Untrusted text.** Resident notes are shown as plain text, never as HTML, and are never treated as instructions to a model.
+- **Untrusted text.** Resident notes are shown as plain text, never as HTML.
 - **Neutral by design.** Statistics are by category only. Takda never ranks barangays, officials, offices or companies, and never shows response times by responder.
 - **Accessibility.** Mobile first from 320 px, touch targets of at least 44 px, text contrast that meets WCAG AA, and a skip link. A low-signal flow works on slow networks and older school computers.
 
@@ -397,26 +394,9 @@ The database and the server enforce the key rules, so a bug in one screen cannot
 
 ## Use of AI
 
-In Takda, **AI proposes and rules decide.** The app works fully without AI, and the AI features ship behind a feature flag (`AI_ENABLED`). The AI features are not built yet, so the app currently runs on rules alone.
+**The app uses no AI.** Every decision, from routing to duplicate merging, follows fixed rules, and every number comes from SQL.
 
-<!-- Alexander: name the AI model and provider here once chosen. The hackathon requires disclosure. -->
-
-**What the AI will do**
-
-- Suggest a category and a hazard flag from the resident's note, with a short reason shown to staff.
-- Describe finished statistics in plain language.
-
-**What the AI never does**
-
-- Set urgency on its own. The rule score sets the floor, and the AI can raise urgency only when it flags a hazard with confidence of 0.8 or higher.
-- Calculate numbers. Every figure comes from SQL.
-- Change a report's status, check photos, or see any device identifier.
-
-**Safeguards**
-
-- Called from the server only, with a 3 second timeout. The report is saved first and the suggestion is added afterwards.
-- Every reply is validated with Zod and accepts only the fixed category list.
-- Staff can override any suggestion with one tap, and overrides are saved.
+A possible later step is for AI to suggest a category or a hazard flag from a resident's note, with rules and staff still deciding. It is not built.
 
 **Disclosure.** We used AI-assisted tools to help write code. The owner of each module can explain and defend it. The poster and visual assets are made by the team, not generated by AI.
 
@@ -447,7 +427,7 @@ Team **Lrak 5.2**
 | Member | Role | Owns |
 | :--- | :--- | :--- |
 | Theodore Samuel Navarro | Project Manager | Scope, README, submissions, pitch |
-| Alexander Michael Tolosa | Lead Developer | Schema, row level security, clock, status rules, duplicates, spam limits, AI calls, deploy, code review |
+| Alexander Michael Tolosa | Lead Developer | Schema, row level security, clock, status rules, duplicates, spam limits, deploy, code review |
 | Nizon Jeorgie Pison | Developer | Report form, public board, staff dashboard, stats, low-signal mode |
 | Deghne | Lead Design | Design tokens, components, screens, logo, poster |
 | Herminio Herrera Jr. | QA and UI/UX | Flows, tests, bug reports, seed data |
