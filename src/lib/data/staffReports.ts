@@ -67,7 +67,8 @@ export async function activity(account: StaffAccount, limit = 50): Promise<Activ
   const items: ActivityItem[] = [];
   for (const event of events) {
     const report = reportById.get(event.report_id);
-    if (!report) continue;
+    // Withdrawn reports leave the office's lists, so they never reach this trail either.
+    if (!report || event.kind === "withdrawn") continue;
     const inScope = (holder: Responder) => holds(account, { responder: holder, barangay_id: report.barangay_id });
     const base = {
       id: event.id,

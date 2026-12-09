@@ -109,6 +109,7 @@ Every report has a responder: **barangay**, **city office**, **electric utility*
 | Referral between responders | Staff pass a report to the right responder with a short public note. The clock keeps running. | Built |
 | Barangay filter | Filter the public board by barangay. | Built |
 | Offline report queue | A report filed on a weak connection is sent later. | Not built yet |
+| Withdraw a report | A resident can withdraw a report filed by mistake, from the phone that filed it, while it is still Received and no one else has confirmed it. A phone that only confirmed a report can take its confirmation back. The report leaves the board and the office lists, but the row and its history stay. | Built |
 | Still broken | Someone who filed or confirmed a Fixed report can say the fix did not hold. It adds to a count seen by the public and staff, and does not change the status or clock. | Built |
 
 ### Out of scope

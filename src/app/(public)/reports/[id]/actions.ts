@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { flagStillBroken, NotEligibleError } from "@/lib/data/fixFlags";
+import { NotEligibleError as WithdrawNotEligibleError, withdrawReport } from "@/lib/data/withdraw";
 import { currentDeviceHash } from "@/lib/reports/device";
 
 // The id comes from a hidden field, so it is checked like any other input.
@@ -20,4 +21,22 @@ export async function submitStillBroken(formData: FormData): Promise<void> {
   revalidatePath(`/reports/${id.data}`);
   // redirect() throws by design, so it stays outside the try block.
   redirect(`/reports/${id.data}?checked=1`);
+}
+
+// A withdrawal is final, so the page asks first (a second tap inside a <details>) and the
+// database decides again who may do it.
+export async function submitWithdraw(formData: FormData): Promise<void> {
+  const id = z.uuid().safeParse(formData.get("reportId"));
+  if (!id.success) redirect("/board");
+  try {
+    await withdrawReport(id.data, await currentDeviceHash());
+  } catch (error) {
+    // Not eligible just means the report changed meanwhile (acknowledged, confirmed): show it as it is.
+    if (!(error instanceof WithdrawNotEligibleError)) throw error;
+    redirect(`/reports/${id.data}`);
+  }
+  revalidatePath("/me");
+  revalidatePath("/board");
+  // redirect() throws by design, so it stays outside the try block.
+  redirect("/me?withdrawn=1");
 }

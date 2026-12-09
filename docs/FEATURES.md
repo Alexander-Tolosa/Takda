@@ -163,6 +163,14 @@ Acknowledge, pass on, and close with proof.
 - Screen at `/stats`: [page](../src/app/%28public%29/stats/page.tsx)
 - [Data](../src/lib/data/stats.ts)
 
+## Withdraw a report `withdraw`
+
+A resident can withdraw a report they filed by mistake: only from the phone that filed it, only while it is Received, and only if no one else has confirmed it. A phone that only confirmed a report can take its confirmation back. The row and its events stay; the report leaves every public and staff list.
+
+- [Migration](../supabase/migrations/20261209000100_withdraw_report.sql), [tests](../tests/db/withdraw.test.ts)
+- [Data access](../src/lib/data/withdraw.ts), [button](../src/components/WithdrawReport.tsx)
+- Action: [reports/[id]/actions.ts](../src/app/%28public%29/reports/%5Bid%5D/actions.ts)
+
 ## Barangay filter `barangay-filter`
 
 - [Component](../src/components/BarangayFilter.tsx)
