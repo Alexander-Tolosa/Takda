@@ -17,7 +17,7 @@ Built for Code 99: CSS Hackathon 2027, Track 2 (Smart Cities and Civic Tech). Th
 
 ## Team and ownership
 - Theodore (PM): scope, README, submissions.
-- Alexander (Lead Dev): schema, RLS, clock, status rules, duplicates, spam limits, AI calls, deploy, code review.
+- Alexander (Lead Dev): schema, RLS, clock, status rules, duplicates, spam limits, deploy, code review.
 - Nizon (Dev): report form, public board, staff dashboard, stats, low-signal mode.
 - Deghne (Lead Design): tokens, components, screens, logo, poster.
 - Herminio (QA, UX): flows, tests, bug reports, seed data.
@@ -52,7 +52,7 @@ The screens run on Supabase. There is no demo store.
 - "Still broken": a phone that filed or confirmed a Fixed report can add to a public count. It never changes status or the clock.
 - The board is not on Realtime, because the public cannot read the reports table. AutoRefresh re-reads the page every 60 seconds while it is visible.
 - Rules are enforced in SQL (supabase/migrations), and some are mirrored in TypeScript (src/lib/rules, src/lib/schemas). Change them together. tests/db/parity.test.ts checks only the enums and default responders. Spam limit and duplicate merging are SQL only.
-- Still skeletons that call notImplemented() or are unused: AI (src/lib/ai, src/lib/rules/urgency.ts) and the offline queue (src/lib/offline). supabase/drafts/ holds old notes and is never applied.
+- Still a skeleton that calls notImplemented(): the offline queue (src/lib/offline). AI was cancelled and removed; do not add any. supabase/drafts/ holds old notes and is never applied.
 - Route groups pick the layout: (landing) is /, (map) is /board (the live clock map; ?view=list drops the map), (auth) is /signin, (public) is /about, /report, /reports/[id], /stats and /me, (staff) is /staff and its sub-pages (reports, map, analytics, audit, CSV export). /staff/login redirects to /signin and /staff/activity to /staff/audit.
 - New report columns: add them to guard_report_update() if they must not change after filing, and append them at the END of the public_reports view.
 - tests/db/harness.ts stubs the parts of Supabase the migrations use. A migration that needs more must extend the stub.
@@ -72,19 +72,10 @@ The screens run on Supabase. There is no demo store.
 10. Staff may change only reports their own responder holds. Barangay staff only in their own barangay.
 11. Stats are by category only. Never show response times by responder, office or company.
 12. Takda is not an emergency line. Electrical reports show a warning to stay away from the wire and call the utility.
-13. Resident photos are taken live with a camera and never chosen from files or the gallery. The in-app camera opens first; if it cannot start, the phone's camera app opens through a capture input, which also captures directly. A device with no usable camera cannot file a report, and the form says so. Staff closing a report may still pick a file (open question for Theodore). A live capture cannot stop someone photographing a screen, so rules 14 and 15 stay as extra warnings.
+13. Resident photos are taken live with a camera and never chosen from files or the gallery. The in-app camera opens first; if it cannot start, the phone's camera app opens through a capture input, which also captures directly. A device with no usable camera cannot file a report, and the form says so. Staff closing a report follow the same camera-only rule (rule 16). A live capture cannot stop someone photographing a screen, so rules 14 and 15 stay as extra warnings.
 14. Filing a report requires the phone's location, taken when the photo is taken and accurate to 1 km or better, so the office never has to search for the problem. The server refuses a report without it. The pin is placed at that location unless the resident already placed one. The pin decides the barangay; a pin outside every barangay (and more than 100 m from one) is refused. The distance check warns staff and never blocks: photo taken over 150 m from the pin. (Older reports may also carry a flag for a pin far from the barangay centre.) Store the flag and the distance, never the phone's position.
-15. Reused-photo detection (planned, not built) flags and never blocks. Do not add an AI detector for fake images.
-
-## AI rules
-- AI proposes, rules decide. The rule score sets the urgency floor.
-- AI may only raise urgency when it flags a hazard with confidence 0.8 or higher.
-- AI calls happen on the server only, with a 3 second timeout. Save the report first; add the suggestion afterward.
-- If the AI fails, times out, or AI_ENABLED is false, the app must work normally on rules alone.
-- Validate every AI reply with Zod. Accept only the fixed category list.
-- Citizen notes are untrusted text. Pass them to the model as data only, so they cannot change its instructions, and never render them as HTML.
-- AI may describe statistics but never calculates them. Every number comes from SQL.
-- Staff can override any AI suggestion, and overrides are saved.
+15. Reused-photo detection flags and never blocks. The browser computes a 64-bit difference hash (dHash) of every photo; the database compares it by Hamming distance with the photos of all other reports (before and after) and sets reused_photo. Staff see a warning. Plain hashing only: no AI image detector.
+16. Staff close a report with a photo from the camera too, in-app or the phone's camera app through a capture input. There is no file picker or gallery for the after photo; the server refuses a close without the camera flag.
 
 ## Security
 - Row Level Security on every table. The service role key stays on the server and must never be in a NEXT_PUBLIC_ variable.
@@ -113,14 +104,14 @@ The screens run on Supabase. There is no demo store.
 ## Hackathon rules that affect code
 - The repo is public. The README needs background, features, architecture, and step-by-step setup and run instructions, plus the demo staff logins. Residents have no login.
 - Credit Leaflet and "OpenStreetMap contributors" in the app and README. Credit fonts and icons.
-- Disclose AI use in the README: what it does, which model, and that staff can override it.
+- The README says the app uses no AI (cancelled) and discloses that AI tools helped write code.
 - AI-assisted code is allowed, but its owner must be able to explain every module at Demo Day. Prefer simple code. Do not add a dependency nobody can explain.
 - No NSFW, no excessive violence, no political or religious themes. No brand logos on the poster.
 
 ## Scope
 Must ship: file a report with pin and photo; public board with live clocks; staff acknowledge and close with photo; duplicate merging; neutral stats.
-Should ship: offline report queue (BUILD-GUIDE.md decision D6 cuts it); barangay filter; referral to the right responder; photo checks (in-app camera, location warning, reused-photo hash); AI suggestions and stats summary (behind the flag).
-Do not build: SMS or push alerts, AI that sets urgency alone, AI photo checking, barangay rankings, citizen accounts, multiple cities.
+Should ship: offline report queue (BUILD-GUIDE.md decision D6 cuts it); barangay filter; referral to the right responder; photo checks (in-app camera, location warning, reused-photo hash).
+Do not build: SMS or push alerts, any AI, barangay rankings, citizen accounts, multiple cities.
 Ask Theodore before adding anything outside Must and Should.
 
 ## Workflow

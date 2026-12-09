@@ -3,7 +3,7 @@
 Where each feature lives, so you know which file to open when something needs fixing.
 
 - **Built**: working and covered by tests.
-- **Skeleton**: the files exist but do nothing yet. Screens show "Not built yet", and most functions throw an error that names the feature. The AI functions return nothing, which is how the app behaves with AI off.
+- **Skeleton**: the files exist but do nothing yet. Screens show "Not built yet", and most functions throw an error that names the feature.
 - Every skeleton file starts with `FEATURE: <name> | OWNER: <person> | STATUS: skeleton`. Search for `FEATURE: stats` to find all files of one feature, and update the status when you build it.
 - `npm test` fails if this page links to a missing file or leaves out a tagged one.
 
@@ -39,7 +39,6 @@ Where each feature lives, so you know which file to open when something needs fi
 | Referral | Should | Nizon, Alexander | Built | Dec 3 |
 | Barangay filter | Should | Nizon | Skeleton | |
 | Offline queue | Should | Nizon | Skeleton | |
-| AI suggestions and summary | Should | Alexander, Nizon | Skeleton | Dec 5, go or no-go Dec 6 |
 
 Feature freeze is Dec 7.
 
@@ -75,10 +74,11 @@ A resident picks a category and barangay, drops a pin, adds a photo and a note.
 ## Photos `photos`
 
 - [Photo field with the in-app camera](../src/components/PhotoField.tsx), [server check](../src/lib/schemas/photo.ts), [size rules](../src/lib/photos/fit.ts), [storage path](../src/lib/photos/photoUrl.ts)
-- Residents filing a report use the in-app camera only. Staff closing a report can still pick a photo from their phone.
+- Residents filing a report use the in-app camera only. Staff closing a report use the camera too: no file picker, no gallery.
 - The in-app camera needs a secure page. When it cannot start (a plain `http://` address, a refused camera or no webcam), the resident can open the phone's own camera app through a `capture` input, which is still the camera, not the gallery.
 - The camera reads the phone's position at the shutter; only the distance to the pin is stored, and staff see whether the photo was taken where the report says. [Migration](../supabase/migrations/20261204000000_photo_location.sql)
 - [Check and resize in the browser](../src/lib/photos/preparePhoto.ts)
+- Reused-photo check: the server hashes every stored photo ([difference hash](../src/lib/photos/photoHash.ts), [tests](../src/lib/photos/photoHash.test.ts)) and the database compares the hashes and sets `photo_reused`, shown to staff as a warning that never blocks. [Migration](../supabase/migrations/20261208000000_reused_photo.sql)
 - [Upload on the server](../src/lib/photos/uploadPhoto.ts)
 - [Storage notes](../supabase/drafts/photo_storage.sql)
 
@@ -173,13 +173,6 @@ Every visible string, in English.
 ## Offline queue `offline-queue`
 
 - [Queue](../src/lib/offline/reportQueue.ts)
-
-## AI suggestions and summary `ai`
-
-Off unless `AI_ENABLED` is true. The app must work fully without it.
-
-- [Urgency rules](../src/lib/rules/urgency.ts)
-- [Suggestion](../src/lib/ai/suggest.ts), [stats summary](../src/lib/ai/summarizeStats.ts)
 
 ## Shared pieces
 

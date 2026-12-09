@@ -55,6 +55,8 @@ export const PublicReport = z.object({
   // Metres between the camera's position at the shutter and the pin, when the camera gave a
   // usable fix. Staff see a hint; the report is never blocked and the coordinates are not kept.
   photo_distance_m: z.number().int().nonnegative().nullable(),
+  // True when a photo looks like one already used by any report. A hint for staff, never a block.
+  photo_reused: z.boolean(),
 });
 export type PublicReport = z.infer<typeof PublicReport>;
 
@@ -72,7 +74,7 @@ export type PublicReportEvent = z.infer<typeof PublicReportEvent>;
 
 // One row of the public_board view: an original report with its barangay name and how many
 // neighbours confirmed it. It has no photos, so the board stays small.
-export const BoardReport = PublicReport.omit({ before_photo: true, after_photo: true }).extend({
+export const BoardReport = PublicReport.omit({ before_photo: true, after_photo: true, photo_reused: true }).extend({
   barangay_name: z.string(),
   confirmations: z.number().int().nonnegative(),
 });
@@ -82,6 +84,7 @@ export type BoardReport = z.infer<typeof BoardReport>;
 export const DetailReport = BoardReport.extend({
   before_photo: z.string().nullable(),
   after_photo: z.string().nullable(),
+  photo_reused: z.boolean(),
 });
 export type DetailReport = z.infer<typeof DetailReport>;
 

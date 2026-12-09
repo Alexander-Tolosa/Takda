@@ -133,5 +133,11 @@ A few lines each working day: what was built, what broke, what was decided. Newe
 Taken from the team's planning notes, which do not date them.
 
 - The name is Takda, as in *takdang oras*, a set time.
-- Limited AI sits behind a feature flag. Rules set urgency, and the app works without AI. Go or no-go on Dec 6.
+- AI integration was cancelled (Dec 9). The AI stubs, the urgency rule, `AI_ENABLED` and the AI rules in CLAUDE.md are gone. Rules decide everything.
 - Feature freeze on Dec 7. After that, only fixes.
+
+## Dec 9
+
+- Built reused-photo detection (after the freeze, at Theodore's request to be confirmed): the server hashes each stored photo (dHash, `sharp`), the database compares by Hamming distance (6 bits or fewer) and sets `photo_reused`. It flags and never blocks. Migration `20261208000000_reused_photo.sql` changes `close_report`; run `npx supabase db push` only after telling Alexander.
+- Staff can no longer choose a file for the after (or missing before) photo: camera only, checked again on the server. The file picker code in `PhotoField` is deleted.
+- Removed all AI code and docs.

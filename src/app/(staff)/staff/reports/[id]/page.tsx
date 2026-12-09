@@ -95,6 +95,7 @@ export default async function StaffReportPage({
           {/* Warnings, never blocks: the resident was not stopped when the report was filed. */}
           {report.far_from_pin ? <Notice tone="warn">{t("detail.farFromPin")}</Notice> : null}
           {!report.photo_in_app && report.before_photo ? <Notice tone="warn">{t("detail.photoNotInApp")}</Notice> : null}
+          {report.photo_reused ? <Notice tone="warn">{t("detail.photoReused")}</Notice> : null}
           {report.before_photo ? <Notice tone="info">{photoLocation}</Notice> : null}
 
           {stillBroken > 0 ? <Notice tone="warn">{t("detail.stillBroken.count", { n: stillBroken })}</Notice> : null}

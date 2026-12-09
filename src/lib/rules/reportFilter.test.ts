@@ -18,6 +18,7 @@ const base = {
   far_from_pin: false,
   photo_in_app: true,
   photo_distance_m: 10,
+  photo_reused: false,
   age_seconds: 100,
   barangay_name: "Calumpang",
   confirmations: 0,

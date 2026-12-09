@@ -1,28 +1,26 @@
 "use client";
 // FEATURE: photos | OWNER: Nizon | STATUS: built
 import { useEffect, useId, useRef, useState } from "react";
-import { Camera, ImageUp, X } from "lucide-react";
+import { Camera, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { PhotoError, prepareFrame, preparePhoto } from "@/lib/photos/preparePhoto";
 import { isUsableFix } from "@/lib/rules/geo";
 
 // Picks a photo, shrinks it in the browser, and puts the result in a hidden field for the form.
-// The in-app camera comes first. The file picker is the fallback when a phone has no camera or
-// the resident says no: the report still goes through, and staff see which one was used.
-// `picker` is off on the resident's report form, which uses the camera only. `location` makes the
+// Camera only, for residents and staff alike (CLAUDE.md rules 13 and 16): there is no file picker
+// and no gallery. The in-app camera comes first. `location` makes the
 // phone's position required: the photo is refused when the browser gives none, so the office
 // never has to search for the problem. `onLocated` hands the position to the form, which uses it
 // to place the pin.
 // The in-app camera needs a secure page (https or localhost). When it cannot start, the
-// resident's own camera app opens through a `capture` input, so no report is stuck without
-// a photo on a phone that only has its camera app to offer.
+// phone's own camera app opens through a `capture` input, so nobody is stuck without a photo on a
+// phone that only has its camera app to offer.
 export function PhotoField({
   name,
   label,
   error,
   required = true,
-  picker = true,
   location = false,
   onLocated,
   onPicked,
@@ -35,12 +33,10 @@ export function PhotoField({
   label: string;
   error?: DictionaryKey;
   required?: boolean;
-  picker?: boolean;
   location?: boolean;
 }) {
   const t = useT();
   const id = useId();
-  const input = useRef<HTMLInputElement>(null);
   const nativeInput = useRef<HTMLInputElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const shutter = useRef<HTMLButtonElement>(null);
@@ -110,13 +106,8 @@ export function PhotoField({
   async function openCamera() {
     setProblem(null);
     setNative(false);
-    // With the picker on, no camera, or the browser will not give one, means the file picker
-    // takes over, never a block. With the picker off, the phone's camera app takes over.
+    // No in-app camera: the phone's camera app takes over.
     if (!navigator.mediaDevices?.getUserMedia) {
-      if (picker) {
-        setProblem("report.photo.noCamera");
-        return;
-      }
       // Still inside the tap, so the camera app may open at once; the button stays as a retry.
       setNative(true);
       openNativeCamera();
@@ -132,10 +123,6 @@ export function PhotoField({
       // Ask for permission as the camera opens, so the prompt is not a surprise at the shutter.
       void locate();
     } catch {
-      if (picker) {
-        setProblem("report.photo.noCamera");
-        return;
-      }
       setNative(true);
       setProblem("report.photo.noCameraNoPicker");
     } finally {
@@ -167,8 +154,8 @@ export function PhotoField({
     closeCamera();
   }
 
-  // `fromCamera` marks a photo the phone's camera app took, not a file chosen from the gallery.
-  async function pick(file: File | undefined, fromCamera = false) {
+  // The file comes from the `capture` input, which opens the phone's camera and not the gallery.
+  async function pick(file: File | undefined) {
     if (!file) return;
     setBusy(true);
     setProblem(null);
@@ -179,7 +166,7 @@ export function PhotoField({
         return;
       }
       setData(await preparePhoto(file));
-      setInApp(fromCamera);
+      setInApp(true);
       onPicked?.();
     } catch (failure) {
       if (!(failure instanceof PhotoError)) throw failure;
@@ -187,7 +174,6 @@ export function PhotoField({
       setData("");
     } finally {
       setBusy(false);
-      if (input.current) input.current.value = "";
       if (nativeInput.current) nativeInput.current.value = "";
     }
   }
@@ -207,7 +193,7 @@ export function PhotoField({
         {label} {required ? <span className="text-soft">({t("report.required")})</span> : null}
       </p>
       <input type="hidden" name={name} value={data} />
-      {/* Staff see whether a camera took the photo or it came from a chosen file. */}
+      {/* The server refuses a photo that does not say a camera took it. */}
       <input type="hidden" name={`${name}InApp`} value={inApp ? "1" : "0"} />
       {location ? (
         <>
@@ -237,40 +223,16 @@ export function PhotoField({
           <Camera aria-hidden="true" size={20} />
           {starting ? t("report.photo.starting") : data ? t("report.photo.retake") : t("report.photo.take")}
         </button>
-        {picker ? (
-          <button
-            type="button"
-            className="btn btn-quiet"
-            onClick={() => input.current?.click()}
-            disabled={busy}
-            aria-describedby={`${id}-help`}
-          >
-            <ImageUp aria-hidden="true" size={20} />
-            {busy ? t("report.photo.working") : t("report.photo.choose")}
-          </button>
-        ) : null}
         {/* Only after the in-app camera failed: the phone's camera app still takes the photo. */}
-        {!picker && native ? (
+        {native ? (
           <button type="button" className="btn btn-quiet" onClick={openNativeCamera} disabled={busy}>
             <Camera aria-hidden="true" size={20} />
             {t("report.photo.nativeCamera")}
           </button>
         ) : null}
       </div>
-      {picker ? (
-        <input
-          id={id}
-          ref={input}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="sr-only"
-          tabIndex={-1}
-          aria-label={t("report.photo.choose")}
-          onChange={(event) => void pick(event.target.files?.[0])}
-        />
-      ) : (
-        // `capture` asks the phone to open its camera, not the photo library.
-        <input
+      {/* `capture` asks the phone to open its camera, not the photo library. */}
+      <input
           ref={nativeInput}
           type="file"
           accept="image/jpeg,image/png,image/webp"
@@ -278,9 +240,8 @@ export function PhotoField({
           className="sr-only"
           tabIndex={-1}
           aria-label={t("report.photo.nativeCamera")}
-          onChange={(event) => void pick(event.target.files?.[0], true)}
-        />
-      )}
+          onChange={(event) => void pick(event.target.files?.[0])}
+      />
       <p id={`${id}-help`} className="help">
         {t(location ? "report.photo.helpLocation" : "report.photo.help")}
       </p>

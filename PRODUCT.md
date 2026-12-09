@@ -38,7 +38,7 @@ Most report apps stop at a form. Takda treats a report as something with a set t
 - Stats are median days open by category. Takda never ranks or labels barangays, officials, offices or companies.
 - Takda is not an emergency line. Electrical reports tell residents to stay away from the wire and call the utility.
 - Takda records referrals but does not message utilities. Real integration is a next step.
-- AI features are limited, server-side only, and behind a feature flag. Rules decide urgency; AI may only suggest a category and a hazard flag. The app works fully without it.
+- The app uses no AI. AI integration was cancelled. Rules decide everything.
 - Hackathon rules: no political or religious themes, no NSFW content, no brand logos on the poster, no AI-generated poster art.
 - Stack already chosen: Next.js, TypeScript, Supabase with PostGIS, Tailwind, Leaflet with OpenStreetMap, Vercel.
 - Undecided: team name, final live URL (target takda.vercel.app), Demo Day time and venue.

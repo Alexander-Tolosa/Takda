@@ -7,6 +7,7 @@ export type StaffErrorCode =
   | "not_held"
   | "bad_transition"
   | "photo_required"
+  | "camera_required"
   | "note_required"
   | "same_responder"
   | "fixed";

@@ -7,7 +7,8 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { useT } from "@/lib/i18n/client";
 import { closeReport } from "../../actions";
 
-// Closing is final and public, so it takes two taps: choose the photos, then confirm.
+// Closing is final and public, so it takes two taps: take the photos, then confirm. The photos
+// come from the camera only, like a resident's.
 export function CloseForm({ id, needsBefore }: { id: string; needsBefore: boolean }) {
   const t = useT();
   const [confirming, setConfirming] = useState(false);

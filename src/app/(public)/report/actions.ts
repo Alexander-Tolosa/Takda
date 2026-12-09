@@ -68,8 +68,8 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
   let outcome: { id: string; mergedInto: string | null };
   try {
     // Upload first: a report must never point at a photo that was not stored.
-    const photoPath = await uploadPhoto(photo.data);
-    outcome = await fileReport(parsed.data, await currentDeviceHash(), photoPath, photoInApp, photoDistance);
+    const stored = await uploadPhoto(photo.data);
+    outcome = await fileReport(parsed.data, await currentDeviceHash(), stored, photoInApp, photoDistance);
   } catch (error) {
     if (error instanceof RateLimitedError) return { errors: { form: "error.rate_limited" } };
     if (error instanceof OutsideCityError) return { errors: { pin: "error.outsideCity" } };
