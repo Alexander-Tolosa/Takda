@@ -114,6 +114,8 @@ const en = {
   "detail.photoNearPin": "The camera's location matched the pin, within {n} m.",
   "detail.photoFarFromPin":
     "The camera was {n} m from the pin. Check that the photo shows the same place before closing.",
+  "detail.photoReused":
+    "A photo on this report looks like one already used on a report. Check that it shows this problem and was taken for this report.",
   "detail.photoNoLocation": "The camera did not give its location. Check that the photo shows the problem.",
   "detail.note": "Note from the resident",
   "detail.stillBroken.heading": "Did the fix hold?",
@@ -500,7 +502,7 @@ const en = {
   "action.referShort": "Pass on",
   "action.ack.help": "Let everyone see that someone has this report.",
   "action.close.title": "Close with proof",
-  "action.close.help": "Closing stops the clock and publishes both photos. It cannot be undone.",
+  "action.close.help": "Closing stops the clock and publishes both photos. It cannot be undone. Take the photos with the camera at the site: files cannot be chosen.",
   "action.close.after": "After photo",
   "action.close.before": "Before photo (the report has none)",
   "action.close.button": "Close this report",
@@ -528,6 +530,7 @@ const en = {
   "error.not_held": "This report is not held by your office.",
   "error.bad_transition": "That is not the next step for this report.",
   "error.photo_required": "Add the missing photo first.",
+  "error.camera_required": "Photos must be taken with the camera. Take the photo again.",
   "error.note_required": "Write a short public note, up to 280 characters.",
   "error.same_responder": "Choose a different responder.",
   "error.fixed": "This report is already fixed.",

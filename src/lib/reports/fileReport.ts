@@ -3,6 +3,7 @@
 // status and filing time, refuses a sixth report from one device in an hour, and links a duplicate.
 // The pin is written as "SRID=4326;POINT(lng lat)": longitude first.
 import type { ReportInput } from "../schemas/report";
+import type { StoredPhoto } from "../photos/uploadPhoto";
 import { createAdminClient } from "../supabase/server";
 
 export class RateLimitedError extends Error {
@@ -25,7 +26,7 @@ export type FiledReport = { id: string; mergedInto: string | null };
 export async function fileReport(
   input: ReportInput,
   deviceHash: string,
-  photoPath: string,
+  photo: StoredPhoto,
   photoInApp: boolean,
   photoDistance: number,
 ): Promise<FiledReport> {
@@ -37,7 +38,8 @@ export async function fileReport(
       note: input.note && input.note.length > 0 ? input.note : null,
       location: `SRID=4326;POINT(${input.lng} ${input.lat})`,
       device_hash: deviceHash,
-      before_photo: photoPath,
+      before_photo: photo.path,
+      before_phash: photo.hash,
       photo_in_app: photoInApp,
       photo_distance_m: Math.round(photoDistance),
     })

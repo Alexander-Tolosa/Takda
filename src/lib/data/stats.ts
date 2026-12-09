@@ -1,6 +1,5 @@
 // FEATURE: stats | OWNER: Nizon | STATUS: built
-// The median is calculated in SQL (public_category_stats), never in the app (CLAUDE.md, AI rules
-// and rule 11). The view has no barangay, office or company column, so nothing here can rank them.
+// The median is calculated in SQL (public_category_stats), never in the app (CLAUDE.md rule 11). The view has no barangay, office or company column, so nothing here can rank them.
 import { z } from "zod";
 import { CategoryStat, ReportCategory } from "../schemas/report";
 import { createPublicClient } from "../supabase/server";

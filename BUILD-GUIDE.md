@@ -89,7 +89,7 @@ Theodore can overrule any of these in the team chat. Until he does, build to the
 | **D5** | **Camera only for residents.** A resident's photo must be taken live: the in-page camera opens, and the resident captures directly. If the in-page camera cannot start, the phone's camera app opens through a `capture` input, which also captures directly. There is **no file picker and no gallery** for residents, so nobody can upload an old, wrong or AI-edited picture. A device with no usable camera cannot file a report, and the form says so plainly. Staff closing a report may still pick a file (open question: Theodore decides whether staff are camera-only too). (Updated Dec 5.) | False reports are the main risk to trust in the board. A live capture, with the location check, makes a fake photo much harder. It cannot stop someone photographing a screen, so the location check and the reused-photo hash stay as extra warnings. |
 | **D9** | **Hiligaynon is cut.** The language toggle is removed and the app ships in English only. Say so in the README. (Theodore, Dec 5.) | A correct translation needs fixed, checked wording for every label, and nobody has supplied it. Guessing would put wrong words in front of residents. |
 | **D6** | **Offline queue is cut.** | The clock should start when the server receives a report, and there is no time to design that well. Say so in the README. |
-| **D7** | **AI is go only if** Sprint 1's exit check passed by Dec 5 night **and** the live board (S2.1) works by Dec 6 noon. If go, only category suggestions ship. The stats summary is cut either way. | AI is a should-ship. A broken must-ship feature costs more points than a missing AI feature. |
+| **D7** | **CANCELLED: the team dropped AI integration.** Original rule: AI is go only if Sprint 1's exit check passed by Dec 5 night **and** the live board (S2.1) works by Dec 6 noon. If go, only category suggestions ship. The stats summary is cut either way. | AI is a should-ship. A broken must-ship feature costs more points than a missing AI feature. |
 | **D8** | **Delete the demo store and demo sign-in** once every screen uses Supabase (end of Sprint 1). Seed data comes from a script instead. | It must not reach production, and two sources of data cause bugs nobody can explain on stage. |
 
 ---
@@ -334,7 +334,7 @@ Seed reports do not include referrals. The referral trigger needs a staff login,
 ### S2.5 Hiligaynon labels (cut, D9)
 **Status:** cut on Dec 5. The language toggle, the cookie and the `hil` dictionary were removed on Dec 7. The README says the app is English only in this version. Nothing to build.
 
-### S2.6 AI go or no-go
+### S2.6 AI go or no-go (CANCELLED: AI integration was dropped, nothing ships)
 **Owner:** Theodore · **Due:** Dec 6, noon
 
 Apply rule D7. Write the answer in `DEVLOG.md`.

@@ -227,7 +227,6 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
           name="photo"
           label={t("report.photo.take")}
           error={errors.photo ?? errors.location}
-          picker={false}
           location
           onLocated={placePinHere}
           onPicked={() => {

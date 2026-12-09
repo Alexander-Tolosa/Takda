@@ -50,12 +50,21 @@ export async function closeReport(formData: FormData): Promise<void> {
   await act(id, "fixed", async () => {
     // A missing or invalid photo is the same as no photo: the database refuses to close.
     if (!after.success) throw new StaffError("photo_required");
-    const afterPath = await uploadPhoto(after.data);
-    const beforePath = before && before.success ? await uploadPhoto(before.data) : null;
+    // Staff photos come from the camera too (CLAUDE.md rule 16). The form sets these flags only
+    // for a photo taken by the in-app camera or the phone's camera app, never for a chosen file.
+    // This is checked again here because a hand-made request can skip the form.
+    if (formText(formData, "afterInApp") !== "1" || (before?.success && formText(formData, "beforeInApp") !== "1")) {
+      throw new StaffError("camera_required");
+    }
+    const afterPhoto = await uploadPhoto(after.data);
+    const beforePhoto = before && before.success ? await uploadPhoto(before.data) : null;
+    // The database compares the hashes and flags a reused photo; it never refuses the close for it.
     const { error } = await (await createSessionClient()).rpc("close_report", {
       p_report_id: id,
-      p_after_photo: afterPath,
-      p_before_photo: beforePath,
+      p_after_photo: afterPhoto.path,
+      p_before_photo: beforePhoto?.path ?? null,
+      p_after_phash: afterPhoto.hash,
+      p_before_phash: beforePhoto?.hash ?? null,
     });
     if (error) throw toStaffError(error);
   });

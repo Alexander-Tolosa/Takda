@@ -24,6 +24,7 @@ const MESSAGES: Record<string, DictionaryKey> = {
   "error.not_held": "error.not_held",
   "error.bad_transition": "error.bad_transition",
   "error.photo_required": "error.photo_required",
+  "error.camera_required": "error.camera_required",
   "error.note_required": "error.note_required",
   "error.same_responder": "error.same_responder",
   "error.fixed": "error.fixed",
