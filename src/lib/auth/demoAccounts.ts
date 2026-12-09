@@ -10,6 +10,7 @@ export const DEMO_ACCOUNTS: readonly { email: string; name: string; responder: R
   { email: "barangay@takda.test", name: "Barangay Calumpang", responder: "barangay" },
   { email: "barangay2@takda.test", name: "Barangay Bakhaw", responder: "barangay" },
   { email: "barangay3@takda.test", name: "Barangay Bito-on", responder: "barangay" },
+  { email: "barangay4@takda.test", name: "Barangay Dungon B", responder: "barangay" },
   { email: "city@takda.test", name: "City office", responder: "city_office" },
   { email: "electric@takda.test", name: "Electric utility", responder: "electric_utility" },
   { email: "water@takda.test", name: "Water utility", responder: "water_utility" },
