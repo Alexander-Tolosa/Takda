@@ -55,6 +55,8 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
   const errorList = (Object.entries(errors) as [FormField, NonNullable<ReportFormState["errors"][FormField]>][]).sort(
     ([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b),
   );
+  // "Something else" folds the note into step 1, so there are only three steps to announce.
+  const steps = category === "other" ? 3 : 4;
   const parsed = ReportCategory.safeParse(category);
   const chosenBarangay = barangays.find((barangay) => barangay.id === barangayId);
 
@@ -145,7 +147,7 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
           <span className="wo-plate">
             <span className="wo-step" aria-hidden="true">1</span>
             {t("report.step1")}
-            <span className="wo-stepof sr-only">{t("report.stepOf", { n: 1 })}</span>
+            <span className="wo-stepof sr-only">{t("report.stepOf", { n: 1, total: steps })}</span>
           </span>
         </legend>
         <div className="wo-tiles" role="radiogroup" aria-invalid={Boolean(errors.category)}>
@@ -213,7 +215,7 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
           <span className="wo-plate">
             <span className="wo-step" aria-hidden="true">2</span>
             {t("report.step2")}
-            <span className="wo-stepof sr-only">{t("report.stepOf", { n: 2 })}</span>
+            <span className="wo-stepof sr-only">{t("report.stepOf", { n: 2, total: steps })}</span>
           </span>
         </legend>
         <div>
@@ -279,7 +281,7 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
           <span className="wo-plate">
             <span className="wo-step" aria-hidden="true">3</span>
             {t("report.step3")}
-            <span className="wo-stepof sr-only">{t("report.stepOf", { n: 3 })}</span>
+            <span className="wo-stepof sr-only">{t("report.stepOf", { n: 3, total: steps })}</span>
           </span>
         </legend>
         <PhotoField
@@ -301,7 +303,7 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
             <span className="wo-plate">
               <span className="wo-step" aria-hidden="true">4</span>
               {t("report.step4")}
-              <span className="wo-stepof sr-only">{t("report.stepOf", { n: 4 })}</span>
+              <span className="wo-stepof sr-only">{t("report.stepOf", { n: 4, total: steps })}</span>
             </span>
           </legend>
           <label htmlFor="note" className="label">
