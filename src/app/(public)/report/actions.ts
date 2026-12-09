@@ -7,7 +7,7 @@ import { currentDeviceHash } from "@/lib/reports/device";
 import { fileReport, OutsideCityError, RateLimitedError } from "@/lib/reports/fileReport";
 import { uploadPhoto } from "@/lib/photos/uploadPhoto";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
-import { distanceMeters } from "@/lib/rules/geo";
+import { distanceMeters, isPinNearFix, isUsableFix } from "@/lib/rules/geo";
 import { PhotoData } from "@/lib/schemas/photo";
 import { ReportInput } from "@/lib/schemas/report";
 
@@ -41,13 +41,14 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
   // Residents can only take the photo with a camera: the in-page one, or the phone's camera app.
   // The flag tells staff which one was used.
   const photoInApp = text(formData, "photoInApp") === "1";
-  // The phone's position at the shutter is required, so the office never has to search for the
-  // problem. It is only compared with the pin: the coordinates are thrown away and the distance
-  // is kept for staff (CLAUDE.md rule 14).
+  // The phone's position at the shutter is required, accurate to 100 m or better, so the office
+  // never has to search for the problem. The pin must also be close to it: a report filed from
+  // somewhere else is refused. The coordinates are thrown away and the distance is kept for staff.
   const photoLat = Number.parseFloat(text(formData, "photoLat"));
   const photoLng = Number.parseFloat(text(formData, "photoLng"));
-  const fromCamera =
-    Number.isFinite(photoLat) && Math.abs(photoLat) <= 90 && Number.isFinite(photoLng) && Math.abs(photoLng) <= 180;
+  const photoAccuracy = Number.parseFloat(text(formData, "photoAccuracy"));
+  // Same rule as the browser, so a form posted by hand cannot skip the accuracy check.
+  const fromCamera = isUsableFix({ lat: photoLat, lng: photoLng, accuracy: photoAccuracy });
 
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
@@ -60,6 +61,8 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
   if (!photo.success) errors.photo = "error.photo";
   // Checked here too: the browser check can be skipped by anyone who posts the form by hand.
   else if (!fromCamera) errors.location = "error.location";
+  // A pin far from the phone is refused, so a report always comes from the place it points at.
+  else if (parsed.success && !isPinNearFix({ lat: photoLat, lng: photoLng, accuracy: photoAccuracy }, parsed.data)) errors.pin = "error.pinTooFar";
   if (!parsed.success || !photo.success || Object.keys(errors).length > 0) return { errors };
 
   // How far the phone was from the pin, in whole metres.

@@ -5,14 +5,13 @@ import { Camera, X } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { PhotoError, prepareFrame, preparePhoto } from "@/lib/photos/preparePhoto";
-import { isUsableFix } from "@/lib/rules/geo";
 
 // Picks a photo, shrinks it in the browser, and puts the result in a hidden field for the form.
 // Camera only, for residents and staff alike (CLAUDE.md rules 13 and 16): there is no file picker
 // and no gallery. The in-app camera comes first. `location` makes the
-// phone's position required: the photo is refused when the browser gives none, so the office
-// never has to search for the problem. `onLocated` hands the position to the form, which uses it
-// to place the pin.
+// phone's position required: the photo is refused when the form has none, so the office never has
+// to search for the problem. The form watches that position and hands it in as `fix`, so there is
+// one reading on the page and no second permission prompt.
 // The in-app camera needs a secure page (https or localhost). When it cannot start, the
 // phone's own camera app opens through a `capture` input, so nobody is stuck without a photo on a
 // phone that only has its camera app to offer.
@@ -22,11 +21,10 @@ export function PhotoField({
   error,
   required = true,
   location = false,
-  onLocated,
+  fix = null,
   onPicked,
   onRemoved,
 }: {
-  onLocated?: (fix: { lat: number; lng: number }) => void;
   onPicked?: () => void;
   onRemoved?: () => void;
   name: string;
@@ -34,6 +32,8 @@ export function PhotoField({
   error?: DictionaryKey;
   required?: boolean;
   location?: boolean;
+  // The phone's position from the form. Required when `location` is on.
+  fix?: { lat: number; lng: number; accuracy: number } | null;
 }) {
   const t = useT();
   const id = useId();
@@ -49,8 +49,6 @@ export function PhotoField({
   // The phone's own camera app is the fallback when the browser camera cannot start.
   const [native, setNative] = useState(false);
   const [problem, setProblem] = useState<DictionaryKey | null>(null);
-  // The browser's own position, read at the shutter. It is required when `location` is on.
-  const [fix, setFix] = useState<{ lat: number; lng: number } | null>(null);
 
   // A closed tab must never leave the camera on.
   useEffect(() => {
@@ -75,31 +73,9 @@ export function PhotoField({
     setCameraOpen(false);
   }
 
-  // The browser's position. A coarse fix (a laptop on Wi-Fi) says little about where the photo was
-  // taken, so it counts as no position. Resolves to null when there is none, never rejects.
-  function locate(): Promise<{ lat: number; lng: number } | null> {
-    if (!location || !navigator.geolocation) return Promise.resolve(null);
-    return new Promise((resolve) => {
-      navigator.geolocation.getCurrentPosition(
-        ({ coords }) => {
-          const found = { lat: coords.latitude, lng: coords.longitude };
-          if (!isUsableFix({ ...found, accuracy: coords.accuracy })) return resolve(null);
-          setFix(found);
-          onLocated?.(found);
-          resolve(found);
-        },
-        // Refused, unavailable or timed out all mean the same thing: no position.
-        () => resolve(null),
-        { enableHighAccuracy: true, maximumAge: 60_000, timeout: 10_000 },
-      );
-    });
-  }
-
   // Opens the phone's camera app. A `capture` input is not the gallery, so this stays a camera.
   function openNativeCamera() {
     setProblem(null);
-    // Asks for permission now, inside the tap; the answer is checked when the photo comes back.
-    void locate();
     nativeInput.current?.click();
   }
 
@@ -120,8 +96,6 @@ export function PhotoField({
         audio: false,
       });
       setCameraOpen(true);
-      // Ask for permission as the camera opens, so the prompt is not a surprise at the shutter.
-      void locate();
     } catch {
       setNative(true);
       setProblem("report.photo.noCameraNoPicker");
@@ -130,7 +104,7 @@ export function PhotoField({
     }
   }
 
-  async function shoot() {
+  function shoot() {
     const frame = video.current;
     if (!frame) return;
     let image: string;
@@ -140,9 +114,9 @@ export function PhotoField({
       setProblem("report.photo.failed");
       return;
     }
-    // The camera may have been open a while: read the position again at the shutter. Without one
-    // the photo is not kept, because the office could not tell where it was taken.
-    if (location && !(await locate())) {
+    // Without a position the photo is not kept, because the office could not tell where it was
+    // taken. The form's watch keeps that position current, so there is nothing to read here.
+    if (location && !fix) {
       setProblem("report.photo.locationNeeded");
       closeCamera();
       return;
@@ -160,8 +134,8 @@ export function PhotoField({
     setBusy(true);
     setProblem(null);
     try {
-      // The camera app was open a moment ago: read the position, and refuse the photo without one.
-      if (location && !(await locate())) {
+      // The camera app was open a moment ago: refuse the photo without a position.
+      if (location && !fix) {
         setProblem("report.photo.locationNeeded");
         return;
       }
@@ -181,7 +155,6 @@ export function PhotoField({
   function remove() {
     setData("");
     setInApp(false);
-    setFix(null);
     setProblem(null);
     onRemoved?.();
   }
@@ -200,6 +173,8 @@ export function PhotoField({
           {/* Only the position is sent; the server keeps the distance and throws the coordinates away. */}
           <input type="hidden" name="photoLat" value={fix ? fix.lat.toFixed(6) : ""} />
           <input type="hidden" name="photoLng" value={fix ? fix.lng.toFixed(6) : ""} />
+          {/* The accuracy in metres, so the server applies the same 100 m limit (rule 14). */}
+          <input type="hidden" name="photoAccuracy" value={fix ? Math.round(fix.accuracy).toString() : ""} />
         </>
       ) : null}
       {data ? (

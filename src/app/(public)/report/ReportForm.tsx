@@ -7,13 +7,16 @@ import { ElectricalWarning } from "@/components/ElectricalWarning";
 import { PhotoField } from "@/components/PhotoField";
 import { PinPicker, type Pin } from "@/components/PinPicker";
 import { useT } from "@/lib/i18n/client";
-import { inIloilo } from "@/lib/rules/geo";
+import { distanceMeters, inIloilo, isPinNearFix, isUsableFix } from "@/lib/rules/geo";
 import { defaultResponder } from "@/lib/rules/responder";
 import { ReportCategory } from "@/lib/schemas/report";
 import { findBarangay, submitReport, type FormField, type ReportFormState } from "./actions";
 import { Select } from "@/components/Select";
 
 const NOTE_MAX = 280;
+// A still phone still reports its position about once a second. A fix closer than this to the kept
+// one is dropped, so standing still does not re-render the form every second.
+const FIX_STEP_METERS = 3;
 const initial: ReportFormState = { errors: {} };
 
 // Where each error message should send the resident.
@@ -36,6 +39,10 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
   const [barangayId, setBarangayId] = useState("");
   const [note, setNote] = useState("");
   const [pin, setPin] = useState<Pin | null>(null);
+  // The phone's position, watched while the form is open. It places the pin, it goes with the
+  // photo, and the pin must stay within 15 m of it.
+  const [fix, setFix] = useState<{ lat: number; lng: number; accuracy: number } | null>(null);
+  const keptFix = useRef<{ lat: number; lng: number; accuracy: number } | null>(null);
   // Errors the resident has already fixed, for this answer from the server only.
   const [cleared, setCleared] = useState<{ answer: ReportFormState; fields: FormField[] }>({ answer: state, fields: [] });
   const summary = useRef<HTMLDivElement>(null);
@@ -48,13 +55,6 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
   const errorList = (Object.entries(errors) as [FormField, NonNullable<ReportFormState["errors"][FormField]>][]).sort(
     ([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b),
   );
-  // The phone's position puts the pin where the resident is standing, unless they already placed
-  // one. A position outside Iloilo City is ignored here; the pin rule still applies to the form.
-  const placePinHere = (fix: Pin) => {
-    if (!inIloilo(fix)) return;
-    setPin((current) => current ?? fix);
-    clear("pin");
-  };
   const parsed = ReportCategory.safeParse(category);
   const chosenBarangay = barangays.find((barangay) => barangay.id === barangayId);
 
@@ -77,6 +77,36 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
   const answer = located && located.pin === pin ? located : null;
   const pinBarangay = barangays.find((barangay) => barangay.id === answer?.id);
   const goesToBarangay = parsed.success && defaultResponder(parsed.data) === "barangay";
+  // The browser asks for the phone's location once, as the form opens, and then keeps reading it.
+  // So every pin move is checked against where the resident really is, with no second prompt.
+  useEffect(() => {
+    if (!navigator.geolocation) return;
+    const watch = navigator.geolocation.watchPosition(
+      ({ coords }) => {
+        const found = { lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy };
+        if (!isUsableFix(found)) return;
+        // Drop a fix that is within a few metres of the kept one and no more accurate than it.
+        const last = keptFix.current;
+        if (last && distanceMeters(last, found) < FIX_STEP_METERS && Math.abs(found.accuracy - last.accuracy) < FIX_STEP_METERS) return;
+        keptFix.current = found;
+        setFix(found);
+        // The first good fix puts the pin where the resident is standing, unless they already
+        // placed one (rule 14). A position outside Iloilo City is ignored here; the pin rule
+        // still applies to the form.
+        if (inIloilo(found)) setPin((current) => current ?? { lat: found.lat, lng: found.lng });
+      },
+      // Refused or unavailable: the photo step still asks, and the server still checks.
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 15_000, timeout: 20_000 },
+    );
+    return () => navigator.geolocation.clearWatch(watch);
+  }, []);
+  // A pin further than 15 m from the phone, plus capped room for the phone's accuracy, stops the
+  // send. One message serves the warning and the disabled button, so they can never disagree.
+  const farMessage =
+    pin !== null && fix !== null && !isPinNearFix(fix, pin)
+      ? t("report.pin.tooFar", { n: Math.round(distanceMeters(fix, pin)) })
+      : null;
 
   // After a failed send, bring the summary into view and move focus to it for screen readers.
   useEffect(() => {
@@ -229,7 +259,7 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
           label={t("report.photo.take")}
           error={errors.photo ?? errors.location}
           location
-          onLocated={placePinHere}
+          fix={fix}
           onPicked={() => {
             clear("photo");
             clear("location");
@@ -275,7 +305,13 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
       ) : null}
 
       <div className="wo-foot">
-        <button type="submit" disabled={pending} className="btn btn-primary w-full sm:w-auto sm:justify-self-start">
+        {/* A pin away from the phone would let someone file about a place they are not at. */}
+        {farMessage ? (
+          <p role="alert" className="error-text">
+            {farMessage}
+          </p>
+        ) : null}
+        <button type="submit" disabled={pending || farMessage !== null} className="btn btn-primary w-full sm:w-auto sm:justify-self-start">
           <Send aria-hidden="true" size={20} />
           {pending ? t("report.submitting") : t("report.submit")}
         </button>
