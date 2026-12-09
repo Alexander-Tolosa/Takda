@@ -14,6 +14,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { Timeline } from "@/components/Timeline";
 import { requireStaff } from "@/lib/auth/staff";
+import { countStillBroken } from "@/lib/data/fixFlags";
 import { getEvents, getReport } from "@/lib/data/publicReports";
 import { getT } from "@/lib/i18n/server";
 import { PHOTO_NEAR_PIN_METERS } from "@/lib/rules/geo";
@@ -45,6 +46,8 @@ export default async function StaffReportPage({
 
   const events = await getEvents(id);
   const fixed = report.status === "fixed";
+  // Only a fixed report can be flagged, so open ones skip the query.
+  const stillBroken = fixed ? await countStillBroken(id) : 0;
   const message = flashMessage(flash);
   // Where the camera was when the resident took the photo, compared with the pin. A hint only:
   // the report is never held back, and a fix that is missing or too coarse says nothing.
@@ -93,6 +96,8 @@ export default async function StaffReportPage({
           {report.far_from_pin ? <Notice tone="warn">{t("detail.farFromPin")}</Notice> : null}
           {!report.photo_in_app && report.before_photo ? <Notice tone="warn">{t("detail.photoNotInApp")}</Notice> : null}
           {report.before_photo ? <Notice tone="info">{photoLocation}</Notice> : null}
+
+          {stillBroken > 0 ? <Notice tone="warn">{t("detail.stillBroken.count", { n: stillBroken })}</Notice> : null}
 
           {fixed || !holds ? (
             <Notice tone="info">{t("staff.readonly")}</Notice>

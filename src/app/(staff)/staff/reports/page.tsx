@@ -8,6 +8,7 @@ import { Notice } from "@/components/Notice";
 import { ReportRow } from "@/components/ReportRow";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireStaff } from "@/lib/auth/staff";
+import { listStillBroken } from "@/lib/data/fixFlags";
 import { listBarangays } from "@/lib/data/publicReports";
 import { listHeld, listReferredIn } from "@/lib/data/staffReports";
 import { dictionary, type DictionaryKey } from "@/lib/i18n/dictionary";
@@ -35,11 +36,12 @@ export default async function StaffReportsPage({ searchParams }: { searchParams:
   const tab: Tab = params.tab === "referred" || params.tab === "done" ? params.tab : "todo";
   const filters = parseReportFilters(params);
   const flash = flashMessage(params.flash);
-  const [held, referredIn, barangays] = await Promise.all([
+  const [held, referredIn, barangays, stillBroken] = await Promise.all([
     listHeld(staff),
     listReferredIn(staff),
     // Barangay staff only see their own barangay, so a barangay filter would be pointless.
     staff.responder === "barangay" ? Promise.resolve(null) : listBarangays(),
+    listStillBroken(),
   ]);
   const base = tab === "referred" ? referredIn : tab === "done" ? held.filter((r) => r.status === "fixed") : held.filter((r) => r.status !== "fixed");
   const reports = filterReports(base, filters);
@@ -123,6 +125,9 @@ export default async function StaffReportsPage({ searchParams }: { searchParams:
                       <ReferForm id={report.id} responder={report.responder} back="reports" t={t} />
                     </div>
                   </details>
+                ) : null}
+                {stillBroken.has(report.id) ? (
+                  <p className="font-bold">{t("detail.stillBroken.count", { n: stillBroken.get(report.id) ?? 0 })}</p>
                 ) : null}
               </ReportRow>
             ))}
