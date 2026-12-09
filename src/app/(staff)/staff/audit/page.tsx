@@ -7,6 +7,7 @@ import { getT } from "@/lib/i18n/server";
 import { AUDIT_KINDS, filterAudit, parseAuditFilters } from "@/lib/rules/auditFilter";
 import { ReportCategory } from "@/lib/schemas/report";
 import { dictionary } from "@/lib/i18n/dictionary";
+import { Select } from "@/components/Select";
 
 export const metadata: Metadata = { title: dictionary["audit.title"] };
 
@@ -32,21 +33,21 @@ export default async function StaffAuditPage({ searchParams }: { searchParams: P
       <form method="get" aria-label={t("filter.title")} className="panel grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label htmlFor="a-kind" className="label">{t("audit.kind")}</label>
-          <select id="a-kind" name="kind" defaultValue={filters.kind ?? ""} className="field">
+          <Select id="a-kind" name="kind" defaultValue={filters.kind ?? ""}>
             <option value="">{t("filter.any")}</option>
             {AUDIT_KINDS.map((kind) => (
               <option key={kind} value={kind}>{t(`audit.kind.${kind}`)}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label htmlFor="a-category" className="label">{t("filter.category")}</label>
-          <select id="a-category" name="category" defaultValue={filters.category ?? ""} className="field">
+          <Select id="a-category" name="category" defaultValue={filters.category ?? ""}>
             <option value="">{t("filter.any")}</option>
             {ReportCategory.options.map((category) => (
               <option key={category} value={category}>{t(`category.${category}`)}</option>
             ))}
-          </select>
+          </Select>
         </div>
         <div>
           <label htmlFor="a-from" className="label">{t("audit.from")}</label>
