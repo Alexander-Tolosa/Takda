@@ -69,9 +69,11 @@ for (const name of ["before", "after"]) {
 
 const found = await admin.from("barangays").select("id, name, lat, lng").in("name", NAMES);
 if (found.error) fail("Could not read barangays", found.error);
-// Bito-on gets a login but no sample reports, so it is looked up apart from NAMES.
+// Bito-on and Dungon B get a login but no sample reports, so they are looked up apart from NAMES.
 const bito = await admin.from("barangays").select("id").eq("name", "Bito-on").single();
 if (bito.error) fail("Could not find Bito-on", bito.error);
+const dungonB = await admin.from("barangays").select("id").eq("name", "Dungon B").single();
+if (dungonB.error) fail("Could not find Dungon B", dungonB.error);
 const BARANGAYS = NAMES.map((name) => {
   const row = found.data.find((b) => b.name === name);
   if (!row || row.lat === null) fail("Barangays are missing", new Error(`${name}: apply the migrations first`));
@@ -82,6 +84,7 @@ const STAFF = [
   { email: "barangay@takda.test", responder: "barangay", barangay_id: BARANGAYS[0].id },
   { email: "barangay2@takda.test", responder: "barangay", barangay_id: BARANGAYS[1].id },
   { email: "barangay3@takda.test", responder: "barangay", barangay_id: bito.data.id },
+  { email: "barangay4@takda.test", responder: "barangay", barangay_id: dungonB.data.id },
   { email: "city@takda.test", responder: "city_office", barangay_id: null },
   { email: "electric@takda.test", responder: "electric_utility", barangay_id: null },
   { email: "water@takda.test", responder: "water_utility", barangay_id: null },
