@@ -165,6 +165,7 @@ Acknowledge, pass on, and close with proof.
 ## Barangay filter `barangay-filter`
 
 - [Component](../src/components/BarangayFilter.tsx)
+- [Shared dropdown](../src/components/Select.tsx)
 
 ## Labels `language`
 

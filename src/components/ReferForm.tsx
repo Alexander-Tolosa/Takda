@@ -4,6 +4,7 @@ import { referReport } from "@/app/(staff)/staff/referActions";
 import type { T } from "@/lib/i18n/server";
 import { Responder } from "@/lib/schemas/report";
 import { SubmitButton } from "./SubmitButton";
+import { Select } from "@/components/Select";
 
 // Staff pick the holding responder and say why in a short public note. The clock never resets.
 // The ids carry the report id because the dashboard shows one of these under every row.
@@ -27,7 +28,7 @@ export function ReferForm({
         <label htmlFor={`to-${id}`} className="label">
           {t("action.refer.to")}
         </label>
-        <select id={`to-${id}`} name="to" className="field" defaultValue="" required>
+        <Select id={`to-${id}`} name="to" defaultValue="" required>
           <option value="" disabled>
             —
           </option>
@@ -38,7 +39,7 @@ export function ReferForm({
                 {t(`responder.${option}`)}
               </option>
             ))}
-        </select>
+        </Select>
       </div>
       <div>
         <label htmlFor={`note-${id}`} className="label">

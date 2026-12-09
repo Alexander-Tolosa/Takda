@@ -11,6 +11,7 @@ import { distanceMeters, inIloilo, isPinNearFix, isUsableFix } from "@/lib/rules
 import { defaultResponder } from "@/lib/rules/responder";
 import { ReportCategory } from "@/lib/schemas/report";
 import { findBarangay, submitReport, type FormField, type ReportFormState } from "./actions";
+import { Select } from "@/components/Select";
 
 const NOTE_MAX = 280;
 // A still phone still reports its position about once a second. A fix closer than this to the kept
@@ -192,7 +193,7 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
             {t("report.barangay")}
           </label>
           {/* No name: this only helps place the pin. The pin decides who gets the report. */}
-          <select id="barangayId" value={barangayId} onChange={(event) => setBarangayId(event.target.value)} className="field">
+          <Select id="barangayId" value={barangayId} onChange={(event) => setBarangayId(event.target.value)}>
             <option value="" disabled>
               {t("report.barangay.choose")}
             </option>
@@ -201,7 +202,7 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
                 {barangay.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div id="f-pin" tabIndex={-1} className="grid gap-3">
