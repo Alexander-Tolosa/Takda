@@ -76,7 +76,7 @@ A resident picks a category and barangay, drops a pin, adds a photo and a note.
 - [Photo field with the in-app camera](../src/components/PhotoField.tsx), [server check](../src/lib/schemas/photo.ts), [size rules](../src/lib/photos/fit.ts), [storage path](../src/lib/photos/photoUrl.ts)
 - Residents filing a report use the in-app camera only. Staff closing a report use the camera too: no file picker, no gallery.
 - The in-app camera needs a secure page. When it cannot start (a plain `http://` address, a refused camera or no webcam), the resident can open the phone's own camera app through a `capture` input, which is still the camera, not the gallery.
-- The camera reads the phone's position at the shutter; only the distance to the pin is stored, and staff see whether the photo was taken where the report says. [Migration](../supabase/migrations/20261204000000_photo_location.sql)
+- The form asks for the phone's position once and watches it, so the pin is checked as it moves; only the distance to the pin is stored, and staff see whether the photo was taken where the report says. [Migration](../supabase/migrations/20261204000000_photo_location.sql)
 - [Check and resize in the browser](../src/lib/photos/preparePhoto.ts)
 - Reused-photo check: the server hashes every stored photo ([difference hash](../src/lib/photos/photoHash.ts), [tests](../src/lib/photos/photoHash.test.ts)) and the database compares the hashes and sets `photo_reused`, shown to staff as a warning that never blocks. [Migration](../supabase/migrations/20261208000000_reused_photo.sql)
 - [Upload on the server](../src/lib/photos/uploadPhoto.ts)
@@ -86,7 +86,9 @@ A resident picks a category and barangay, drops a pin, adds a photo and a note.
 
 The pin is stored with `far_from_pin` when it is far from the barangay centre, and a photo taken
 with the file picker is stored with `photo_in_app` false (only the demo seed has one now). Staff see
-a warning; the resident is never blocked.
+a warning for those. The pin must also be within 15 m of the phone's position, plus up to 30 m for
+the phone's own accuracy: the form refuses a pin further away, and the server checks it again, so nobody can file
+about a place they are not at.
 
 - [Distance rules](../src/lib/rules/geo.ts)
 - [Migration](../supabase/migrations/20261203000000_location_check.sql)

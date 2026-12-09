@@ -155,6 +155,8 @@ const en = {
   "report.map.centre.help": "No map tap needed. You can then adjust the pin with the arrow buttons.",
   "report.pin.goesTo": "This goes to Barangay {name}.",
   "report.pin.in": "The pin is in Barangay {name}.",
+  "report.pin.tooFar":
+    "You are {n} m from the pin. Press Use my location, or move the pin to where you are. You cannot send the report from here.",
   "report.map.nudge": "Move the pin",
   "report.map.north": "North",
   "report.map.south": "South",
@@ -178,7 +180,7 @@ const en = {
   "report.photo.helpLocation":
     "Turn on your phone's location. Takda needs it so the office can find the problem without searching. Your phone shrinks the photo before sending, and only the distance from your pin is kept, not where you are.",
   "report.photo.locationNeeded":
-    "We could not find where you are. Turn on your phone's location, allow it for this site, then take the photo again.",
+    "We could not get a close enough location. Turn on your phone's location and allow it for this site. A reading outdoors is better. Then take the photo again.",
   "report.photo.working": "Preparing photo...",
   "report.photo.badType": "Use a JPG, PNG or WebP photo.",
   "report.photo.tooBig": "That photo is over 15 MB. Choose a smaller one.",
@@ -522,8 +524,11 @@ const en = {
   "error.category": "Choose what is wrong.",
   "error.outsideCity": "That pin is outside Iloilo City. Move it inside the city.",
   "error.pin": "Drop a pin inside Iloilo City.",
+  "error.pinTooFar":
+    "The pin is too far from where you are. Press Use my location, or move the pin to where you are.",
   "error.photo": "Add a photo.",
-  "error.location": "Turn on your location and take the photo again, so the office can find the problem.",
+  "error.location":
+    "Turn on your location and take the photo again. Your phone must give its place to within 100 m, so step outside if you can.",
   "error.note": "Keep the note under 280 characters.",
   "error.rate_limited": "You sent 5 reports in the last hour. Please try again later.",
   "error.not_found": "We could not find that report.",
