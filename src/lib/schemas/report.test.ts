@@ -24,6 +24,12 @@ describe("ReportInput", () => {
     expect(ReportInput.safeParse({ ...valid, ...change }).success).toBe(false);
   });
 
+  it("requires a note for something else, and only then", () => {
+    expect(ReportInput.safeParse({ ...valid, category: "other" }).success).toBe(false);
+    expect(ReportInput.safeParse({ ...valid, category: "other", note: "   " }).success).toBe(false);
+    expect(ReportInput.safeParse({ ...valid, category: "other", note: "Fallen sign" }).success).toBe(true);
+  });
+
   it("drops fields only the server may set", () => {
     const parsed = ReportInput.parse({ ...valid, status: "fixed", created_at: "2000-01-01", responder: "city_office" });
     expect(Object.keys(parsed).sort()).toEqual(["category", "lat", "lng"]);

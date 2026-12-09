@@ -19,8 +19,8 @@ async function file(options: { device?: string; category?: string; lat?: number;
   const rows = await queryAs<{ id: string; duplicate_of: string | null }>(
     db,
     "service_role",
-    `insert into reports (category, location, barangay_id, device_hash)
-     values ($1, extensions.st_geogfromtext('SRID=4326;POINT(122.56 ' || $2::text || ')'), $3, $4)
+    `insert into reports (category, location, barangay_id, device_hash, note)
+     values ($1, extensions.st_geogfromtext('SRID=4326;POINT(122.56 ' || $2::text || ')'), $3, $4, 'test note')
      returning id, duplicate_of`,
     [category, lat, barangay, device],
   );

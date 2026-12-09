@@ -47,6 +47,7 @@ Feature freeze is Dec 7.
 Tables, access rules, forward-only status, photo proof, event history.
 
 - [Schema migration](../supabase/migrations/20261201000000_schema.sql). Change it with a new migration once it has been applied.
+- A report in the "other" category must have a note: [migration](../supabase/migrations/20261209000000_other_needs_note.sql), [tests](../tests/db/otherNeedsNote.test.ts)
 - [Status rules](../src/lib/rules/status.ts), [default responder](../src/lib/rules/responder.ts)
 - [Input and row types](../src/lib/schemas/report.ts)
 - Tests: [security](../tests/db/security.test.ts), [status and referral](../tests/db/status.test.ts), [SQL and TypeScript match](../tests/db/parity.test.ts)

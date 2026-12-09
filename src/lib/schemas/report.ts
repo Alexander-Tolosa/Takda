@@ -19,12 +19,18 @@ export type ReportCategory = z.infer<typeof ReportCategory>;
 export type Responder = z.infer<typeof Responder>;
 
 // What a resident sends. Barangay, status, responder and filing time are decided by the server.
-export const ReportInput = z.object({
+// The plain fields, kept apart because a schema with a refine cannot be picked from.
+export const ReportFields = z.object({
   category: ReportCategory,
   note: z.string().trim().max(280).optional(),
   // Rough bounding box around Iloilo City: rejects pins outside the service area.
   lat: z.number().min(10.62).max(10.8),
   lng: z.number().min(122.45).max(122.64),
+});
+export const ReportInput = ReportFields.refine((input) => input.category !== "other" || Boolean(input.note), {
+  // "Something else" says nothing by itself, so the resident must describe it.
+  path: ["note"],
+  message: "note_required_for_other",
 });
 export type ReportInput = z.infer<typeof ReportInput>;
 

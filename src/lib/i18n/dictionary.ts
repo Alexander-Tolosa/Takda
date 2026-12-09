@@ -137,7 +137,7 @@ const en = {
 
   "report.title": "File a report",
   "report.lede": "It takes about 30 seconds. You do not need an account.",
-  "report.stepOf": "Step {n} of 4",
+  "report.stepOf": "Step {n} of {total}",
   "report.step1": "What is wrong?",
   "report.step2": "Where is it?",
   "report.step3": "Add a photo",
@@ -187,6 +187,8 @@ const en = {
   "report.photo.failed": "We could not read that photo. Try another.",
   "report.note.label": "Note",
   "report.note.help": "Say what you see. Do not write names or phone numbers.",
+  "report.other.label": "What is the problem?",
+  "report.other.help": "Describe what you see so the right office can act. Do not write names or phone numbers.",
   "report.note.count": "{n} of 280",
   "report.submit": "Send report",
   "report.submitting": "Sending...",
@@ -529,6 +531,7 @@ const en = {
   "error.photo": "Add a photo.",
   "error.location":
     "Turn on your location and take the photo again. Your phone must give its place to within 100 m, so step outside if you can.",
+  "error.note_other": "Describe the problem in a few words.",
   "error.note": "Keep the note under 280 characters.",
   "error.rate_limited": "You sent 5 reports in the last hour. Please try again later.",
   "error.not_found": "We could not find that report.",
