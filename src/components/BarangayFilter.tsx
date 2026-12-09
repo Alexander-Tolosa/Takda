@@ -1,6 +1,6 @@
 "use client";
 // FEATURE: barangay-filter | OWNER: Nizon | STATUS: built
-import { ChevronDown } from "lucide-react";
+import { Select } from "./Select";
 import { useT } from "@/lib/i18n/client";
 
 // A plain GET form, so it works without JavaScript and the choice lives in the address. With
@@ -20,25 +20,18 @@ export function BarangayFilter({
       {Object.entries(keep).map(([name, value]) =>
         value ? <input key={name} type="hidden" name={name} value={value} /> : null,
       )}
-      <div className="relative min-w-0 flex-1">
+      <div className="min-w-0 flex-1">
         <label htmlFor="barangay" className="sr-only">
           {t("board.filter.barangay")}
         </label>
-        <select
-          id="barangay"
-          name="barangay"
-          defaultValue={selected ?? ""}
-          className="field cursor-pointer appearance-none truncate pr-9 font-semibold"
-          onChange={(event) => event.currentTarget.form?.requestSubmit()}
-        >
+        <Select id="barangay" name="barangay" defaultValue={selected ?? ""} className="font-semibold" onChange={(event) => event.currentTarget.form?.requestSubmit()}>
           <option value="">{t("board.filter.all")}</option>
           {barangays.map((barangay) => (
             <option key={barangay.id} value={barangay.id}>
               {barangay.name}
             </option>
           ))}
-        </select>
-        <ChevronDown aria-hidden="true" size={18} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink" />
+        </Select>
       </div>
       {/* With JavaScript the choice applies on change, so Apply only shows on setups without it. */}
       <noscript>
