@@ -204,6 +204,42 @@ html:has(.landing) {
   }
 }
 
+/* On wide screens the bar spans the whole window, so its parts grow with it instead of looking lost.
+   Rem-sized pieces step up together; the header height is a variable, so the pinned scenes follow. */
+@media (min-width: 90rem) {
+  .landing {
+    --lp-header: 4.5rem;
+  }
+  .lp-brand {
+    font-size: 1.5rem;
+  }
+  .lp-brand svg {
+    width: 2.125rem;
+    height: 2.125rem;
+  }
+  .lp-nav {
+    gap: 0.5rem;
+  }
+  .lp-nav a:not(.btn) {
+    min-height: 3.25rem;
+    padding-inline: 0.875rem;
+    font-size: 1.0625rem;
+  }
+  .lp-nav .btn.lp-nav-cta {
+    min-height: 3.25rem;
+    padding-inline: 1.375rem;
+    font-size: 1.0625rem;
+  }
+  .landing .lp-follow {
+    min-height: 3.25rem;
+    padding-inline: 1.125rem;
+    font-size: 1rem;
+  }
+  .lp-follow .reg {
+    font-size: 1.25rem;
+  }
+}
+
 /* Buttons and links */
 .landing .btn.lp-cta-large {
   min-height: 3.5rem;
