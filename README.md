@@ -75,7 +75,7 @@ Received  ──►  Acknowledged  ──►  Fixed
 3. **Acknowledged.** Staff at the responsible office acknowledge it in two taps, so everyone can see someone has it.
 4. **Referred, if needed.** If the report belongs to another office, staff refer it with a short public note. Road damage that the barangay cannot repair, such as a large pothole on a city road, is passed to the city office this way. The referral is saved as an event and the clock keeps running.
 5. **Repaired.** The work is done outside the app.
-6. **Fixed.** Staff upload the after photo and mark the report Fixed. The database requires both photos. The clock stops and the proof stays public.
+6. **Fixed.** Staff take the after photo with the camera and mark the report Fixed. The database requires both photos. The clock stops and the proof stays public.
 
 ### Who responds
 
@@ -96,7 +96,7 @@ Every report has a responder: **barangay**, **city office**, **electric utility*
 
 | Feature | Description |
 | :--- | :--- |
-| Citizen report form | Category, map pin, short note and photo. No account. Photos are resized to about 1280 px in the browser before upload. |
+| Citizen report form | Category, map pin, short note and a live camera photo. No account. Photos are resized to about 1280 px in the browser before upload. |
 | Public board with live clocks | List and map views, status tabs, a barangay filter, and running clocks. |
 | Staff dashboard | Acknowledge in two taps, then close with before and after photos. |
 | Duplicate merging | Same-category reports within 30 metres join one report with a confirmation count. |
@@ -111,6 +111,8 @@ Every report has a responder: **barangay**, **city office**, **electric utility*
 | Offline report queue | A report filed on a weak connection is sent later. | Not built yet |
 | Withdraw a report | A resident can withdraw a report filed by mistake, from the phone that filed it, while it is still Received and no one else has confirmed it. A phone that only confirmed a report can take its confirmation back. The report leaves the board and the office lists, but the row and its history stay. | Built |
 | Still broken | Someone who filed or confirmed a Fixed report can say the fix did not hold. It adds to a count seen by the public and staff, and does not change the status or clock. | Built |
+| Photo checks | Photos come from the camera only, for residents and for staff closing a report. Filing needs the phone's location, and the pin must be within about 15 m of the phone. Staff see a warning when the photo was taken far from the pin, or when a photo looks like one already used on another report. The warnings never block a report. | Built |
+| Staff accounts | A city office account adds barangay logins. There is no public sign-up. | Built |
 
 ### Out of scope
 
@@ -180,6 +182,8 @@ The schema is in [`supabase/migrations/`](supabase/migrations/).
 | **Spam limit** | At most 5 reports per device per hour, using the hashed device id. |
 | **Neutral stats** | Median days open, grouped by category only. |
 | **Referral** | Changes the responder, requires a public note, writes a `referred` event. The clock is not reset. |
+| **Reused-photo flag** | Each photo gets a 64-bit hash. The database compares it with the photos of every other report, before and after, and sets `photo_reused` when they are 6 bits or fewer apart. It warns staff and never blocks. |
+| **Withdraw** | A resident can withdraw a report only while it is Received and unconfirmed. It sets `withdrawn_at` and logs a `withdrawn` event. Nothing is deleted, and the public views leave the report out. |
 
 ---
 
@@ -286,7 +290,7 @@ npx supabase db push --remote --yes
 npm run seed
 ```
 
-`npm run seed` creates the photo bucket, the five demo staff logins and 18 sample reports. The 180 barangays come from the migrations. It refuses to run if reports already exist.
+`npm run seed` creates the photo bucket, the seven demo staff logins and the sample reports. The 180 barangays come from the migrations. It refuses to run if reports already exist.
 
 > Tell Alexander before you run `db push` against production. The files in `supabase/drafts/` are notes and are never applied.
 
@@ -362,7 +366,7 @@ Takda/
 │       ├── schemas/           # Zod schemas, the single source of truth for input
 │       ├── rules/             # Pure functions for geo and stats, unit tested
 │       ├── i18n/              # Label dictionary (English)
-│       ├── photos/            # In-browser resize and size rules
+│       ├── photos/            # Resize, size rules and the photo hash
 │       ├── data/              # Supabase queries
 │       └── supabase/          # Browser and server clients
 ├── supabase/
@@ -387,6 +391,7 @@ The database and the server enforce the key rules, so a bug in one screen cannot
 - **Parameterized queries only.** No SQL is built from strings.
 - **Validation at every boundary.** Zod checks each input. The report form rejects pins outside the Iloilo City bounding box. Photos are checked for type and size.
 - **Untrusted text.** Resident notes are shown as plain text, never as HTML.
+- **Photo checks flag, they never block.** A live camera cannot stop someone photographing a screen, so Takda adds a location check, a distance warning and a reused-photo flag for staff. Nobody can delete a report: staff changes are events, and a resident can only withdraw their own unanswered report.
 - **Neutral by design.** Statistics are by category only. Takda never ranks barangays, officials, offices or companies, and never shows response times by responder.
 - **Accessibility.** Mobile first from 320 px, touch targets of at least 44 px, text contrast that meets WCAG AA, and a skip link. A low-signal flow works on slow networks and older school computers.
 
@@ -406,7 +411,7 @@ Takda has not been piloted, so we make no claims about real-world results. We cl
 
 **Built:** the public and staff screens on Supabase, the database schema and its tests, and the rules, schemas and dictionary with unit tests.
 
-**Not built:** the offline report queue.
+**Not built:** the offline report queue, removing a staff account or resetting its password, and blurring faces or plates in public photos.
 
 **After the hackathon:**
 
