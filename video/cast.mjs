@@ -20,7 +20,7 @@ export async function startCast(page, outFile, { width, height }) {
     const file = path.join(dir, `${String(frames.length).padStart(6, "0")}.jpg`);
     frames.push({ file, t: metadata.timestamp });
     writes.push(writeFile(file, Buffer.from(data, "base64")));
-    cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
+    cdp.send("Page.screencastFrameAck", { sessionId }).catch((e) => console.warn(`Frame ack failed: ${e.message}`));
   });
   await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: width, maxHeight: height, everyNthFrame: 1 });
   const started = Date.now() / 1000;

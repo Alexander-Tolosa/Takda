@@ -25,10 +25,14 @@ Two things were simulated, and the video says so on screen (a "Test camera and l
 
 The filed report is real and stays on the live board as Fixed: Drainage, Calumpang, id `3c574606-4a88-4ebb-9fa4-60798b8d96a5`. Its note reads "Recorded with a test camera for the Takda demo video."
 
-Recordings and build inputs are not in git. On a fresh clone, run `cd video && npm ci`, re-record the clips (or copy them from whoever has them), then copy:
+Recordings and build inputs are not in git. **Keep a backup of `footage/` and `out/`.** `build.mjs` fits only the Dec 10 take (trim points, ring positions, the date and "Three reports waiting"), so rebuild from those original clips. A new take needs `build.mjs` re-timed, or it renders wrong without any error.
+
+Needs Node, FFmpeg and Python 3, on macOS or Linux. On a fresh clone, run `cd video && npm ci && npx playwright install chromium`, create `video/backup/assets/{clips,js,fonts}`, then copy:
 - the clips into `video/backup/assets/clips/`
 - `video/node_modules/gsap/dist/gsap.min.js` into `video/backup/assets/js/`
 - the Figtree 500 and 700 latin `.woff2` files from `video/node_modules/@fontsource/figtree/files/` into `video/backup/assets/fonts/`
+
+After copying `gsap.min.js`, local `npm run lint` fails on it. CI is not affected.
 
 The recording scripts also need folders and camera files that are not in git. From the repo root, before recording:
 
@@ -56,7 +60,8 @@ Full log, with URLs, start times and devices: `footage/CAPTURE_LOG.md`.
 
 ## Rebuild
 
-- **Footage:** `video/record-*.mjs`. `record-file.mjs` refuses to file a second report while `footage/REPORT_ID` exists.
+- **Footage:** `video/record-*.mjs`. `record-file.mjs` refuses to file a second report while `footage/REPORT_ID` exists, and the committed one points at a report that is already Fixed. A full re-record means deleting it, which **files a new real report on the live site**. If a run fails after "Send report", check the live board before running it again: the report may already be filed.
+  Order, from `video/`: `node record-board.mjs board-before 15 --pick`, `node record-file.mjs`, `node record-board.mjs board-received 20`, `node record-staff.mjs ack`, `node record-staff.mjs close`, `node record-hero.mjs`. Check the board yourself after `close`: the script does not confirm it worked.
 - **Video:** `cd video/backup && node build.mjs && npx hyperframes check && npx hyperframes render -o ../../out/render-raw.mp4 -q delivery --video-frame-format png`
 - **Faststart remux:** `ffmpeg -i out/render-raw.mp4 -c copy -an -movflags +faststart out/takda-demo-backup.mp4`
 
