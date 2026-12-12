@@ -156,3 +156,4 @@ Taken from the team's planning notes, which do not date them.
 ## Dec 12
 
 - Versioned the demo video sources (capture scripts, composition builder, notes). Recordings and build output are gitignored.
+- Demo capture scripts: record-file marks the attempt before sending, record-staff fails if the action is refused, and ESLint skips video/.

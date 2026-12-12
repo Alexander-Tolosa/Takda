@@ -6,5 +6,6 @@ export default defineConfig([
   ...nextVitals,
   ...nextTypescript,
   // .claude/ holds vendored agent skills (minified third-party scripts), not Takda code.
-  globalIgnores([".next/**", "next-env.d.ts", ".claude/**"]),
+  // video/ holds offline capture tooling and gitignored copies of minified libraries, not app code.
+  globalIgnores([".next/**", "next-env.d.ts", ".claude/**", "video/**"]),
 ]);

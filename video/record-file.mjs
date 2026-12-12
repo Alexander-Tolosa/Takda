@@ -1,5 +1,6 @@
 // Resident files one drainage report in Calumpang on the live site, with the test camera.
-// Runs once: the new id goes to footage/REPORT_ID, and a second run refuses to file again.
+// Runs once: footage/REPORT_ID is written before sending, so a second run refuses to file again
+// even if the first one failed part way. The new id replaces the placeholder on success.
 // `--dry` stops before "Send report" and files nothing.
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
@@ -7,9 +8,12 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { ROOT, SITE, PHONE, PHONE_PX, fakeCamera, startCast, centre, sleep, log } from "./cast.mjs";
 
-const dry = process.argv.includes("--dry");
+// A mistyped --dry must not fall through to a real filing.
+const args = process.argv.slice(2);
+if (args.some((a) => a !== "--dry")) throw new Error(`Unknown argument: ${args.join(" ")}. Use no argument, or --dry.`);
+const dry = args.includes("--dry");
 const idFile = path.join(ROOT, "footage/REPORT_ID");
-if (!dry && existsSync(idFile)) throw new Error("footage/REPORT_ID exists: the report was already filed. Not filing again.");
+if (!dry && existsSync(idFile)) throw new Error("footage/REPORT_ID exists: a report was already filed, or a run failed while sending. If it says pending, check the live board before deleting it. Not filing again.");
 
 // Inside Calumpang, more than 1 km from every open report there.
 const HERE = { latitude: 10.6838, longitude: 122.5372, accuracy: 8 };
@@ -53,6 +57,7 @@ if (dry) {
   process.exit(0);
 }
 const tSubmit = Date.now();
+await writeFile(idFile, `pending ${new Date(tSubmit).toISOString()}\n`);
 await send.click();
 await page.waitForURL(/\/report\/done\?id=/, { timeout: 30000 });
 const url = new URL(page.url());
