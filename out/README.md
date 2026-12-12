@@ -30,7 +30,13 @@ Recordings and build inputs are not in git. On a fresh clone, run `cd video && n
 - `video/node_modules/gsap/dist/gsap.min.js` into `video/backup/assets/js/`
 - the Figtree 500 and 700 latin `.woff2` files from `video/node_modules/@fontsource/figtree/files/` into `video/backup/assets/fonts/`
 
-The fake camera reads `footage/cam/before.y4m` and `after.y4m`: make the PNGs with `node make-cam-frames.mjs`, then convert each with ffmpeg.
+The recording scripts also need folders and camera files that are not in git. From the repo root, before recording:
+
+```bash
+mkdir -p footage/desktop footage/cam
+(cd video && node make-cam-frames.mjs)
+for n in before after; do ffmpeg -loop 1 -framerate 15 -i footage/cam/$n.png -frames:v 15 -pix_fmt yuv420p footage/cam/$n.y4m; done
+```
 
 ## Where every clip came from
 
