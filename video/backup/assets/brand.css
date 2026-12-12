@@ -1,0 +1,32 @@
+/* Takda brand for the backup video. Tokens copied from src/app/globals.css and DESIGN.md. */
+@font-face { font-family: "Figtree"; font-weight: 500; src: url("fonts/figtree-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 700; src: url("fonts/figtree-latin-700-normal.woff2") format("woff2"); }
+:root { --surface: #ffffff; --quiet: #f3f4f5; --line: #e3e4e8; --ink: #0b0b0d; --soft: #5b5d66; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--quiet); }
+h1, h2, .label { font-weight: 700; letter-spacing: -0.015em; }
+.num { font-variant-numeric: tabular-nums; }
+/* Signposts: bottom-left, sentence case, at most six words, never over a pill or clock. */
+.label { position: absolute; left: 192px; top: 976px; font-size: 40px; line-height: 56px; display: flex; align-items: center; gap: 20px; opacity: 0; }
+.tags { position: absolute; left: 192px; top: 904px; display: flex; gap: 16px; opacity: 0; }
+.tag { font-size: 28px; font-weight: 500; letter-spacing: 0; line-height: 1; padding: 10px 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); }
+.corner { position: absolute; right: 192px; top: 990px; font-size: 28px; line-height: 28px; font-weight: 500; color: var(--soft); }
+/* Desktop captures in a minimal browser frame with the real URL. */
+.desk { position: absolute; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); box-shadow: 0 18px 48px rgba(11, 11, 13, 0.10); }
+.bar { height: 44px; display: flex; align-items: center; gap: 16px; padding: 0 16px; background: var(--quiet); border-bottom: 1px solid var(--line); }
+.dots { display: flex; gap: 8px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); display: block; }
+.url { flex: 1; height: 30px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 18px; font-weight: 500; color: var(--soft); display: flex; align-items: center; padding: 0 14px; white-space: nowrap; overflow: hidden; }
+.url b { font-weight: 500; color: var(--ink); }
+.view { position: relative; overflow: hidden; }
+.cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.cam video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.ring { position: absolute; border: 6px solid var(--ink); border-radius: 14px; opacity: 0; box-shadow: 0 0 0 3px var(--surface); }
+/* Phone clips in a plain ink phone frame. */
+.phone { position: absolute; width: 418px; height: 900px; padding: 12px; border-radius: 44px; background: var(--ink); border: 1px solid var(--line); box-shadow: 0 18px 48px rgba(11, 11, 13, 0.14); }
+.screen { position: relative; width: 394px; height: 876px; border-radius: 16px; overflow: hidden; background: var(--surface); }
+.screen video { position: absolute; left: 0; top: 0; width: 394px; height: 876px; object-fit: cover; }
+.card { position: absolute; left: 192px; right: 192px; top: 0; bottom: 140px; display: flex; flex-direction: column; justify-content: center; gap: 40px; }
+.zoom { position: absolute; inset: 0; transform-origin: 50% 50%; }
+/* The map credit stays on screen when a push-in crops the app's own credit (OSM licence). */
+.credit { position: absolute; right: 8px; bottom: 8px; font-size: 18px; font-weight: 500; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; opacity: 0; }

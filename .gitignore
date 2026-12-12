@@ -20,3 +20,24 @@ graphify-out/
 # Screenshots from design review rounds (large, regenerated on demand).
 .impeccable/review/
 .vercel
+
+# macOS folder metadata.
+.DS_Store
+
+# Demo video (Dec 10): sources are versioned, recordings and build output are not.
+# REPORT_ID stays versioned: record-file.mjs uses it to avoid filing a second live report.
+footage/*
+!footage/CAPTURE_LOG.md
+!footage/REPORT_ID
+out/*
+!out/README.md
+video/backup/.hyperframes/
+video/backup/assets/clips/
+video/backup/assets/fonts/
+video/backup/assets/js/
+# Written by video/backup/build.mjs.
+video/backup/compositions/
+video/backup/index.html
+# One-off debugging scripts with machine-specific temp paths.
+video/peek*.mjs
+video/playcheck.mjs

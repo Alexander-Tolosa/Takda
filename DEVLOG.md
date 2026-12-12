@@ -152,3 +152,7 @@ Taken from the team's planning notes, which do not date them.
 
 - Reviewed the README against what shipped: camera-only staff photos, photo checks, withdraw and the seed counts. Migrations for reused photo, "something else" note and withdraw are now on production.
 - Tested the live site end to end (file, merge, refer, close, "Still broken", withdraw) and deleted the test data afterwards.
+
+## Dec 12
+
+- Versioned the demo video sources (capture scripts, composition builder, notes). Recordings and build output are gitignored.
