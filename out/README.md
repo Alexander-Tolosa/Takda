@@ -32,8 +32,6 @@ Needs Node, FFmpeg and Python 3, on macOS or Linux. On a fresh clone, run `cd vi
 - `video/node_modules/gsap/dist/gsap.min.js` into `video/backup/assets/js/`
 - the Figtree 500 and 700 latin `.woff2` files from `video/node_modules/@fontsource/figtree/files/` into `video/backup/assets/fonts/`
 
-After copying `gsap.min.js`, local `npm run lint` fails on it. CI is not affected.
-
 The recording scripts also need folders and camera files that are not in git. From the repo root, before recording:
 
 ```bash
@@ -60,8 +58,8 @@ Full log, with URLs, start times and devices: `footage/CAPTURE_LOG.md`.
 
 ## Rebuild
 
-- **Footage:** `video/record-*.mjs`. `record-file.mjs` refuses to file a second report while `footage/REPORT_ID` exists, and the committed one points at a report that is already Fixed. A full re-record means deleting it, which **files a new real report on the live site**. If a run fails after "Send report", check the live board before running it again: the report may already be filed.
-  Order, from `video/`: `node record-board.mjs board-before 15 --pick`, `node record-file.mjs`, `node record-board.mjs board-received 20`, `node record-staff.mjs ack`, `node record-staff.mjs close`, `node record-hero.mjs`. Check the board yourself after `close`: the script does not confirm it worked.
+- **Footage:** `video/record-*.mjs`. `record-file.mjs` refuses to file a second report while `footage/REPORT_ID` exists, and the committed one points at a report that is already Fixed. A full re-record means deleting it, which **files a new real report on the live site**. If a run fails after "Send report", `REPORT_ID` holds `pending`: check the live board before deleting it, because the report may already be filed.
+  Order, from `video/`: `node record-board.mjs board-before 15 --pick`, `node record-file.mjs`, `node record-board.mjs board-received 20`, `node record-staff.mjs ack`, `node record-staff.mjs close`, `node record-hero.mjs`. `record-staff.mjs` stops with an error if the app refuses the action.
 - **Video:** `cd video/backup && node build.mjs && npx hyperframes check && npx hyperframes render -o ../../out/render-raw.mp4 -q delivery --video-frame-format png`
 - **Faststart remux:** `ffmpeg -i out/render-raw.mp4 -c copy -an -movflags +faststart out/takda-demo-backup.mp4`
 

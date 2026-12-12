@@ -9,6 +9,7 @@ import { ROOT, SITE, PHONE, PHONE_PX, DESKTOP, DESKTOP_PX, fakeCamera, startCast
 const mode = process.argv[2];
 if (!["ack", "close"].includes(mode)) throw new Error("Use: ack | close");
 const id = readFileSync(path.join(ROOT, "footage/REPORT_ID"), "utf8").trim();
+if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) throw new Error(`footage/REPORT_ID holds "${id}", not a report id. Check the live board.`);
 const CALUMPANG = `${SITE}/board?barangay=b1a00000-0000-4000-8000-000000000001`;
 const staffUrl = `${SITE}/staff/reports/${id}`;
 
@@ -27,6 +28,15 @@ await staff.goto(staffUrl, { waitUntil: "networkidle" });
 await board.goto(CALUMPANG, { waitUntil: "networkidle" });
 await staff.goto("about:blank");
 
+// The app redirects with ?flash=<result> after a staff action, and an error code when it refused.
+// Throwing here keeps a failed run out of the capture log.
+async function confirmed(expected) {
+  await staff.waitForURL(/[?&]flash=/, { timeout: 30000 });
+  const got = new URL(staff.url()).searchParams.get("flash");
+  if (got !== expected) throw new Error(`Staff ${mode} failed: flash=${got}`);
+  await staff.waitForLoadState("networkidle");
+}
+
 const t0 = new Date();
 const stopBoard = await startCast(board, `footage/desktop/board-${mode}.mp4`, DESKTOP_PX);
 const stopStaff = await startCast(staff, mode === "ack" ? "footage/staff-acknowledge.mp4" : "footage/staff-close.mp4", PHONE_PX);
@@ -41,8 +51,7 @@ if (mode === "ack") {
   await sleep(800);
   tAction = Date.now();
   await ack.click();
-  await staff.getByText("Acknowledged", { exact: false }).first().waitFor();
-  await staff.waitForLoadState("networkidle");
+  await confirmed("acknowledged");
 } else {
   const take = staff.getByRole("button", { name: "Take a photo" });
   await centre(take);
@@ -59,7 +68,7 @@ if (mode === "ack") {
   await sleep(1000);
   tAction = Date.now();
   await staff.getByRole("button", { name: "Yes, close this report" }).click();
-  await staff.waitForLoadState("networkidle");
+  await confirmed("fixed");
   await sleep(1500);
 }
 await sleep(2500);
