@@ -63,7 +63,7 @@ Not every problem belongs to the barangay. An electric utility handles dangling 
 
 ## How it works
 
-Every report has one public clock and moves along one status path, forward only. The three status words are the same everywhere in the app.
+Every report has one public clock and moves along one status path, forward only. The three status words are the same everywhere in this app.
 
 ```
 Received  ──►  Acknowledged  ──►  Fixed
