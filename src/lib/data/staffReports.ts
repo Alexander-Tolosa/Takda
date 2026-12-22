@@ -9,6 +9,7 @@ import { defaultResponder } from "../rules/responder";
 import { BoardReport, PublicReportEvent, type ReportStatus, type Responder } from "../schemas/report";
 import { createPublicClient } from "../supabase/server";
 import { listBoard } from "./publicReports";
+import { readAll } from "./readAll";
 
 export type ActivityItem = {
   id: number;
@@ -37,9 +38,11 @@ export async function listHeld(account: StaffAccount, status?: ReportStatus): Pr
 
 // Open reports that another responder passed to this account and that it still holds.
 export async function listReferredIn(account: StaffAccount): Promise<BoardReport[]> {
-  const { data, error } = await createPublicClient().from("public_report_events").select("report_id").eq("kind", "referred").eq("to_responder", account.responder);
-  if (error) throw new Error(`Could not read referrals: ${error.message}`);
-  const passedIn = new Set(z.array(z.object({ report_id: z.uuid() })).parse(data ?? []).map((row) => row.report_id));
+  const client = createPublicClient();
+  const rows = await readAll("referrals", (from, to) =>
+    client.from("public_report_events").select("report_id", { count: "exact" }).eq("kind", "referred").eq("to_responder", account.responder).order("id").range(from, to),
+  );
+  const passedIn = new Set(z.array(z.object({ report_id: z.uuid() })).parse(rows).map((row) => row.report_id));
   return (await listHeld(account)).filter((report) => report.status !== "fixed" && passedIn.has(report.id));
 }
 
@@ -48,19 +51,29 @@ export async function listReferredIn(account: StaffAccount): Promise<BoardReport
 // referrals, because a report may have moved since.
 export async function activity(account: StaffAccount, limit = 50): Promise<ActivityItem[]> {
   const client = createPublicClient();
-  const eventsResult = await client.from("public_report_events").select("*").in("kind", ["filed", "merged", "acknowledged", "fixed", "referred"]).order("id");
-  if (eventsResult.error) throw new Error(`Could not read the history: ${eventsResult.error.message}`);
-  const events = z.array(PublicReportEvent).parse(eventsResult.data ?? []);
-  if (events.length === 0) return [];
-
-  const ids = [...new Set(events.map((event) => event.report_id))];
-  const [reports, barangays] = await Promise.all([
-    client.from("public_reports").select("id, category, barangay_id").in("id", ids),
+  const [eventRows, reportRows, barangays] = await Promise.all([
+    readAll("the history", (from, to) =>
+      client.from("public_report_events").select("*", { count: "exact" }).in("kind", ["filed", "merged", "acknowledged", "fixed", "referred"]).order("id").range(from, to),
+    ),
+    // Every report the office could ever have held, not a list of ids: an address with hundreds of
+    // ids in it is refused. Barangay staff only ever hold reports in their own barangay.
+    readAll("the history", (from, to) => {
+      let query = client.from("public_reports").select("id, category, barangay_id", { count: "exact" });
+      if (account.barangay_id) query = query.eq("barangay_id", account.barangay_id);
+      return query.order("created_at").order("id").range(from, to);
+    }),
     client.from("barangays").select("id, name"),
   ]);
-  if (reports.error) throw new Error(`Could not read the history: ${reports.error.message}`);
+  if (barangays.error) throw new Error(`Could not read the history: ${barangays.error.message}`);
+  const events = z.array(PublicReportEvent).parse(eventRows);
+  const movesByReport = new Map<string, PublicReportEvent[]>();
+  for (const event of events) {
+    if (event.kind !== "referred") continue;
+    movesByReport.set(event.report_id, [...(movesByReport.get(event.report_id) ?? []), event]);
+  }
+
   const reportById = new Map(
-    z.array(z.object({ id: z.uuid(), category: BoardReport.shape.category, barangay_id: z.uuid() })).parse(reports.data ?? []).map((r) => [r.id, r]),
+    z.array(z.object({ id: z.uuid(), category: BoardReport.shape.category, barangay_id: z.uuid() })).parse(reportRows).map((r) => [r.id, r]),
   );
   const nameById = new Map(z.array(z.object({ id: z.uuid(), name: z.string() })).parse(barangays.data ?? []).map((b) => [b.id, b.name]));
 
@@ -83,8 +96,8 @@ export async function activity(account: StaffAccount, limit = 50): Promise<Activ
       continue;
     }
     let holder: Responder = defaultResponder(report.category);
-    for (const move of events) {
-      if (move.report_id === report.id && move.kind === "referred" && move.id <= event.id && move.to_responder) holder = move.to_responder;
+    for (const move of movesByReport.get(report.id) ?? []) {
+      if (move.id <= event.id && move.to_responder) holder = move.to_responder;
     }
     if (inScope(holder)) items.push({ ...base, kind: event.kind, other: null, public_note: null });
   }

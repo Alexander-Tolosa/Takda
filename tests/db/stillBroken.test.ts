@@ -15,10 +15,13 @@ beforeAll(async () => {
 });
 afterAll(() => db.close());
 
-// Files with a chosen device so "who filed it" is under the test's control. lat separates reports
-// so they do not merge by accident; duplicateOf links a confirmation on purpose.
-async function file(device: string, options: { lat?: number; duplicateOf?: string } = {}) {
-  const { lat = 10.7 + Math.random() * 0.1, duplicateOf = null } = options;
+// Files with a chosen device so "who filed it" is under the test's control. Each report gets its own
+// place, so none merge by accident; duplicateOf links a confirmation on purpose.
+// Counted, not random: two random places could fall within 30 m of each other and merge.
+let nextLat = 10.5;
+async function file(device: string, options: { duplicateOf?: string } = {}) {
+  const { duplicateOf = null } = options;
+  const lat = (nextLat += 0.01);
   const rows = await queryAs<{ id: string }>(
     db,
     "service_role",

@@ -530,6 +530,11 @@ const en = {
   "flash.fixed": "Closed with proof.",
   "flash.referred": "Passed on. This report is now with the other office, so it is no longer on your list.",
 
+  "errorpage.title": "This page did not load",
+  "errorpage.body": "The connection may have dropped, or something broke on our side. Please try again.",
+  "errorpage.retry": "Try again",
+  "errorpage.leave": "Go back",
+  "error.send": "We could not confirm that your report was sent. Check your signal and tap Send report again. What you entered is still here.",
   "error.generic": "Something went wrong. Please try again.",
   "error.category": "Choose what is wrong.",
   "error.outsideCity": "That pin is outside Iloilo City. Move it inside the city.",
