@@ -1,6 +1,6 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
-import { addBarangay, addStaff, fileReport, readReport } from "./fixtures";
+import { addBarangay, addStaff, fileReport, readReport, storePhoto } from "./fixtures";
 import { createDatabase, queryAs } from "./harness";
 
 let db: PGlite;
@@ -17,8 +17,9 @@ beforeAll(async () => {
 
 const act = (userId: string, sql: string, params: unknown[]) => queryAs(db, "authenticated", sql, params, userId);
 const acknowledge = (id: string, userId = staff) => act(userId, "select acknowledge_report($1)", [id]);
-const close = (id: string, after: string | null = "after.jpg", before: string | null = null, userId = staff) =>
-  act(userId, "select close_report($1, $2, $3)", [id, after, before]);
+// Without an after photo named, a new one is stored first, as the app does.
+const close = async (id: string, after?: string | null, before: string | null = null, userId = staff) =>
+  act(userId, "select close_report($1, $2, $3)", [id, after === undefined ? await storePhoto(db) : after, before]);
 const refer = (id: string, to: string, note: string | null, userId = staff) =>
   act(userId, "select refer_report($1, $2, $3)", [id, to, note]);
 const events = async (id: string) =>
@@ -71,12 +72,9 @@ describe("close", () => {
   it("moves acknowledged to fixed with both photos", async () => {
     const id = await fileReport(db, barangay);
     await acknowledge(id);
-    await close(id);
-    expect(await readReport(db, id)).toMatchObject({
-      status: "fixed",
-      before_photo: "before.jpg",
-      after_photo: "after.jpg",
-    });
+    const after = await storePhoto(db);
+    await close(id, after);
+    expect(await readReport(db, id)).toMatchObject({ status: "fixed", before_photo: "before.jpg", after_photo: after });
     expect((await events(id)).at(-1)).toMatchObject({ kind: "fixed", actor_id: staff });
   });
 
@@ -95,22 +93,45 @@ describe("close", () => {
     const id = await fileReport(db, barangay, { beforePhoto: null });
     await acknowledge(id);
     await expect(close(id)).rejects.toThrow(/fixed_needs_photos/);
-    await close(id, "after.jpg", "staff-before.jpg");
-    expect((await readReport(db, id)).before_photo).toBe("staff-before.jpg");
+    const before = await storePhoto(db);
+    await close(id, undefined, before);
+    expect((await readReport(db, id)).before_photo).toBe(before);
   });
 
   it("never replaces the resident's before photo", async () => {
     const id = await fileReport(db, barangay);
     await acknowledge(id);
-    await close(id, "after.jpg", "staff-before.jpg");
+    await close(id, undefined, "staff-before.jpg");
     expect((await readReport(db, id)).before_photo).toBe("before.jpg");
+  });
+
+  it("refuses proof that is not in the photo bucket", async () => {
+    const id = await fileReport(db, barangay);
+    await acknowledge(id);
+    await expect(close(id, "made-up.jpg")).rejects.toThrow(/photo_not_stored/);
+    await db.query("insert into storage.objects (bucket_id, name) values ('another-bucket', 'elsewhere.jpg')");
+    await expect(close(id, "elsewhere.jpg")).rejects.toThrow(/photo_not_stored/);
+    expect((await readReport(db, id)).status).toBe("acknowledged");
+  });
+
+  it("refuses a photo another report already uses, or one photo as both before and after", async () => {
+    const first = await fileReport(db, barangay);
+    const photo = await storePhoto(db);
+    await acknowledge(first);
+    await close(first, photo);
+    const second = await fileReport(db, barangay, { beforePhoto: null });
+    await acknowledge(second);
+    await expect(close(second, photo, await storePhoto(db))).rejects.toThrow(/photo_not_stored/);
+    const twice = await storePhoto(db);
+    await expect(close(second, twice, twice)).rejects.toThrow(/photo_not_stored/);
+    await expect(close(second, undefined, "made-up.jpg")).rejects.toThrow(/photo_not_stored/);
   });
 
   it("is refused for staff who do not hold the report", async () => {
     const id = await fileReport(db, barangay);
     await acknowledge(id);
     const water = await addStaff(db, "water_utility");
-    await expect(close(id, "after.jpg", null, water)).rejects.toThrow(/not held by you/);
+    await expect(close(id, undefined, null, water)).rejects.toThrow(/not held by you/);
   });
 });
 

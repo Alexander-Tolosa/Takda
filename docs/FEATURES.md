@@ -48,6 +48,7 @@ Tables, access rules, forward-only status, photo proof, event history.
 
 - [Schema migration](../supabase/migrations/20261201000000_schema.sql). Change it with a new migration once it has been applied.
 - A report in the "other" category must have a note: [migration](../supabase/migrations/20261209000000_other_needs_note.sql), [tests](../tests/db/otherNeedsNote.test.ts)
+- Pilot rules: proof must be a stored, unused photo; one original per problem; a phone never confirms its own report: [migration](../supabase/migrations/20261222000000_pilot_hardening.sql)
 - [Status rules](../src/lib/rules/status.ts), [default responder](../src/lib/rules/responder.ts)
 - [Input and row types](../src/lib/schemas/report.ts)
 - Tests: [security](../tests/db/security.test.ts), [status and referral](../tests/db/status.test.ts), [SQL and TypeScript match](../tests/db/parity.test.ts)
@@ -80,7 +81,7 @@ A resident picks a category and barangay, drops a pin, adds a photo and a note.
 - The form asks for the phone's position once and watches it, so the pin is checked as it moves; only the distance to the pin is stored, and staff see whether the photo was taken where the report says. [Migration](../supabase/migrations/20261204000000_photo_location.sql)
 - [Check and resize in the browser](../src/lib/photos/preparePhoto.ts)
 - Reused-photo check: the server hashes every stored photo ([difference hash](../src/lib/photos/photoHash.ts), [tests](../src/lib/photos/photoHash.test.ts)) and the database compares the hashes and sets `photo_reused`, shown to staff as a warning that never blocks. [Migration](../supabase/migrations/20261208000000_reused_photo.sql)
-- [Upload on the server](../src/lib/photos/uploadPhoto.ts)
+- [Upload on the server](../src/lib/photos/uploadPhoto.ts), after the file is [re-encoded without its metadata](../src/lib/photos/cleanPhoto.ts) ([tests](../src/lib/photos/cleanPhoto.test.ts)). A photo is taken back only when the database [clearly refused](../src/lib/data/refused.ts) its report ([tests](../src/lib/data/refused.test.ts)).
 - [Storage notes](../supabase/drafts/photo_storage.sql)
 
 ## Location check `location-check`

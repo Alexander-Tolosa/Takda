@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { addBarangay, addStaff, readReport } from "./fixtures";
+import { addBarangay, addStaff, readReport, storePhoto } from "./fixtures";
 import { createDatabase, queryAs } from "./harness";
 
 let db: PGlite;
@@ -32,7 +32,7 @@ async function file(device: string, options: { lat?: number; duplicateOf?: strin
 
 const fix = async (id: string) => {
   await queryAs(db, "authenticated", "select acknowledge_report($1)", [id], staff);
-  await queryAs(db, "authenticated", "select close_report($1, 'after.jpg', null)", [id], staff);
+  await queryAs(db, "authenticated", "select close_report($1, $2, null)", [id, await storePhoto(db)], staff);
 };
 const state = async (id: string, device: string) =>
   (await queryAs<{ s: string }>(db, "service_role", "select fix_flag_state($1, $2) as s", [id, device]))[0].s;

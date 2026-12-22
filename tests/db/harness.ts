@@ -14,6 +14,8 @@ const SUPABASE_STUB = `
   create schema auth;
   create schema extensions;
   create table auth.users (id uuid primary key);
+  create schema storage;
+  create table storage.objects (bucket_id text not null, name text not null, primary key (bucket_id, name));
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema public, auth, extensions to anon, authenticated, service_role;

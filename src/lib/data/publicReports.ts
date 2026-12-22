@@ -58,13 +58,13 @@ export async function getReport(id: string): Promise<DetailReport | null> {
   if (!report) return null;
   const [barangay, confirmations] = await Promise.all([
     client.from("barangays").select("name").eq("id", report.barangay_id).maybeSingle(),
-    client.from("public_reports").select("id", { count: "exact", head: true }).eq("duplicate_of", id),
+    // The board view counts each other phone once. A merged report is not on it, so it has none.
+    client.from("public_board").select("confirmations").eq("id", id).maybeSingle(),
   ]);
-  if (confirmations.error) throw new Error(`Could not read the report: ${confirmations.error.message}`);
   return DetailReport.parse({
     ...report,
     barangay_name: z.object({ name: z.string() }).nullable().parse(check(barangay, "the barangay"))?.name ?? "",
-    confirmations: confirmations.count ?? 0,
+    confirmations: z.object({ confirmations: z.number() }).nullable().parse(check(confirmations, "the confirmations"))?.confirmations ?? 0,
   });
 }
 

@@ -4,7 +4,9 @@
 import { redirect } from "next/navigation";
 import { signInStaff, signOutStaff } from "@/lib/auth/staff";
 import { StaffError, toStaffError } from "@/lib/data/staffErrors";
-import { uploadPhoto } from "@/lib/photos/uploadPhoto";
+import { wasRefused } from "@/lib/data/refused";
+import { UnreadablePhotoError } from "@/lib/photos/cleanPhoto";
+import { removePhotos, uploadPhoto, type StoredPhoto } from "@/lib/photos/uploadPhoto";
 import { demoLoginsOn, loginCredentials } from "@/lib/rules/demoLogins";
 import { PhotoData } from "@/lib/schemas/photo";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -54,8 +56,15 @@ export async function closeReport(formData: FormData): Promise<void> {
     if (formText(formData, "afterInApp") !== "1" || (before?.success && formText(formData, "beforeInApp") !== "1")) {
       throw new StaffError("camera_required");
     }
-    const afterPhoto = await uploadPhoto(after.data);
-    const beforePhoto = before && before.success ? await uploadPhoto(before.data) : null;
+    let afterPhoto: StoredPhoto;
+    let beforePhoto: StoredPhoto | null;
+    try {
+      afterPhoto = await uploadPhoto(after.data);
+      beforePhoto = before && before.success ? await uploadPhoto(before.data) : null;
+    } catch (error) {
+      if (error instanceof UnreadablePhotoError) throw new StaffError("photo_required");
+      throw error;
+    }
     // The database compares the hashes and flags a reused photo; it never refuses the close for it.
     const { error } = await (await createSessionClient()).rpc("close_report", {
       p_report_id: id,
@@ -64,6 +73,7 @@ export async function closeReport(formData: FormData): Promise<void> {
       p_after_phash: afterPhoto.hash,
       p_before_phash: beforePhoto?.hash ?? null,
     });
+    if (error && wasRefused(error)) await removePhotos([afterPhoto, beforePhoto]);
     if (error) throw toStaffError(error);
   });
 }

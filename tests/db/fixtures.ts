@@ -33,6 +33,12 @@ export async function fileReport(
   return rows[0].id;
 }
 
+// Puts a photo in the bucket, as the app server does before a report is closed, and returns its path.
+export async function storePhoto(db: PGlite, name = `${randomUUID()}.jpg`): Promise<string> {
+  await db.query("insert into storage.objects (bucket_id, name) values ('report-photos', $1)", [name]);
+  return name;
+}
+
 export async function readReport(db: PGlite, id: string) {
   const { rows } = await db.query<Record<string, unknown>>("select * from reports where id = $1", [id]);
   return rows[0];

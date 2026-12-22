@@ -73,6 +73,23 @@ describe("withdrawing a report", () => {
     expect(await state(original, "phone-e")).toBe("unavailable");
   });
 
+  it("ignores the phone's own repeats: they are not confirmations, and go with the original", async () => {
+    const original = await filed("phone-m");
+    const repeat = await filed("phone-m", { duplicateOf: original });
+    const count = async () => (await queryAs<{ c: number }>(db, "anon", "select confirmations as c from public_board where id = $1", [original]))[0].c;
+    expect(await count()).toBe(0);
+    await filed("phone-n", { duplicateOf: original });
+    await filed("phone-n", { duplicateOf: original });
+    expect(await count()).toBe(1);
+    expect(await state(original, "phone-m")).toBe("unavailable");
+    await withdraw(original, "phone-n");
+    expect(await state(original, "phone-m")).toBe("withdraw_report");
+    await withdraw(original, "phone-m");
+    const left = await publicIds();
+    expect(left).not.toContain(original);
+    expect(left).not.toContain(repeat);
+  });
+
   it("lets a confirming phone take its confirmation back, and the count drops", async () => {
     const original = await filed("phone-g");
     await filed("phone-h", { duplicateOf: original });
