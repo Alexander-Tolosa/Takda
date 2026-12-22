@@ -2,6 +2,12 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Wed, Dec 23 (board header)
+
+- **Built:** the board's header is frosted like the landing page's, lifts into a floating bar when the map is touched, and carries the longest wait while its big clock is out of sight.
+- **Broke:** clocks that reappeared on the board (the big one, a report's card) started again from the page's age and ran up to a minute behind. They now count from when the data arrived.
+- **Decided:** a visual change after the freeze, for Deghne and Nizon to review. Alexander reviews the clock fix in `Register.tsx`.
+
 ## Tue, Dec 22 (pilot preparation)
 
 - **Built:** demo logins behind `DEMO_LOGINS`; photos re-encoded without metadata; proof must be a stored photo; long lists read page by page; error pages; a failed send keeps the form; hide and restore for reports and photos; disable and reset for barangay logins; `/privacy`. Five local branches, not merged. Four new migrations, not applied anywhere.
@@ -163,3 +169,9 @@ Taken from the team's planning notes, which do not date them.
 
 - Versioned the demo video sources (capture scripts, composition builder, notes). Recordings and build output are gitignored.
 - Demo capture scripts: record-file marks the attempt before sending, record-staff fails if the action is refused, and ESLint skips video/.
+
+## Dec 23
+
+- Built a preloader (after the freeze, for Theodore to confirm): the logo's clock hands swing while a page, a map or a report is loading. One new dependency, GSAP, about 28 KB compressed. It is never in a page's first download: the landing page and board fetch it as they start, other pages once idle, and not at all under reduced motion or data saving.
+- Broke and fixed: during a navigation React holds back state changes until the new page is ready, so the 10-second give-up never showed when the server hung. The wait now lives in a small store outside React.
+- Decided: no Next.js `loading.tsx`, because missing reports would answer 200 instead of 404.

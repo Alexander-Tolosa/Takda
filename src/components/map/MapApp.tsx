@@ -12,6 +12,7 @@ import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { useT } from "@/lib/i18n/client";
 import type { ReportStatus } from "@/lib/schemas/report";
 import { ClockMap } from "./ClockMap";
+import { HeaderClock, headerHeight, liftHeader } from "./HeaderClock";
 import type { MapPin } from "./mapTypes";
 import { ReportCard } from "./ReportCard";
 import { StatusCounters } from "./StatusCounters";
@@ -42,9 +43,15 @@ export function MapApp({ pins, counts, heading, lede, filters, list, initialShee
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(initialSheetOpen);
   const [collapsed, setCollapsed] = useState(false);
+  // When these ages came from the server, for the clocks that appear and disappear below.
+  const [arrival, setArrival] = useState(() => ({ pins, at: performance.now() }));
+  if (arrival.pins !== pins) setArrival(() => ({ pins, at: performance.now() }));
   const panel = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const listBox = useRef<HTMLDivElement>(null);
+  const bigClock = useRef<HTMLButtonElement>(null);
+  const [bigClockSeen, setBigClockSeen] = useState(true);
+  const focusCard = useRef(false);
 
   // A selection that the current filter no longer shows simply is not one.
   const selected = pins.find((pin) => pin.id === selectedId) ?? null;
@@ -82,18 +89,48 @@ export function MapApp({ pins, counts, heading, lede, filters, list, initialShee
     if (isPhoneLayout()) setSheetOpen(false);
   };
 
-  // Frame the pins clear of the panel that floats over the left of the map on a PC.
+  // Frame the pins clear of the header and of the panel that floats over the left of the map on a PC.
   const insets = () => {
     const card = panel.current?.getBoundingClientRect();
     const box = stage.current?.getBoundingClientRect();
     const left = !isPhoneLayout() && card && box ? Math.max(24, card.right - box.left + 16) : 24;
-    return { topLeft: [left, 24] as [number, number], bottomRight: [24, 24] as [number, number] };
+    return { topLeft: [left, headerHeight() + 24] as [number, number], bottomRight: [24, 24] as [number, number] };
   };
 
   // The open report that has waited longest, from the server ages.
   const longest = pins
     .filter((pin) => pin.status !== "fixed" && pin.age_seconds !== undefined)
     .sort((a, b) => (b.age_seconds ?? 0) - (a.age_seconds ?? 0))[0];
+
+  // The big clock goes when the panel is folded, when a card takes its place, and on a sideways phone.
+  // Watching the clock itself covers all of them, and the wait then carries on in the header.
+  useEffect(() => {
+    const clock = bigClock.current;
+    if (!clock) return;
+    const watcher = new IntersectionObserver(([entry]) => setBigClockSeen(entry.isIntersecting));
+    watcher.observe(clock);
+    return () => watcher.disconnect();
+  }, [longest?.id, selected?.id, listOnly]);
+  // Not for the longest wait's own card: that shows the same clock large.
+  const clockInHeader = longest && !listOnly && (selected ? selected.id !== longest.id : !bigClockSeen);
+
+  // Opening a card from the longest wait removes the button that was pressed, so focus moves to the card.
+  const openLongest = () => {
+    if (!longest) return;
+    focusCard.current = true;
+    setCollapsed(false);
+    setSelectedId(longest.id);
+  };
+  useEffect(() => {
+    if (!focusCard.current || !selected) return;
+    focusCard.current = false;
+    panel.current?.querySelector<HTMLElement>(".map-card-close")?.focus({ preventScroll: true });
+  }, [selected]);
+
+  // Each view starts with the header at rest. The map lifts it when first touched, the list when scrolled.
+  useEffect(() => {
+    liftHeader(false);
+  }, [listOnly]);
 
   const fileButton = (
     <Link href="/report" className="btn btn-primary">
@@ -104,7 +141,7 @@ export function MapApp({ pins, counts, heading, lede, filters, list, initialShee
 
   if (listOnly) {
     return (
-      <div className="map-listview">
+      <div className="map-listview" onScroll={(event) => liftHeader(event.currentTarget.scrollTop > 8)}>
         <div className="map-listview-inner">
           <h1 className="map-listview-title">{heading}</h1>
           <p className="map-lede">{lede}</p>
@@ -126,6 +163,7 @@ export function MapApp({ pins, counts, heading, lede, filters, list, initialShee
   return (
     <div className="map-app" data-sheet={sheetOpen ? "open" : "peek"} data-collapsed={collapsed} data-card={selected ? "true" : "false"}>
       <h1 className="sr-only">{heading}</h1>
+      {clockInHeader ? <HeaderClock pin={longest} arrivedAt={arrival.at} onOpen={openLongest} /> : null}
 
       <noscript>
         <p className="map-noscript">
@@ -161,12 +199,12 @@ export function MapApp({ pins, counts, heading, lede, filters, list, initialShee
           </button>
         </div>
         {selected ? null : <div className="map-cta">{fileButton}</div>}
-        {selected ? <ReportCard pin={selected} onClose={() => setSelectedId(null)} /> : null}
+        {selected ? <ReportCard pin={selected} arrivedAt={arrival.at} onClose={() => setSelectedId(null)} /> : null}
 
         {longest && !selected ? (
-          <button type="button" className="map-longest text-start" onClick={() => setSelectedId(longest.id)}>
+          <button type="button" ref={bigClock} className="map-longest text-start" onClick={openLongest}>
             <span className="map-card-caption">{t("map.longest")}</span>
-            <Register report={{ age_seconds: longest.age_seconds ?? 0, status: longest.status }} size="large" />
+            <Register report={{ age_seconds: longest.age_seconds ?? 0, status: longest.status }} size="large" arrivedAt={arrival.at} />
             <span className="flex flex-wrap items-center gap-x-3 font-semibold">
               {longest.category ? t(`category.${longest.category}`) : longest.title} <span className="font-normal text-soft">{longest.place}</span>
               <StatusStamp status={longest.status} label={t(STATUS_LABEL_KEY[longest.status])} />
@@ -192,7 +230,15 @@ export function MapApp({ pins, counts, heading, lede, filters, list, initialShee
       </aside>
 
       {/* After the panel in the document, so Tab reaches "File a report" before every pin. */}
-      <div ref={stage} className="map-stage">
+      <div
+        ref={stage}
+        className="map-stage"
+        onPointerDownCapture={() => liftHeader(true)}
+        onWheelCapture={() => liftHeader(true)}
+        onKeyDownCapture={(event) => {
+          if (event.key !== "Tab") liftHeader(true);
+        }}
+      >
         <ClockMap pins={pins} selectedId={selected?.id ?? null} onSelect={setSelectedId} fitKey={fitKey} insets={insets} className="h-full w-full" />
       </div>
     </div>

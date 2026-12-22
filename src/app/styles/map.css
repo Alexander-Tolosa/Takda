@@ -214,6 +214,132 @@
   outline-offset: 4px;
 }
 
+/* ---------- Header: frosted, over the top edge of the map ---------- */
+/* It starts as a full-width sheet and lifts into a floating bar once the map is touched (data-lifted,
+   set by MapApp). The gap around the bar belongs to the map, so only the bar itself takes clicks. */
+.map-header {
+  --lift-x: 0.5rem;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: var(--map-header-h);
+  color: var(--color-ink);
+  pointer-events: none;
+}
+.map-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-bottom-color: var(--color-line);
+  pointer-events: auto;
+}
+.map-header[data-lifted]::before {
+  inset: 0.375rem var(--lift-x);
+  border-color: var(--color-line);
+  /* Half the bar's height, so its ends follow the curve of the pills inside. */
+  border-radius: 1.625rem;
+  box-shadow: var(--shadow-lift);
+}
+/* Redrawing the blur on every frame of a drag drops frames on a computer without a graphics chip, so
+   the sheet is solid while Leaflet moves the map. The classes are Leaflet's own. */
+.leaflet-dragging .map-header::before,
+.shell-map:has(.leaflet-pan-anim, .leaflet-zoom-anim) .map-header::before {
+  background: var(--color-surface);
+  backdrop-filter: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-header::before {
+    transition: 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-property: inset, border-color, border-radius, box-shadow;
+  }
+}
+.map-header-row {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline-start: 1.25rem;
+  /* The same 3 px that the lifted bar leaves above and below a 44 px pill, past its 1 px border. */
+  padding-inline-end: calc(var(--lift-x) + 4px);
+}
+.map-header-row > * {
+  pointer-events: auto;
+}
+.map-header-row > :last-child {
+  margin-inline-start: auto;
+}
+/* The longest wait. Solid white, so its status colour keeps its contrast whatever passes under the bar. */
+.map-header-clock {
+  --c: var(--color-received);
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  padding-inline: 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-soft);
+}
+.map-header-clock[data-status="acknowledged"] {
+  --c: var(--color-acknowledged);
+}
+.map-header-clock:hover {
+  border-color: var(--color-ink);
+}
+.map-header-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c);
+}
+.map-header-clock .reg {
+  font-size: 1rem;
+  color: var(--c);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-header-clock {
+    transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1), translate 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @starting-style {
+    .map-header-clock {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
+}
+/* On a phone the menu is at the bottom, so the wait takes the free end of the bar. */
+@media (max-width: 47.99rem) {
+  #map-header-slot {
+    margin-inline-start: auto;
+  }
+  .map-header-row > :last-child {
+    display: none;
+  }
+}
+/* Beside the full menu there is no room for the name and the wait. The mark stays, and still links home. */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .map-header:has(.map-header-clock) .brand-word,
+  .map-header-dot {
+    display: none;
+  }
+}
+@media (min-width: 64rem) {
+  /* The bar lines up with the panel under it. */
+  .map-header {
+    --lift-x: 1rem;
+  }
+  .map-header-row {
+    padding-inline-start: 2rem;
+  }
+}
+
 /* ---------- The map app layout ---------- */
 /* Phone first: the map above, a bottom sheet under it, so the credit and zoom are never covered. */
 .map-app {
@@ -332,7 +458,7 @@
     bottom: 0;
   }
   .map-aside {
-    inset: 1rem auto 1rem 1rem;
+    inset: calc(var(--map-header-h) + 1rem) auto 1rem 1rem;
     width: 24rem;
     height: auto;
     overflow: hidden;
@@ -411,7 +537,7 @@
   position: absolute;
   left: 0.75rem;
   right: 0.75rem;
-  top: 0.75rem;
+  top: calc(var(--map-header-h) + 0.75rem);
   z-index: 6;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--color-line);
@@ -654,6 +780,9 @@
   position: absolute;
   inset: 0 0 var(--bottom-nav-h) 0;
   overflow-y: auto;
+  /* The list passes under the header, and a focused link stops below it. */
+  padding-top: var(--map-header-h);
+  scroll-padding-top: calc(var(--map-header-h) + 0.5rem);
 }
 @media (min-width: 48rem) {
   .map-listview {

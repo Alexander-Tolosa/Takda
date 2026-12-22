@@ -10,7 +10,7 @@ import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { useT } from "@/lib/i18n/client";
 import type { MapPin } from "./mapTypes";
 
-export function ReportCard({ pin, onClose }: { pin: MapPin; onClose: () => void }) {
+export function ReportCard({ pin, arrivedAt, onClose }: { pin: MapPin; arrivedAt: number; onClose: () => void }) {
   const t = useT();
   const fixed = pin.status === "fixed";
   const name = pin.category ? t(`category.${pin.category}`) : pin.title;
@@ -41,7 +41,7 @@ export function ReportCard({ pin, onClose }: { pin: MapPin; onClose: () => void 
       <div className="map-card-foot">
         <div>
           <p className="map-card-caption">{fixed ? t("clock.fixedIn") : t("clock.waiting")}</p>
-          {pin.age_seconds !== undefined ? <Register report={{ age_seconds: pin.age_seconds, status: pin.status }} size="large" /> : null}
+          {pin.age_seconds !== undefined ? <Register report={{ age_seconds: pin.age_seconds, status: pin.status }} size="large" arrivedAt={arrivedAt} /> : null}
         </div>
         <Link href={pin.href} className="btn btn-primary">
           {t("map.card.open")}

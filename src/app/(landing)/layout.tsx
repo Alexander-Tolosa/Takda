@@ -18,7 +18,7 @@ export default async function LandingLayout({ children }: { children: ReactNode 
 
   return (
     <div className="landing">
-      <header className="lp-header">
+      <header className="lp-header frosted">
         <Link href="/" className="lp-brand" aria-label={t("brand.name")}>
           <LogoMark size={28} />
           <span>{t("brand.name")}</span>

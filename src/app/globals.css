@@ -3,6 +3,7 @@
 /* Area stylesheets: one per page group, so parallel work never edits this file. All @imports stay above every other rule. */
 @import "./styles/map.css";
 @import "./styles/report.css" layer(components);
+@import "./styles/loader.css" layer(components);
 @import "./styles/staff.css" layer(components);
 @import "./styles/landing.css" layer(components);
 @import "./styles/about.css" layer(components);
@@ -362,9 +363,29 @@
     }
   }
 
-  /* Full-bleed shell for the map screens: the header, then a main that fills the rest of the
-     viewport. vh is the fallback for browsers without dvh. */
+  /* The glass of a header that floats over a map: the landing page's and the board's. The header
+     draws the sheet itself as its ::before; only the material is shared. */
+  .frosted::before {
+    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    backdrop-filter: blur(14px) saturate(1.6);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .frosted::before {
+      background: var(--color-surface);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .frosted::before {
+      background: var(--color-surface);
+      backdrop-filter: none;
+    }
+  }
+
+  /* Full-bleed shell for the map screens: a main that fills the viewport, with the header over its top
+     edge (map.css, "Header"). vh is the fallback for browsers without dvh. */
   .shell-map {
+    --map-header-h: 4rem;
+    position: relative;
     display: flex;
     height: 100vh;
     height: 100dvh;

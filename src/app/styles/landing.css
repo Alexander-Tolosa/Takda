@@ -31,7 +31,7 @@ html:has(.landing) {
   gap: 0.5rem;
   padding-inline: var(--lp-gutter);
 }
-/* The frosted sheet is its own layer, so it can lift into a floating bar while the header keeps its
+/* The frosted sheet (.frosted in globals.css) is its own layer, so it can lift into a floating bar while the header keeps its
    height (the pinned scenes and ProofRoad measure it). */
 .lp-header::before {
   content: "";
@@ -40,19 +40,6 @@ html:has(.landing) {
   z-index: -1;
   border: 1px solid transparent;
   border-bottom-color: var(--color-line);
-  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
-  backdrop-filter: blur(14px) saturate(1.6);
-}
-@supports not (backdrop-filter: blur(1px)) {
-  .lp-header::before {
-    background: var(--color-surface);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .lp-header::before {
-    background: var(--color-surface);
-    backdrop-filter: none;
-  }
 }
 .landing .lp-brand,
 .lp-nav a:not(.btn) {

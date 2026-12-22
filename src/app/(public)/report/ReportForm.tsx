@@ -2,6 +2,7 @@
 // FEATURE: report-filing | OWNER: Nizon | STATUS: built
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { Check, MapPinned, Send } from "lucide-react";
+import { LoaderIcon } from "@/components/loader/TakdaLoader";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ElectricalWarning } from "@/components/ElectricalWarning";
 import { PhotoField } from "@/components/PhotoField";
@@ -357,7 +358,7 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
           <a href="/privacy" target="_blank" className="font-bold">{t("report.publicNotice.link")}</a>
         </p>
         <button id="f-send" type="submit" disabled={pending || farMessage !== null} className="btn btn-primary w-full sm:w-auto sm:justify-self-start">
-          <Send aria-hidden="true" size={20} />
+          {pending ? <LoaderIcon /> : <Send aria-hidden="true" size={20} />}
           {pending ? t("report.submitting") : t("report.submit")}
         </button>
       </div>
