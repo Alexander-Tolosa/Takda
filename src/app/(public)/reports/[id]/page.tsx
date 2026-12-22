@@ -6,6 +6,7 @@ import { ArrowLeft, BadgeCheck, MapPin, Users } from "lucide-react";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ElectricalWarning } from "@/components/ElectricalWarning";
 import { LiveClock } from "@/components/LiveClock";
+import { NotFoundMessage } from "@/components/NotFoundMessage";
 import { ProofPhotos } from "@/components/ProofPhotos";
 import { ReportMap } from "@/components/ReportMap";
 import { StatusStamp, STATUS_LABEL_KEY } from "@/components/StatusStamp";
@@ -14,6 +15,7 @@ import { StillBroken } from "@/components/StillBroken";
 import { WithdrawReport } from "@/components/WithdrawReport";
 import { withdrawState } from "@/lib/data/withdraw";
 import { countStillBroken, flagState } from "@/lib/data/fixFlags";
+import { hiddenReason } from "@/lib/data/moderation";
 import { getEvents, getReport } from "@/lib/data/publicReports";
 import { existingDeviceHash } from "@/lib/reports/device";
 import { getT } from "@/lib/i18n/server";
@@ -26,7 +28,12 @@ export default async function ReportDetailPage({ params, searchParams }: { param
   const { checked } = await searchParams;
   const { t } = await getT();
   const report = await getReport(id);
-  if (!report) notFound();
+  if (!report) {
+    // Hiding is never quiet: the address still answers, with the reason.
+    const reason = await hiddenReason(id);
+    if (!reason) notFound();
+    return <NotFoundMessage href="/board" label="detail.back" title="hidden.title" body="hidden.body" note={t(`hide.reason.${reason}`)} />;
+  }
   const events = await getEvents(id);
   const fixed = report.status === "fixed";
   // Only a fixed original can be checked. Everyone sees the count; only a phone that filed or

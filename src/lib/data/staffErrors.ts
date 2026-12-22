@@ -27,7 +27,7 @@ export function toStaffError(error: Pick<PostgrestError, "code" | "message">): S
   if (text.includes("fixed report cannot be changed")) return new StaffError("fixed");
   if (error.code === "42501" || text.includes("not held")) return new StaffError("not_held");
   if (text.includes("cannot move")) return new StaffError("bad_transition");
-  if (text.includes("fixed_needs_photos")) return new StaffError("photo_required");
+  if (text.includes("fixed_needs_photos") || text.includes("photo_not_stored")) return new StaffError("photo_required");
   if (text.includes("referral_is_explained") || text.includes("public_note")) return new StaffError("note_required");
   if (text.includes("already held")) return new StaffError("same_responder");
   throw new Error(`Unexpected database error: ${text}`);

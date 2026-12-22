@@ -26,6 +26,7 @@ export function CloseScene({ t }: { t: T }) {
       <footer className="lp-footer">
         <p className="lp-emergency">{t("footer.emergency")}</p>
         <p>{t("footer.credits")}</p>
+        <Link href="/privacy" className="inline-flex min-h-11 items-center">{t("privacy.title")}</Link>
       </footer>
     </>
   );

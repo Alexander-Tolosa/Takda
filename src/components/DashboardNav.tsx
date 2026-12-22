@@ -2,7 +2,7 @@
 // FEATURE: staff-dashboard | OWNER: Nizon | STATUS: built
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChartColumn, ClipboardList, Globe, LayoutDashboard, Map, ScrollText, UserPlus, type LucideIcon } from "lucide-react";
+import { ChartColumn, ClipboardList, EyeOff, Globe, LayoutDashboard, Map, ScrollText, UserPlus, type LucideIcon } from "lucide-react";
 import { useT } from "@/lib/i18n/client";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 
@@ -22,22 +22,20 @@ const GROUPS: { label: DictionaryKey; items: Item[] }[] = [
   { label: "dash.group.insights", items: [{ href: "/staff/analytics", label: "dash.analytics", icon: ChartColumn, match: (p) => p.startsWith("/staff/analytics") }] },
   { label: "dash.group.records", items: [{ href: "/staff/audit", label: "dash.audit", icon: ScrollText, match: (p) => p.startsWith("/staff/audit") || p.startsWith("/staff/activity") }] },
 ];
-// City office only.
-const ADMIN: (typeof GROUPS)[number] = {
-  label: "dash.group.admin",
-  items: [{ href: "/staff/accounts", label: "accounts.title", icon: UserPlus, match: (p) => p.startsWith("/staff/accounts") }],
-};
-const PUBLIC: Item ={ href: "/board", label: "dash.public", icon: Globe, match: () => false };
+// The city office sees the accounts page; only an administrator can hide reports.
+const ACCOUNTS: Item = { href: "/staff/accounts", label: "accounts.title", icon: UserPlus, match: (p) => p.startsWith("/staff/accounts") };
+const MODERATION: Item = { href: "/staff/moderation", label: "moderation.title", icon: EyeOff, match: (p) => p.startsWith("/staff/moderation") };
+const PUBLIC: Item = { href: "/board", label: "dash.public", icon: Globe, match: () => false };
 
 const itemClass = (current: boolean) =>
   `flex min-h-11 items-center gap-3 rounded-control px-3 text-[0.9375rem] font-semibold no-underline ${current ? "bg-ink text-surface" : "text-ink hover:bg-tint"}`;
 
 // "side" is the sidebar on wide screens; "strip" is the single row under the logo on phones.
 // The badge says how many reports wait for this office, and only that: one number to act on.
-export function DashboardNav({ layout, needsAction = 0, canSeeAccounts = false }: { layout: "side" | "strip"; needsAction?: number; canSeeAccounts?: boolean }) {
+export function DashboardNav({ layout, needsAction = 0, canSeeAccounts = false, isAdmin = false }: { layout: "side" | "strip"; needsAction?: number; canSeeAccounts?: boolean; isAdmin?: boolean }) {
   const t = useT();
   const path = usePathname();
-  const groups = canSeeAccounts ? [...GROUPS, ADMIN] : GROUPS;
+  const groups = canSeeAccounts ? [...GROUPS, { label: "dash.group.admin" as const, items: isAdmin ? [ACCOUNTS, MODERATION] : [ACCOUNTS] }] : GROUPS;
 
   const link = ({ href, label, icon: Icon, match, badge }: Item, withIcon: boolean) => (
     <li key={href}>

@@ -15,6 +15,12 @@ export async function addStaff(db: PGlite, responder: string, barangayId: string
   return id;
 }
 
+export async function addAdmin(db: PGlite): Promise<string> {
+  const id = await addStaff(db, "city_office");
+  await db.query("update profiles set is_admin = true where id = $1", [id]);
+  return id;
+}
+
 // Files a report the way the app server will: with the service role.
 export async function fileReport(
   db: PGlite,
@@ -31,6 +37,12 @@ export async function fileReport(
     [category, barangayId, beforePhoto, duplicateOf, beforePhash, note],
   );
   return rows[0].id;
+}
+
+// Puts a photo in the bucket, as the app server does before a report is closed, and returns its path.
+export async function storePhoto(db: PGlite, name = `${randomUUID()}.jpg`): Promise<string> {
+  await db.query("insert into storage.objects (bucket_id, name) values ('report-photos', $1)", [name]);
+  return name;
 }
 
 export async function readReport(db: PGlite, id: string) {

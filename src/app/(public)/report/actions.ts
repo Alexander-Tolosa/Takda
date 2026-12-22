@@ -4,7 +4,8 @@
 import { redirect } from "next/navigation";
 import { barangayAt } from "@/lib/data/publicReports";
 import { currentDeviceHash } from "@/lib/reports/device";
-import { fileReport, OutsideCityError, RateLimitedError } from "@/lib/reports/fileReport";
+import { fileReport, isRateLimited, OutsideCityError, RateLimitedError } from "@/lib/reports/fileReport";
+import { UnreadablePhotoError } from "@/lib/photos/cleanPhoto";
 import { uploadPhoto } from "@/lib/photos/uploadPhoto";
 import type { DictionaryKey } from "@/lib/i18n/dictionary";
 import { distanceMeters, isPinNearFix, isUsableFix } from "@/lib/rules/geo";
@@ -70,11 +71,14 @@ export async function submitReport(_previous: ReportFormState, formData: FormDat
 
   let outcome: { id: string; mergedInto: string | null };
   try {
+    const deviceHash = await currentDeviceHash();
+    if (await isRateLimited(deviceHash)) return { errors: { form: "error.rate_limited" } };
     // Upload first: a report must never point at a photo that was not stored.
     const stored = await uploadPhoto(photo.data);
-    outcome = await fileReport(parsed.data, await currentDeviceHash(), stored, photoInApp, photoDistance);
+    outcome = await fileReport(parsed.data, deviceHash, stored, photoInApp, photoDistance);
   } catch (error) {
     if (error instanceof RateLimitedError) return { errors: { form: "error.rate_limited" } };
+    if (error instanceof UnreadablePhotoError) return { errors: { photo: "error.photo" } };
     if (error instanceof OutsideCityError) return { errors: { pin: "error.outsideCity" } };
     // Anything else is a bug, not a user mistake: let Next.js show its error page and log it.
     throw error;

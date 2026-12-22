@@ -13,6 +13,7 @@ const SECTION: Record<string, DictionaryKey> = {
   audit: "dash.audit",
   activity: "dash.audit",
   accounts: "accounts.title",
+  moderation: "moderation.title",
 };
 
 // Where you are, one step above the page title: Dashboard > Reports > Report.

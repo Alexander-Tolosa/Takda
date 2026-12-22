@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Takda (Filipino for "set" or "appointed", as in takdang oras, a set time) is a public response clock for civic reports in Iloilo City. A citizen files a report with a map pin and a photo, a public clock starts, and it only stops when the responder's staff close the report with before and after photo proof.
 
-Built for Code 99: CSS Hackathon 2027, Track 2 (Smart Cities and Civic Tech). The planned URL, takda.vercel.app, belongs to another app; the new name is not chosen yet (BUILD-GUIDE.md, step S0.1).
+Built for Code 99: CSS Hackathon 2027, Track 2 (Smart Cities and Civic Tech). The live app is https://takda-iloilo.vercel.app.
 
 ## Deadlines (Philippine time, all 11:59 PM)
 - Dec 4: Milestone 1 (project description PDF and logo). Submitted Dec 3.
@@ -24,7 +24,7 @@ Built for Code 99: CSS Hackathon 2027, Track 2 (Smart Cities and Civic Tech). Th
 Stay inside your area. If a change touches someone else's area, say so in the pull request.
 
 ## Stack
-Next.js 16 (App Router), TypeScript (strict), Supabase (Postgres with PostGIS, Row Level Security, Auth, Storage), Zod, Tailwind CSS 4, Leaflet with OpenStreetMap, Vercel.
+Next.js 16 (App Router), TypeScript (strict), Supabase (Postgres with PostGIS, Row Level Security, Auth, Storage), Zod, Tailwind CSS 4, Leaflet with OpenStreetMap, sharp (server-side photo hash), three.js (landing page scene only), Vercel.
 Package manager: npm. Node 22 or newer (CI uses 24).
 
 ## Commands
@@ -45,7 +45,8 @@ Package manager: npm. Node 22 or newer (CI uses 24).
 The screens run on Supabase. There is no demo store.
 
 - src/lib/supabase/server.ts makes three clients: public (anonymous reads of the public views and barangays), session (the signed-in staff member) and admin (service role: filing, photo upload, /me, "Still broken", adding staff accounts, seeding).
-- Adding staff: a city office account creates barangay logins at /staff/accounts. There is no public sign-up, and the demo logins cannot create (canCreateStaff in src/lib/rules/staffAccounts.ts).
+- Staff accounts: an administrator (profiles.is_admin, city office only, set by hand in SQL) creates, disables and resets barangay logins at /staff/accounts. There is no public sign-up, and the demo logins are not administrators. The SQL function active_profile() decides who counts as signed in: it returns nothing for a disabled login or a sign-in older than the last password reset. Use it, not a join on profiles, in any new staff function.
+- Hiding: an administrator hides a report or its photos at /staff/moderation. The state is in report_hides, not on reports, so guard_report_update stays as it is. The public views and staff functions skip hidden reports. Files move between the public and the private bucket afterwards (src/lib/photos/hiddenPhotos.ts); photos_out_of_place() lists what still has to move, so a retry is always safe.
 - Filing: ReportForm, then the submitReport action, then uploadPhoto, then fileReport (insert). Database triggers set the barangay from the pin (barangay_at), apply the spam limit, link duplicates, set the responder and log the event.
 - Staff sign in with Supabase Auth and need a row in profiles. src/proxy.ts refreshes the session on /staff pages. Staff changes go through the database functions acknowledge_report, close_report and refer_report. Their actions share act() in src/app/(staff)/staff/act.ts, which redirects with a short flash code mapped to a dictionary key.
 - Residents have no sign-in. An httpOnly cookie holds a device id and only its salted hash is stored. /me lists the reports filed from that phone.
@@ -54,8 +55,13 @@ The screens run on Supabase. There is no demo store.
 - The board is not on Realtime, because the public cannot read the reports table. AutoRefresh re-reads the page every 60 seconds while it is visible.
 - Rules are enforced in SQL (supabase/migrations), and some are mirrored in TypeScript (src/lib/rules, src/lib/schemas). Change them together. tests/db/parity.test.ts checks only the enums and default responders. Spam limit and duplicate merging are SQL only.
 - Still a skeleton that calls notImplemented(): the offline queue (src/lib/offline). AI was cancelled and removed; do not add any. supabase/drafts/ holds old notes and is never applied.
-- Route groups pick the layout: (landing) is /, (map) is /board (the live clock map; ?view=list drops the map), (auth) is /signin, (public) is /about, /report, /reports/[id], /stats and /me, (staff) is /staff and its sub-pages (reports, map, analytics, audit, CSV export). /staff/login redirects to /signin and /staff/activity to /staff/audit.
+- Route groups pick the layout: (landing) is /, (map) is /board (the live clock map; ?view=list drops the map), (auth) is /signin, (public) is /about, /report, /reports/[id], /stats, /me and /privacy, (staff) is /staff and its sub-pages (reports, map, analytics, audit, accounts, moderation, CSV export). /staff/login redirects to /signin and /staff/activity to /staff/audit.
+- Later migrations redefine SQL functions and views (guard_report_update, public_reports and others). Start from the newest definition, not the one in the first schema file, or later rules are silently dropped.
+- Triggers on the same event fire in name order, so the name sets the order: before insert on reports runs reports_a_* (note for "other", spam limit), reports_b_merge_duplicate, reports_barangay_from_pin, reports_c_reused_photo, then reports_default_responder.
+- "Something else" requires a note through a trigger, not a CHECK, so older reports without one can still be acknowledged and closed.
+- video/ is demo capture tooling with its own package.json, ignored by ESLint. Its scripts drive the live site (video/cast.mjs), so running them can change production data.
 - New report columns: add them to guard_report_update() if they must not change after filing, and append them at the END of the public_reports view.
+- New Supabase projects grant the API roles nothing by default, older ones everything. A migration must both revoke and grant; tests/db/newProject.test.ts covers the new kind.
 - tests/db/harness.ts stubs the parts of Supabase the migrations use. A migration that needs more must extend the stub.
 - Feature files start with `FEATURE: <name> | OWNER: <person> | STATUS: ...`. Every tagged file must be linked in docs/FEATURES.md under a matching section, or npm test fails.
 - Sprint plan: BUILD-GUIDE.md. Design system: DESIGN.md and PRODUCT.md. Tokens: src/app/globals.css. Daily record: DEVLOG.md.
@@ -64,18 +70,18 @@ The screens run on Supabase. There is no demo store.
 1. Status only moves forward: received, then acknowledged, then fixed. No skipping, no going back.
 2. The clock is never stored. Age is now() minus created_at, calculated in SQL or on the server, so it cannot drift or reset.
 3. Fixed requires before_photo and after_photo. A database check constraint enforces it, not just the UI.
-4. Events are append-only. Never update or delete rows in the events table.
+4. Events are append-only. Never update or delete rows in the report_events table.
 5. Reports are anonymous. Store only a hashed device id (device_hash) for rate limiting. Never expose it. Never store names or phone numbers.
 6. Duplicates: a new report with the same category within 30 m of an open report is linked with duplicate_of and counted as a confirmation. ST_MakePoint takes longitude first, then latitude.
 7. Spam limit: at most 5 reports per device per hour.
 8. Status words are exactly: Received, Acknowledged, Fixed. Use them everywhere.
 9. Every report has a responder: barangay, city_office, electric_utility or water_utility. Category sets the default (electrical goes to the electric utility, water to the water utility, the rest to the barangay). Staff may refer a report to another responder with a short public note. A referral is an event, and the clock never resets.
-10. Staff may change only reports their own responder holds. Barangay staff only in their own barangay.
+10. Staff may change only reports their own responder holds. Barangay staff only in their own barangay. The one exception: an administrator may hide or restore any report or its photos, with a fixed public reason. Hiding never deletes anything and never changes a status or the clock.
 11. Stats are by category only. Never show response times by responder, office or company.
 12. Takda is not an emergency line. Electrical reports show a warning to stay away from the wire and call the utility.
 13. Resident photos are taken live with a camera and never chosen from files or the gallery. The in-app camera opens first; if it cannot start, the phone's camera app opens through a capture input, which also captures directly. A device with no usable camera cannot file a report, and the form says so. Staff closing a report follow the same camera-only rule (rule 16). A live capture cannot stop someone photographing a screen, so rules 14 and 15 stay as extra warnings.
 14. Filing a report requires the phone's location, taken when the photo is taken and accurate to 100 m or better, so the office never has to search for the problem. The server refuses a report without it. The pin is placed at that location unless the resident already placed one. The pin decides the barangay; a pin outside every barangay (and more than 100 m from one) is refused. The pin must be within 15 m of the phone's position, plus up to 30 m for the phone's own accuracy: the form and the server refuse a report otherwise. (Older reports may also carry a flag for a pin far from the barangay centre.) Store the flag and the distance, never the phone's position.
-15. Reused-photo detection flags and never blocks. The browser computes a 64-bit difference hash (dHash) of every photo; the database compares it by Hamming distance with the photos of all other reports (before and after) and sets reused_photo. Staff see a warning. Plain hashing only: no AI image detector.
+15. Reused-photo detection flags and never blocks. The server computes a 64-bit difference hash (dHash) of every stored photo (src/lib/photos/photoHash.ts); the database compares it by Hamming distance with the photos of all other reports (before and after) and sets photo_reused. Staff see a warning. Plain hashing only: no AI image detector.
 16. Staff close a report with a photo from the camera too, in-app or the phone's camera app through a capture input. There is no file picker or gallery for the after photo; the server refuses a close without the camera flag.
 
 ## Security
@@ -89,7 +95,7 @@ The screens run on Supabase. There is no demo store.
 
 ## Code style
 - No any. Prefer named exports. One concern per module.
-- Server Components by default. Use "use client" only for interactivity (map, form, realtime).
+- Server Components by default. Use "use client" only for interactivity (map, form, live clock).
 - Put business rules in src/lib/rules as pure functions with unit tests, not inside components.
 - Comments explain why, not what. Add a short comment on any non-obvious rule, query, or RLS policy.
 - Do not rewrite working code to fix a local bug. Make the smallest change.

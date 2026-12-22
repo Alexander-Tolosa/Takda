@@ -5,8 +5,9 @@ import { requireStaff } from "@/lib/auth/staff";
 import { listBarangays } from "@/lib/data/publicReports";
 import { dictionary } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
-import { canCreateStaff } from "@/lib/rules/staffAccounts";
+import { listBarangayLogins } from "@/lib/data/staffAccounts";
 import { AccountForm } from "./AccountForm";
+import { AccountList } from "./AccountList";
 
 export const metadata: Metadata = { title: dictionary["accounts.title"] };
 
@@ -23,7 +24,8 @@ export default async function StaffAccountsPage() {
         <h1 className="text-(length:--text-h1)">{t("accounts.title")}</h1>
         <p className="mt-2 text-lg text-soft">{t("accounts.lede")}</p>
       </header>
-      <AccountForm barangays={await listBarangays()} allowed={canCreateStaff(staff)} />
+      <AccountForm barangays={await listBarangays()} allowed={staff.is_admin} />
+      {staff.is_admin ? <AccountList logins={await listBarangayLogins()} /> : null}
     </div>
   );
 }

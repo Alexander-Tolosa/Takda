@@ -1,6 +1,6 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
-import { addBarangay, addStaff, fileReport, readReport } from "./fixtures";
+import { addBarangay, addStaff, fileReport, readReport, storePhoto } from "./fixtures";
 import { createDatabase, queryAs } from "./harness";
 
 let db: PGlite;
@@ -52,7 +52,7 @@ describe("reused photo at closing", () => {
   it("flags an after photo that repeats the report's own before photo", async () => {
     const id = await fileReport(db, barangay, { beforePhash: "1111222233334444" });
     await acknowledge(id);
-    await close(id, "after.jpg", "1111222233334444");
+    await close(id, await storePhoto(db), "1111222233334444");
     expect(await readReport(db, id)).toMatchObject({ status: "fixed", photo_reused: true, after_phash: "1111222233334444" });
   });
 
@@ -60,17 +60,17 @@ describe("reused photo at closing", () => {
     await fileReport(db, barangay, { beforePhash: "5555666677778888" });
     const id = await fileReport(db, barangay, { beforePhash: "9999aaaabbbbcccc" });
     await acknowledge(id);
-    await close(id, "after.jpg", "5555666677778888");
+    await close(id, await storePhoto(db), "5555666677778888");
     expect((await readReport(db, id)).photo_reused).toBe(true);
   });
 
   it("closes normally, unflagged, with a new photo or none hashed", async () => {
     const fresh = await fileReport(db, barangay, { beforePhash: "ddddeeeeffff0000" });
     await acknowledge(fresh);
-    await close(fresh, "after.jpg", "0f1e2d3c4b5a6978");
+    await close(fresh, await storePhoto(db), "0f1e2d3c4b5a6978");
     const unhashed = await fileReport(db, barangay);
     await acknowledge(unhashed);
-    await close(unhashed, "after.jpg", null);
+    await close(unhashed, await storePhoto(db), null);
     expect((await readReport(db, fresh)).photo_reused).toBe(false);
     expect(await readReport(db, unhashed)).toMatchObject({ status: "fixed", photo_reused: false });
   });
@@ -79,7 +79,7 @@ describe("reused photo at closing", () => {
     await fileReport(db, barangay, { beforePhash: "1357913579135791" });
     const id = await fileReport(db, barangay, { beforePhoto: null });
     await acknowledge(id);
-    await close(id, "after.jpg", "2468024680246802", "staff-before.jpg", "1357913579135791");
+    await close(id, await storePhoto(db), "2468024680246802", await storePhoto(db), "1357913579135791");
     expect(await readReport(db, id)).toMatchObject({ photo_reused: true, before_phash: "1357913579135791" });
   });
 });

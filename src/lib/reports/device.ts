@@ -24,7 +24,7 @@ export async function currentDeviceHash(): Promise<string> {
   let deviceId = jar.get(DEVICE_COOKIE)?.value;
   if (!deviceId) {
     deviceId = crypto.randomUUID();
-    jar.set(DEVICE_COOKIE, deviceId, { httpOnly: true, sameSite: "lax", path: "/", maxAge: YEAR });
+    jar.set(DEVICE_COOKIE, deviceId, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: YEAR });
   }
   return hashDeviceId(deviceId, salt());
 }

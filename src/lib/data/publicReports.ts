@@ -13,6 +13,7 @@ import {
   type ReportStatus,
 } from "../schemas/report";
 import { createPublicClient } from "../supabase/server";
+import { readAll } from "./readAll";
 
 // A failed read is a bug or an outage, not a user mistake: let the error page show it.
 // The client is not generated from the schema, so the rows are `unknown` until Zod has parsed them.
@@ -33,20 +34,29 @@ export async function barangayAt({ lat, lng }: { lat: number; lng: number }): Pr
 }
 
 export async function listBoard({ barangayId, status }: { barangayId?: string; status?: ReportStatus } = {}): Promise<BoardReport[]> {
-  let query = createPublicClient().from("public_board").select("*");
-  if (barangayId) query = query.eq("barangay_id", barangayId);
-  if (status) query = query.eq("status", status);
-  return sortBoard(z.array(BoardReport).parse(check(await query, "the board") ?? []));
+  const client = createPublicClient();
+  const rows = await readAll("the board", (from, to) => {
+    let query = client.from("public_board").select("*", { count: "exact" });
+    if (barangayId) query = query.eq("barangay_id", barangayId);
+    if (status) query = query.eq("status", status);
+    return query.order("created_at").order("id").range(from, to);
+  });
+  return sortBoard(z.array(BoardReport).parse(rows));
 }
 
 // Counts for the status tabs, honouring the barangay filter but not the status filter.
 export async function countByStatus(barangayId?: string): Promise<Record<ReportStatus, number>> {
-  let query = createPublicClient().from("public_board").select("status");
-  if (barangayId) query = query.eq("barangay_id", barangayId);
-  const rows = z.array(z.object({ status: BoardReport.shape.status })).parse(check(await query, "the board") ?? []);
-  const counts: Record<ReportStatus, number> = { received: 0, acknowledged: 0, fixed: 0 };
-  for (const { status } of rows) counts[status] += 1;
-  return counts;
+  const client = createPublicClient();
+  // The database counts, so the numbers stay right however many reports there are.
+  const count = async (status: ReportStatus): Promise<number> => {
+    let query = client.from("public_board").select("id", { count: "exact", head: true }).eq("status", status);
+    if (barangayId) query = query.eq("barangay_id", barangayId);
+    const result = await query;
+    if (result.error || result.count === null) throw new Error(`Could not count the board: ${result.error?.message ?? "no count"}`);
+    return result.count;
+  };
+  const [received, acknowledged, fixed] = await Promise.all([count("received"), count("acknowledged"), count("fixed")]);
+  return { received, acknowledged, fixed };
 }
 
 // One report with its photos, barangay name and confirmations. Null when it does not exist.
@@ -58,13 +68,13 @@ export async function getReport(id: string): Promise<DetailReport | null> {
   if (!report) return null;
   const [barangay, confirmations] = await Promise.all([
     client.from("barangays").select("name").eq("id", report.barangay_id).maybeSingle(),
-    client.from("public_reports").select("id", { count: "exact", head: true }).eq("duplicate_of", id),
+    // The board view counts each other phone once. A merged report is not on it, so it has none.
+    client.from("public_board").select("confirmations").eq("id", id).maybeSingle(),
   ]);
-  if (confirmations.error) throw new Error(`Could not read the report: ${confirmations.error.message}`);
   return DetailReport.parse({
     ...report,
     barangay_name: z.object({ name: z.string() }).nullable().parse(check(barangay, "the barangay"))?.name ?? "",
-    confirmations: confirmations.count ?? 0,
+    confirmations: z.object({ confirmations: z.number() }).nullable().parse(check(confirmations, "the confirmations"))?.confirmations ?? 0,
   });
 }
 

@@ -3,6 +3,7 @@
 // database (fix_flag_state), and the device hash never leaves the server (CLAUDE.md rule 5).
 import { z } from "zod";
 import { createAdminClient, createPublicClient } from "../supabase/server";
+import { readAll } from "./readAll";
 
 export const FlagState = z.enum(["unavailable", "can_flag", "flagged"]);
 export type FlagState = z.infer<typeof FlagState>;
@@ -23,9 +24,11 @@ export async function countStillBroken(reportId: string): Promise<number> {
 
 // The same counts for a whole list, in one query. Reports nobody flagged are absent.
 export async function listStillBroken(): Promise<Map<string, number>> {
-  const result = await createPublicClient().from("public_still_broken").select("report_id, flags");
-  if (result.error) throw new Error(`Could not read the check counts: ${result.error.message}`);
-  const rows = z.array(z.object({ report_id: z.string(), flags: z.number().int().nonnegative() })).parse(result.data);
+  const client = createPublicClient();
+  const found = await readAll("the check counts", (from, to) =>
+    client.from("public_still_broken").select("report_id, flags", { count: "exact" }).order("report_id").range(from, to),
+  );
+  const rows = z.array(z.object({ report_id: z.string(), flags: z.number().int().nonnegative() })).parse(found);
   return new Map(rows.map((row) => [row.report_id, row.flags]));
 }
 

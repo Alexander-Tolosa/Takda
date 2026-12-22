@@ -48,9 +48,13 @@ Tables, access rules, forward-only status, photo proof, event history.
 
 - [Schema migration](../supabase/migrations/20261201000000_schema.sql). Change it with a new migration once it has been applied.
 - A report in the "other" category must have a note: [migration](../supabase/migrations/20261209000000_other_needs_note.sql), [tests](../tests/db/otherNeedsNote.test.ts)
+- Pilot rules: proof must be a stored, unused photo; one original per problem; a phone never confirms its own report: [migration](../supabase/migrations/20261222000000_pilot_hardening.sql)
+- Rights of the app server, for new Supabase projects: [migration](../supabase/migrations/20261222000300_server_grants.sql), [tests](../tests/db/newProject.test.ts)
+- Staff and moderation rules: [event kinds](../supabase/migrations/20261222000100_moderation_kinds.sql), [migration](../supabase/migrations/20261222000200_moderation.sql)
 - [Status rules](../src/lib/rules/status.ts), [default responder](../src/lib/rules/responder.ts)
 - [Input and row types](../src/lib/schemas/report.ts)
 - Tests: [security](../tests/db/security.test.ts), [status and referral](../tests/db/status.test.ts), [SQL and TypeScript match](../tests/db/parity.test.ts)
+- Lists that can outgrow one answer from Supabase are read [page by page](../src/lib/data/readAll.ts) ([tests](../src/lib/data/readAll.test.ts)).
 - Test setup: [local database](../tests/db/harness.ts), [test data](../tests/db/fixtures.ts)
 
 ## Clock `live-clock`
@@ -70,6 +74,7 @@ A resident picks a category and barangay, drops a pin, adds a photo and a note.
 
 - Screen at `/report`: [page](../src/app/%28public%29/report/page.tsx), [form](../src/app/%28public%29/report/ReportForm.tsx), [done](../src/app/%28public%29/report/done/page.tsx), [pin picker](../src/components/PinPicker.tsx), [electrical warning](../src/components/ElectricalWarning.tsx)
 - Map helper: [Leaflet setup](../src/components/map/leafletBase.ts), [Iloilo box](../src/lib/rules/geo.ts)
+- A send that gets no answer [keeps the form](../src/app/%28public%29/report/sendReport.ts) and asks the resident to try again.
 - Server: [action](../src/app/%28public%29/report/actions.ts), [insert](../src/lib/reports/fileReport.ts), [device hash](../src/lib/reports/device.ts)
 
 ## Photos `photos`
@@ -80,7 +85,7 @@ A resident picks a category and barangay, drops a pin, adds a photo and a note.
 - The form asks for the phone's position once and watches it, so the pin is checked as it moves; only the distance to the pin is stored, and staff see whether the photo was taken where the report says. [Migration](../supabase/migrations/20261204000000_photo_location.sql)
 - [Check and resize in the browser](../src/lib/photos/preparePhoto.ts)
 - Reused-photo check: the server hashes every stored photo ([difference hash](../src/lib/photos/photoHash.ts), [tests](../src/lib/photos/photoHash.test.ts)) and the database compares the hashes and sets `photo_reused`, shown to staff as a warning that never blocks. [Migration](../supabase/migrations/20261208000000_reused_photo.sql)
-- [Upload on the server](../src/lib/photos/uploadPhoto.ts)
+- [Upload on the server](../src/lib/photos/uploadPhoto.ts), after the file is [re-encoded without its metadata](../src/lib/photos/cleanPhoto.ts) ([tests](../src/lib/photos/cleanPhoto.test.ts)). A photo is taken back only when the database [clearly refused](../src/lib/data/refused.ts) its report ([tests](../src/lib/data/refused.test.ts)).
 - [Storage notes](../supabase/drafts/photo_storage.sql)
 
 ## Location check `location-check`
@@ -97,7 +102,7 @@ about a place they are not at.
 ## Public board `public-board`
 
 - The front door at `/` is the landing page: [page](../src/app/%28landing%29/page.tsx), [its shell](../src/app/%28landing%29/layout.tsx), scenes [hero](../src/components/landing/HeroScene.tsx), [longest wait](../src/components/landing/WaitScene.tsx), [proof](../src/components/landing/ProofScene.tsx) with its [3D street](../src/components/landing/ProofRoad.tsx) ([scene](../src/components/landing/proofScene3d.ts), [timeline](../src/components/landing/proofTimeline.ts) with [tests](../src/components/landing/proofTimeline.test.ts)) with its [duplicates](../src/components/landing/MergeScene.tsx), [offices](../src/components/landing/OfficeScene.tsx), [close](../src/components/landing/CloseScene.tsx), plus the [city drawing](../src/components/landing/CityPlane.tsx), [report button](../src/components/landing/FileReportLink.tsx), [pause control](../src/components/landing/MotionToggle.tsx), [header watcher](../src/components/landing/HeaderWatch.tsx), [board read](../src/components/landing/readOpenReports.ts), [clock labels](../src/components/landing/labels.ts) with [tests](../src/components/landing/labels.test.ts) and [projection](../src/lib/rules/project.ts). The drawing is made once by `scripts/city-lines.mjs`.
-- `/board` is the live clock map, and `/board?view=list` is the plain list without the map. It reads the board through one server loader in a full-bleed map shell: [board](../src/app/%28map%29/board/page.tsx), [map layout](../src/app/%28map%29/layout.tsx), [loader](../src/components/map/MapScreen.tsx), [app shell](../src/components/map/MapApp.tsx), [clock map](../src/components/map/ClockMap.tsx), [pin](../src/components/map/pinDom.ts), [pin type](../src/components/map/mapTypes.ts), [report card](../src/components/map/ReportCard.tsx), [counters](../src/components/map/StatusCounters.tsx), [list row](../src/components/map/MapRow.tsx), [small map](../src/components/ReportMap.tsx), [barangay filter](../src/components/BarangayFilter.tsx). The story page lives at `/about`: [page](../src/app/%28public%29/about/page.tsx), [styles](../src/app/styles/about.css). Sign-in, public pages and dashboards each use their own shell: [shell](../src/components/SiteShell.tsx), [logo](../src/components/Logo.tsx), layouts for [auth](../src/app/%28auth%29/layout.tsx), [public](../src/app/%28public%29/layout.tsx) and [staff](../src/app/%28staff%29/layout.tsx). Also: [row](../src/components/ReportRow.tsx), [status stamp](../src/components/StatusStamp.tsx), [category icon](../src/components/CategoryIcon.tsx), [bottom nav](../src/components/BottomNav.tsx), [not found](../src/app/not-found.tsx), [not found body](../src/components/NotFoundMessage.tsx), [public not found](../src/app/%28public%29/not-found.tsx), [staff not found](../src/app/%28staff%29/not-found.tsx), [auto refresh](../src/components/AutoRefresh.tsx)
+- `/board` is the live clock map, and `/board?view=list` is the plain list without the map. It reads the board through one server loader in a full-bleed map shell: [board](../src/app/%28map%29/board/page.tsx), [map layout](../src/app/%28map%29/layout.tsx), [loader](../src/components/map/MapScreen.tsx), [app shell](../src/components/map/MapApp.tsx), [clock map](../src/components/map/ClockMap.tsx), [pin](../src/components/map/pinDom.ts), [pin type](../src/components/map/mapTypes.ts), [report card](../src/components/map/ReportCard.tsx), [counters](../src/components/map/StatusCounters.tsx), [list row](../src/components/map/MapRow.tsx), [small map](../src/components/ReportMap.tsx), [barangay filter](../src/components/BarangayFilter.tsx). The story page lives at `/about`: [page](../src/app/%28public%29/about/page.tsx), [styles](../src/app/styles/about.css). Sign-in, public pages and dashboards each use their own shell: [shell](../src/components/SiteShell.tsx), [logo](../src/components/Logo.tsx), layouts for [auth](../src/app/%28auth%29/layout.tsx), [public](../src/app/%28public%29/layout.tsx) and [staff](../src/app/%28staff%29/layout.tsx). Also: [row](../src/components/ReportRow.tsx), [status stamp](../src/components/StatusStamp.tsx), [category icon](../src/components/CategoryIcon.tsx), [bottom nav](../src/components/BottomNav.tsx), [not found](../src/app/not-found.tsx), [not found body](../src/components/NotFoundMessage.tsx), [public not found](../src/app/%28public%29/not-found.tsx), [staff not found](../src/app/%28staff%29/not-found.tsx), error pages ([body](../src/components/ErrorMessage.tsx), [public](../src/app/%28public%29/error.tsx), [staff](../src/app/%28staff%29/error.tsx), [any layout](../src/app/error.tsx), [root layout](../src/app/global-error.tsx)), [auto refresh](../src/components/AutoRefresh.tsx)
 - [Data](../src/lib/data/publicReports.ts)
 - Open: live updates need a design. The public cannot read the `reports` table, so a Realtime subscription to it delivers nothing. Until then the board re-reads itself every minute.
 
@@ -125,9 +130,10 @@ A resident sees the reports filed from this phone, found by the scrambled device
 ## Staff login `staff-login`
 
 - One sign-in for residents and offices at `/signin`: [page](../src/app/%28auth%29/signin/page.tsx), [form](../src/components/LoginForm.tsx). Demo accounts sign in with one tap. `/staff/login` redirects there: [old address](../src/app/%28staff%29/staff/login/page.tsx).
-- Clients: [server](../src/lib/supabase/server.ts), [browser](../src/lib/supabase/browser.ts). Session refresh: [proxy](../src/proxy.ts). Account lookup and sign-in: [staff auth](../src/lib/auth/staff.ts), [demo accounts](../src/lib/auth/demoAccounts.ts).
+- Clients: [server](../src/lib/supabase/server.ts), [browser](../src/lib/supabase/browser.ts). Session refresh: [proxy](../src/proxy.ts). Account lookup and sign-in: [staff auth](../src/lib/auth/staff.ts), [demo accounts](../src/lib/auth/demoAccounts.ts), offered only when `DEMO_LOGINS=on` ([rule](../src/lib/rules/demoLogins.ts), [tests](../src/lib/rules/demoLogins.test.ts)).
 - A login can act only if it has a row in the `profiles` table.
-- The city office adds barangay staff at `/staff/accounts`, picking the barangay by typing: [page](../src/app/%28staff%29/staff/accounts/page.tsx), [form](../src/app/%28staff%29/staff/accounts/AccountForm.tsx), [action](../src/app/%28staff%29/staff/accounts/actions.ts), [input rules](../src/lib/schemas/staffAccount.ts), [who may create](../src/lib/rules/staffAccounts.ts) with [tests](../src/lib/rules/staffAccounts.test.ts). The demo logins can open the page but cannot create.
+- The city office adds barangay staff at `/staff/accounts`, picking the barangay by typing: [page](../src/app/%28staff%29/staff/accounts/page.tsx), [form](../src/app/%28staff%29/staff/accounts/AccountForm.tsx), [action](../src/app/%28staff%29/staff/accounts/actions.ts), [input rules](../src/lib/schemas/staffAccount.ts), [barangay lookup](../src/lib/rules/staffAccounts.ts) with [tests](../src/lib/rules/staffAccounts.test.ts). Only an administrator (`profiles.is_admin`, set by hand in SQL) may create; the demo logins are not administrators.
+- An administrator can disable or enable a barangay login, or set a temporary password, which signs that login out everywhere: [list](../src/app/%28staff%29/staff/accounts/AccountList.tsx), [data](../src/lib/data/staffAccounts.ts). The database function `active_profile` decides who counts as signed in.
 
 ## Staff dashboard `staff-dashboard`
 
@@ -170,6 +176,18 @@ A resident can withdraw a report they filed by mistake: only from the phone that
 - [Migration](../supabase/migrations/20261209000100_withdraw_report.sql), [tests](../tests/db/withdraw.test.ts)
 - [Data access](../src/lib/data/withdraw.ts), [button](../src/components/WithdrawReport.tsx)
 - Action: [reports/[id]/actions.ts](../src/app/%28public%29/reports/%5Bid%5D/actions.ts)
+
+## Hide a report or photo `moderation`
+
+An administrator hides the photos of a report, or the whole report, with a fixed reason, and can restore it. Nothing is deleted, no status or clock changes, and the reason and the totals are public.
+
+- Screen at `/staff/moderation`: [page](../src/app/%28staff%29/staff/moderation/page.tsx), [card](../src/app/%28staff%29/staff/moderation/ModerationCard.tsx), [actions](../src/app/%28staff%29/staff/moderation/actions.ts), [id from a link](../src/lib/rules/reportId.ts) ([tests](../src/lib/rules/reportId.test.ts))
+- [Data](../src/lib/data/moderation.ts), [moving files to the private bucket](../src/lib/photos/hiddenPhotos.ts)
+- Database: [event kinds](../supabase/migrations/20261222000100_moderation_kinds.sql), [migration](../supabase/migrations/20261222000200_moderation.sql), [tests](../tests/db/moderation.test.ts)
+
+## Privacy page `privacy`
+
+- Screen at `/privacy`: [page](../src/app/%28public%29/privacy/page.tsx). The contact comes from `PRIVACY_CONTACT`. It describes what the code stores and shows, so change them together.
 
 ## Barangay filter `barangay-filter`
 

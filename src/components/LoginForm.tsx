@@ -13,7 +13,8 @@ export type DemoAccount = { email: string; name: string; responder?: Responder }
 
 // One sign-in for the offices. The demo accounts sign in with one tap: the server fills in the
 // demo password, so it is never typed or sent from the page.
-export function LoginForm({ offices, password }: { offices: DemoAccount[]; password: string }) {
+// `demo` is null on a site where the demo logins are switched off (DEMO_LOGINS).
+export function LoginForm({ demo }: { demo: { offices: DemoAccount[]; password: string } | null }) {
   const t = useT();
   const [state, action, pending] = useActionState<LoginState, FormData>(login, { error: false });
   // Which demo button was tapped, so only that one shows it is working (null: the main button).
@@ -52,7 +53,7 @@ export function LoginForm({ offices, password }: { offices: DemoAccount[]; passw
   );
 
   return (
-    <form action={action} className="grid items-start gap-6 md:grid-cols-[1fr_1.1fr]">
+    <form action={action} className={demo ? "grid items-start gap-6 md:grid-cols-[1fr_1.1fr]" : "grid max-w-xl items-start gap-6"}>
       <section aria-labelledby="signin-form" className="panel panel-lift overflow-hidden">
         <h2 id="signin-form" className="px-4 pt-4 pb-1 text-(length:--text-nameplate)">{t("signin.form")}</h2>
         <div className="space-y-4 p-4 md:p-6">
@@ -72,14 +73,16 @@ export function LoginForm({ offices, password }: { offices: DemoAccount[]; passw
         </div>
       </section>
 
-      <section aria-labelledby="demo" className="panel panel-lift overflow-hidden">
-        <h2 id="demo" className="px-4 pt-4 pb-1 text-(length:--text-nameplate)">{t("login.demo.title")}</h2>
-        <div className="space-y-5 pb-4 pt-4">
-          <p className="help px-4">{t("signin.demo.help")}</p>
-          {group("signin.offices", offices)}
-          <p className="help px-4">{t("login.demo.password", { password })}</p>
-        </div>
-      </section>
+      {demo ? (
+        <section aria-labelledby="demo" className="panel panel-lift overflow-hidden">
+          <h2 id="demo" className="px-4 pt-4 pb-1 text-(length:--text-nameplate)">{t("login.demo.title")}</h2>
+          <div className="space-y-5 pb-4 pt-4">
+            <p className="help px-4">{t("signin.demo.help")}</p>
+            {group("signin.offices", demo.offices)}
+            <p className="help px-4">{t("login.demo.password", { password: demo.password })}</p>
+          </div>
+        </section>
+      ) : null}
     </form>
   );
 }

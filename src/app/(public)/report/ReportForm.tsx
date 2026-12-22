@@ -10,7 +10,8 @@ import { useT } from "@/lib/i18n/client";
 import { distanceMeters, inIloilo, isPinNearFix, isUsableFix } from "@/lib/rules/geo";
 import { defaultResponder } from "@/lib/rules/responder";
 import { ReportCategory } from "@/lib/schemas/report";
-import { findBarangay, submitReport, type FormField, type ReportFormState } from "./actions";
+import { findBarangay, type FormField, type ReportFormState } from "./actions";
+import { sendReport } from "./sendReport";
 import { Select } from "@/components/Select";
 
 const NOTE_MAX = 280;
@@ -26,14 +27,14 @@ const TARGET: Record<FormField, string> = {
   photo: "f-photo",
   location: "f-photo",
   note: "note",
-  form: "f-category",
+  form: "f-send",
 };
 
 type Barangay = { id: string; name: string; lat: number; lng: number };
 
 export function ReportForm({ barangays }: { barangays: Barangay[] }) {
   const t = useT();
-  const [state, action, pending] = useActionState(submitReport, initial);
+  const [state, action, pending] = useActionState(sendReport, initial);
   // Everything the resident typed lives in state, so a failed send never empties the form.
   const [category, setCategory] = useState<string>("");
   const [barangayId, setBarangayId] = useState("");
@@ -129,16 +130,23 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
     >
       {errorList.length > 0 ? (
         <div ref={summary} tabIndex={-1} role="alert" className="m-4 rounded-[var(--radius-housing)] border-2 border-danger bg-danger-tint p-4">
-          <p className="font-bold">{t("report.errors.title")}</p>
-          <ul className="mt-1 list-disc pl-5">
-            {errorList.map(([field, key]) => (
-              <li key={field}>
-                <a href={`#${TARGET[field]}`} className="inline-flex min-h-11 items-center text-ink">
-                  {t(key)}
-                </a>
-              </li>
-            ))}
-          </ul>
+          {/* A failed send or the hourly limit is not a mistake in the form, so it is said plainly. */}
+          {errors.form && errorList.length === 1 ? (
+            <p className="font-bold">{t(errors.form)}</p>
+          ) : (
+            <>
+              <p className="font-bold">{t("report.errors.title")}</p>
+              <ul className="mt-1 list-disc pl-5">
+                {errorList.map(([field, key]) => (
+                  <li key={field}>
+                    <a href={`#${TARGET[field]}`} className="inline-flex min-h-11 items-center text-ink">
+                      {t(key)}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       ) : null}
 
@@ -343,7 +351,12 @@ export function ReportForm({ barangays }: { barangays: Barangay[] }) {
             {farMessage}
           </p>
         ) : null}
-        <button type="submit" disabled={pending || farMessage !== null} className="btn btn-primary w-full sm:w-auto sm:justify-self-start">
+        <p className="help max-w-prose">
+          {t("report.publicNotice")}{" "}
+          {/* A new tab, so reading it does not empty the form. */}
+          <a href="/privacy" target="_blank" className="font-bold">{t("report.publicNotice.link")}</a>
+        </p>
+        <button id="f-send" type="submit" disabled={pending || farMessage !== null} className="btn btn-primary w-full sm:w-auto sm:justify-self-start">
           <Send aria-hidden="true" size={20} />
           {pending ? t("report.submitting") : t("report.submit")}
         </button>

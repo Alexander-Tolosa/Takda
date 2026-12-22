@@ -12,11 +12,16 @@ export const ReportCategory = z.enum([
   "other",
 ]);
 export const Responder = z.enum(["barangay", "city_office", "electric_utility", "water_utility"]);
-export const ReportEventKind = z.enum(["filed", "merged", "acknowledged", "referred", "fixed", "withdrawn"]);
+export const ReportEventKind = z.enum(["filed", "merged", "acknowledged", "referred", "fixed", "withdrawn", "photos_hidden", "photos_restored", "report_hidden", "report_restored"]);
+// What an administrator hides, and the only reasons they may give.
+export const HideScope = z.enum(["photos", "report"]);
+export const HideReason = z.enum(["private", "offensive", "not_a_problem", "wrong_photo"]);
 
 export type ReportStatus = z.infer<typeof ReportStatus>;
 export type ReportCategory = z.infer<typeof ReportCategory>;
 export type Responder = z.infer<typeof Responder>;
+export type HideScope = z.infer<typeof HideScope>;
+export type HideReason = z.infer<typeof HideReason>;
 
 // What a resident sends. Barangay, status, responder and filing time are decided by the server.
 // The plain fields, kept apart because a schema with a refine cannot be picked from.
@@ -63,6 +68,8 @@ export const PublicReport = z.object({
   photo_distance_m: z.number().int().nonnegative().nullable(),
   // True when a photo looks like one already used by any report. A hint for staff, never a block.
   photo_reused: z.boolean(),
+  // True when an administrator hid a photo of this report, or of the report it joined. Its path is then null.
+  photos_hidden: z.boolean(),
 });
 export type PublicReport = z.infer<typeof PublicReport>;
 
@@ -75,12 +82,13 @@ export const PublicReportEvent = z.object({
   to_responder: Responder.nullable(),
   public_note: z.string().nullable(),
   created_at: timestamp,
+  hide_reason: HideReason.nullable(),
 });
 export type PublicReportEvent = z.infer<typeof PublicReportEvent>;
 
 // One row of the public_board view: an original report with its barangay name and how many
 // neighbours confirmed it. It has no photos, so the board stays small.
-export const BoardReport = PublicReport.omit({ before_photo: true, after_photo: true, photo_reused: true }).extend({
+export const BoardReport = PublicReport.omit({ before_photo: true, after_photo: true, photo_reused: true, photos_hidden: true }).extend({
   barangay_name: z.string(),
   confirmations: z.number().int().nonnegative(),
 });
@@ -91,6 +99,7 @@ export const DetailReport = BoardReport.extend({
   before_photo: z.string().nullable(),
   after_photo: z.string().nullable(),
   photo_reused: z.boolean(),
+  photos_hidden: z.boolean(),
 });
 export type DetailReport = z.infer<typeof DetailReport>;
 

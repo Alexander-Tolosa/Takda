@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { flagStillBroken, NotEligibleError } from "@/lib/data/fixFlags";
 import { NotEligibleError as WithdrawNotEligibleError, withdrawReport } from "@/lib/data/withdraw";
+import { movePhotos } from "@/lib/photos/hiddenPhotos";
 import { currentDeviceHash } from "@/lib/reports/device";
 
 // The id comes from a hidden field, so it is checked like any other input.
@@ -35,6 +36,8 @@ export async function submitWithdraw(formData: FormData): Promise<void> {
     if (!(error instanceof WithdrawNotEligibleError)) throw error;
     redirect(`/reports/${id.data}`);
   }
+  // The report is gone from every list; its photo should not stay at its old address either.
+  await movePhotos();
   revalidatePath("/me");
   revalidatePath("/board");
   // redirect() throws by design, so it stays outside the try block.

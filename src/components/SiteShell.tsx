@@ -68,6 +68,7 @@ export async function SiteShell({ variant, children }: { variant: ShellVariant; 
           <div className="mx-auto max-w-6xl space-y-2">
             <p className="font-semibold text-ink">{t("footer.emergency")}</p>
             <p>{t("footer.credits")}</p>
+            <Link href="/privacy" className="inline-flex min-h-11 items-center">{t("privacy.title")}</Link>
           </div>
         </footer>
       )}
