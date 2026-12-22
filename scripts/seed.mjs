@@ -3,6 +3,8 @@
 // Run once on an empty project: npm run seed. It uses the secret key from .env.local, so it only
 // ever runs on a developer machine. It refuses to run when reports already exist, because the
 // events table is append-only and cannot be cleared through the API.
+// For a pilot: npm run seed -- --bucket-only makes the photo bucket and nothing else, so the
+// database never holds the demo logins (their password is public) or sample reports.
 import { createClient } from "@supabase/supabase-js";
 import { readFile } from "node:fs/promises";
 
@@ -47,9 +49,11 @@ function fail(step, error) {
   process.exit(1);
 }
 
+const bucketOnly = process.argv.includes("--bucket-only");
+
 const existing = await admin.from("reports").select("id", { count: "exact", head: true });
 if (existing.error) fail("Could not read reports (is the schema applied? run npx supabase db push --remote --yes)", existing.error);
-if ((existing.count ?? 0) > 0) {
+if (!bucketOnly && (existing.count ?? 0) > 0) {
   console.error("Reports already exist. The seed only runs on an empty database.");
   process.exit(1);
 }
@@ -60,6 +64,10 @@ if (buckets.error) fail("Could not list buckets", buckets.error);
 if (!buckets.data.some((b) => b.name === BUCKET)) {
   const made = await admin.storage.createBucket(BUCKET, { public: true, fileSizeLimit: 2 * 1024 * 1024, allowedMimeTypes: ["image/jpeg"] });
   if (made.error) fail("Could not create the photo bucket", made.error);
+}
+if (bucketOnly) {
+  console.log(`The ${BUCKET} bucket is ready. No logins or reports were added.`);
+  process.exit(0);
 }
 for (const name of ["before", "after"]) {
   const bytes = await readFile(new URL(`./sample-photos/${name}.jpg`, import.meta.url));

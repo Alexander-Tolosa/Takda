@@ -3,9 +3,9 @@
 
 import { redirect } from "next/navigation";
 import { signInStaff, signOutStaff } from "@/lib/auth/staff";
-import { DEMO_PASSWORD } from "@/lib/auth/demoAccounts";
 import { StaffError, toStaffError } from "@/lib/data/staffErrors";
 import { uploadPhoto } from "@/lib/photos/uploadPhoto";
+import { demoLoginsOn, loginCredentials } from "@/lib/rules/demoLogins";
 import { PhotoData } from "@/lib/schemas/photo";
 import { createSessionClient } from "@/lib/supabase/server";
 import { act, formText, parseBack } from "./act";
@@ -13,11 +13,9 @@ import { act, formText, parseBack } from "./act";
 export type LoginState = { error: boolean };
 
 export async function login(_previous: LoginState, formData: FormData): Promise<LoginState> {
-  // A demo button sends only the account; the server supplies the demo password.
-  const demo = formText(formData, "demo");
-  const email = demo || formText(formData, "email");
-  const password = demo ? DEMO_PASSWORD : formText(formData, "password");
-  if (await signInStaff(email, password)) redirect("/staff");
+  const typed = { demo: formText(formData, "demo"), email: formText(formData, "email"), password: formText(formData, "password") };
+  const credentials = loginCredentials(typed, demoLoginsOn(process.env.DEMO_LOGINS));
+  if (credentials && (await signInStaff(credentials.email, credentials.password))) redirect("/staff");
   // redirect() throws, so the line above ends the function when the sign-in works.
   return { error: true };
 }

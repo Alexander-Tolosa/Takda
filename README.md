@@ -238,13 +238,14 @@ cp .env.example .env.local
 Copy-Item .env.example .env.local
 ```
 
-All four Supabase and salt values are required:
+The Supabase and salt values are required. `DEMO_LOGINS` is optional:
 
 | Variable | Used for |
 | :--- | :--- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase connection. Safe for the browser. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only. Never put it in a `NEXT_PUBLIC_` variable. |
 | `DEVICE_HASH_SALT` | A long random string used to hash device ids for rate limiting. |
+| `DEMO_LOGINS` | `on` shows the demo staff logins on `/signin`. Their password is public, so leave it empty on a site with real reports. |
 
 > Never commit `.env.local`. It is already in `.gitignore`.
 
@@ -290,7 +291,9 @@ npx supabase db push --remote --yes
 npm run seed
 ```
 
-`npm run seed` creates the photo bucket, the seven demo staff logins and the sample reports. The 180 barangays come from the migrations. It refuses to run if reports already exist.
+`npm run seed` creates the photo bucket, the seven demo staff logins and the sample reports. The 180 barangays come from the migrations. It refuses to run if reports already exist. Set `DEMO_LOGINS=on` to use the demo logins.
+
+For a site with real reports, run `npm run seed -- --bucket-only` instead. It creates only the photo bucket: no demo logins, no sample reports.
 
 > Tell Alexander before you run `db push` against production. The files in `supabase/drafts/` are notes and are never applied.
 
