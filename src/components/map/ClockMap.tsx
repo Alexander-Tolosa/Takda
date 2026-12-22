@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type * as Leaflet from "leaflet";
 import { STATUS_LABEL_KEY } from "@/components/StatusStamp";
 import { liveAgeFromTick, subscribeTick } from "@/components/register/registerDom";
+import { LoaderCover } from "@/components/loader/TakdaLoader";
 import { useT } from "@/lib/i18n/client";
 import { splitDuration } from "@/lib/rules/clock";
 import { ReportStatus } from "@/lib/schemas/report";
@@ -90,6 +91,7 @@ export function ClockMap({ pins, mode = "city", selectedId = null, onSelect, fit
   const t = useT();
   const containerRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState<Ready | null>(null);
+  const [failed, setFailed] = useState(false);
   const entries = useRef(new Map<string, Entry>());
   const groups = useRef(new Map<string, Group>());
   // Re-runs the screen-space collision pass. Set once the map exists; called after every marker sync.
@@ -312,6 +314,10 @@ export function ClockMap({ pins, mode = "city", selectedId = null, onSelect, fit
         setReady(null);
       };
       setReady({ L, map });
+    }).catch((error: unknown) => {
+      // The panel and the list still work without the map, so the preloader must not stay over it.
+      console.error("The map could not start", error);
+      if (!cancelled) setFailed(true);
     });
 
     return () => {
@@ -416,7 +422,13 @@ export function ClockMap({ pins, mode = "city", selectedId = null, onSelect, fit
     showClear(ready.map, entry.marker, latest.current.insets);
   }, [ready, selectedId]);
 
-  return <div ref={containerRef} role="region" aria-label={t("board.mapLabel")} className={className ?? "h-full w-full"} />;
+  return (
+    <>
+      <div ref={containerRef} role="region" aria-label={t("board.mapLabel")} className={className ?? "h-full w-full"} />
+      {/* The board only: the small maps are part of a page that is already readable. */}
+      {insets ? <LoaderCover on={!ready && !failed} className="loader-map" /> : null}
+    </>
+  );
 }
 
 // Pans only as far as needed to bring a pin out from under the header and the panels.

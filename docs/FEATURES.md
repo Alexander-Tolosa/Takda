@@ -194,6 +194,15 @@ An administrator hides the photos of a report, or the whole report, with a fixed
 - [Component](../src/components/BarangayFilter.tsx)
 - [Shared dropdown](../src/components/Select.tsx)
 
+## Preloader `preloader`
+
+The Takda mark with its hands swinging while something loads. No `loading.tsx` on purpose: it would answer missing reports with 200 and strand visitors without JavaScript.
+
+- Drawing and GSAP motion: [TakdaLoader](../src/components/loader/TakdaLoader.tsx), [loaderMotion](../src/components/loader/loaderMotion.ts), [loadMotion](../src/components/loader/loadMotion.ts), [styles](../src/app/styles/loader.css)
+- Between pages: [route start signal](../src/instrumentation-client.ts), [rules](../src/components/loader/routeWait.ts), [RouteLoader](../src/components/loader/RouteLoader.tsx)
+- Landing page map: [OpeningLoader](../src/components/loader/OpeningLoader.tsx)
+- Tests: [routeWait.test.ts](../src/components/loader/routeWait.test.ts)
+
 ## Labels `language`
 
 Every visible string, in English.

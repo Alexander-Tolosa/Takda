@@ -3,6 +3,7 @@
 /* Area stylesheets: one per page group, so parallel work never edits this file. All @imports stay above every other rule. */
 @import "./styles/map.css";
 @import "./styles/report.css" layer(components);
+@import "./styles/loader.css" layer(components);
 @import "./styles/staff.css" layer(components);
 @import "./styles/landing.css" layer(components);
 @import "./styles/about.css" layer(components);

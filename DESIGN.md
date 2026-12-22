@@ -52,7 +52,7 @@ Figtree for everything, in sentence case. No all-capitals labels. Times use tabu
 - **Large** (selected report, report page, longest wait): each number over its unit word, in the status colour.
 - **Row** (lists): one line, `6d 05h 04m`, in black.
 - **Compact** (crowded pins): largest unit only.
-- Nothing rolls or spins. Screen readers get one sentence that changes once a minute.
+- The digits never roll or spin. (The preloader's clock hands do turn: see Loading.) Screen readers get one sentence that changes once a minute.
 
 ## Components
 
@@ -62,6 +62,13 @@ Figtree for everything, in sentence case. No all-capitals labels. Times use tabu
 - **Filters:** a segmented control: grey track, chosen item raised in white.
 - **Buttons:** 44 px pills. Black is the one main action; white with a hairline is everything else.
 - **Surfaces:** 16 px corners, 1 px `line` border, one soft shadow for things that float.
+
+## Loading
+
+- One preloader everywhere, "Set the Time": the logo's outline draws itself, then both hands swing once round and settle on the logo's own time. Ink on white between pages, on the map grey over a map. Never a status colour.
+- It shows only while something is really loading, and only after 300 ms, so a fast page never flashes it. It fades in and out in 200 ms.
+- Four places: between pages (over the content, the menu stays usable), the landing page's map, the board's map, and the "Sending..." button (icon size, no words).
+- Under reduced motion, with data saving on, or until GSAP has arrived, the still logo shows.
 
 ## Logo
 

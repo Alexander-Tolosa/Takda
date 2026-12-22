@@ -452,6 +452,7 @@ Team **Lrak 5.2**
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL).
 - [Leaflet](https://leafletjs.com/), BSD 2-Clause License.
 - [three.js](https://threejs.org/), MIT License. Draws the example street on the landing page; every shape is built in code.
+- [GSAP](https://gsap.com/), [standard "no charge" license](https://gsap.com/standard-license) (free to use, not open source). Moves the clock hands of the preloader.
 - [Next.js](https://github.com/vercel/next.js), MIT License.
 - [React](https://github.com/facebook/react), MIT License.
 - [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss), MIT License.

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree } from "next/font/google";
 import type { ReactNode } from "react";
+import { RouteLoader } from "@/components/loader/RouteLoader";
 import { I18nProvider } from "@/lib/i18n/client";
 import { dictionary } from "@/lib/i18n/dictionary";
 import { getT } from "@/lib/i18n/server";
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </a>
 
           {children}
+          <RouteLoader />
         </I18nProvider>
       </body>
     </html>

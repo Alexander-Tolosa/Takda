@@ -1,6 +1,7 @@
 // FEATURE: public-board | OWNER: Deghne | STATUS: built
 import type { CSSProperties } from "react";
 import { Eye, Inbox } from "lucide-react";
+import { OpeningLoader } from "@/components/loader/OpeningLoader";
 import { Register } from "@/components/register/Register";
 import { ILOILO_BOX } from "@/lib/rules/geo";
 import { projectPoint } from "@/lib/rules/project";
@@ -49,6 +50,7 @@ export function HeroScene({ open, t }: { open: BoardReport[]; t: T }) {
           </CityPlane>
         </div>
       </div>
+      <OpeningLoader />
 
       {/* The city's name lettered on the map like a printed map's place name. Screen readers hear
           it in the card instead. */}

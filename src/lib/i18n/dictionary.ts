@@ -15,7 +15,7 @@ const en = {
   "nav.skip": "Skip to main content",
   "footer.emergency": "Takda is not an emergency line. In an emergency, call 911.",
   "footer.credits":
-    "Map data © OpenStreetMap contributors. Map by Leaflet. Icons by Lucide. 3D by three.js. Font: Figtree.",
+    "Map data © OpenStreetMap contributors. Map by Leaflet. Icons by Lucide. 3D by three.js. Motion by GSAP. Font: Figtree.",
 
   "status.received": "Received",
   "status.acknowledged": "Acknowledged",
