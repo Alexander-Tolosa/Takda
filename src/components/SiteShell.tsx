@@ -12,8 +12,7 @@ import { LogoMark } from "./Logo";
 //   auth      - sign-in: logo and a way back home, nothing else
 //   dashboard - signed-in work: its own menu and Sign out
 //   app       - the public board, report form and stats, with the public menu
-//   map       - the full-bleed map screens: the header, then a main that fills the rest of the
-//               viewport. No width limit and no footer (the credits live on the map's attribution
+//   map       - the full-bleed map screens: a main that fills the viewport, under a frosted header. No width limit and no footer (the credits live on the map's attribution
 //               and the About page). The phone bottom bar stays.
 export type ShellVariant = "auth" | "dashboard" | "app" | "map";
 
@@ -36,12 +35,14 @@ export async function SiteShell({ variant, children }: { variant: ShellVariant; 
 
   return (
     <div className={isMap ? "shell-map" : undefined}>
-      <header className="shrink-0 border-b border-line bg-surface text-ink">
-        <div className={`flex items-center justify-between gap-3 py-1.5 ${isMap ? "px-4" : "mx-auto max-w-6xl px-4"}`}>
+      <header className={isMap ? "map-header frosted" : "shrink-0 border-b border-line bg-surface text-ink"}>
+        <div className={isMap ? "map-header-row" : "mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5"}>
           <Link href="/" className="flex min-h-11 items-center gap-2 text-ink no-underline" aria-label={t("brand.name")}>
             <LogoMark />
-            <span className="text-xl font-bold">{t("brand.name")}</span>
+            <span className="brand-word text-xl font-bold">{t("brand.name")}</span>
           </Link>
+          {/* MapApp puts the longest wait here while its big clock is out of sight. */}
+          {isMap ? <div id="map-header-slot" /> : null}
           <div className="flex items-center gap-2 sm:gap-3">
             {hasPublicNav ? <BottomNav variant="inline" role={role} /> : null}
             {variant === "auth" ? (

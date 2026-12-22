@@ -2,6 +2,12 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Wed, Dec 23 (board header)
+
+- **Built:** the board's header is frosted like the landing page's, lifts into a floating bar when the map is touched, and carries the longest wait while its big clock is out of sight.
+- **Broke:** clocks that reappeared on the board (the big one, a report's card) started again from the page's age and ran up to a minute behind. They now count from when the data arrived.
+- **Decided:** a visual change after the freeze, for Deghne and Nizon to review. Alexander reviews the clock fix in `Register.tsx`.
+
 ## Tue, Dec 22 (pilot preparation)
 
 - **Built:** demo logins behind `DEMO_LOGINS`; photos re-encoded without metadata; proof must be a stored photo; long lists read page by page; error pages; a failed send keeps the form; hide and restore for reports and photos; disable and reset for barangay logins; `/privacy`. Five local branches, not merged. Four new migrations, not applied anywhere.

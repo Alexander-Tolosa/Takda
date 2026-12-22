@@ -202,6 +202,7 @@ export function ClockMap({ pins, mode = "city", selectedId = null, onSelect, fit
             const made = group;
             groupEntries.set(key, made);
             marker.on("click", () => zoomIntoGroup(made));
+            showClearOnFocus(map, marker, () => latest.current.insets);
             // Leaflet only turns Enter into a click for markers with a popup, so the keys are handled here.
             marker.getElement()?.addEventListener("keydown", (event) => {
               if (event.key !== "Enter" && event.key !== " ") return;
@@ -363,6 +364,7 @@ export function ClockMap({ pins, mode = "city", selectedId = null, onSelect, fit
       }
       if (interactive) {
         marker.on("click", () => latest.current.onSelect?.(pin.id));
+        showClearOnFocus(map, marker, () => latest.current.insets);
         // Leaflet only turns Enter into a click for markers with a popup, so the keys are handled here.
         outer?.addEventListener("keydown", (event) => {
           if (event.key !== "Enter" && event.key !== " ") return;
@@ -387,9 +389,11 @@ export function ClockMap({ pins, mode = "city", selectedId = null, onSelect, fit
         if (mode === "single") map.setView([pins[0].lat, pins[0].lng], 16, { animate: false });
         else {
           const pad = latest.current.insets?.() ?? { topLeft: [32, 32] as [number, number], bottomRight: [32, 32] as [number, number] };
+          // Under a header a pin needs its own height as well: it stands about 48 px above its spot.
+          const pinRoom = latest.current.insets ? 48 : 0;
           map.fitBounds(
             pins.map((pin) => [pin.lat, pin.lng] as [number, number]),
-            { paddingTopLeft: pad.topLeft, paddingBottomRight: pad.bottomRight, maxZoom: 16, animate: false },
+            { paddingTopLeft: [pad.topLeft[0], pad.topLeft[1] + pinRoom], paddingBottomRight: pad.bottomRight, maxZoom: 16, animate: false },
           );
         }
       }
@@ -409,16 +413,31 @@ export function ClockMap({ pins, mode = "city", selectedId = null, onSelect, fit
     if (!entry) return;
     // The sheet or panel may have just changed the map's size; measure again before panning.
     ready.map.invalidateSize({ animate: false });
-    const pad = latest.current.insets?.() ?? { topLeft: [24, 24] as [number, number], bottomRight: [24, 24] as [number, number] };
-    // Leave room above the pin for its register, which grows upward from the stem.
-    ready.map.panInside(entry.marker.getLatLng(), {
-      paddingTopLeft: [pad.topLeft[0] + 24, pad.topLeft[1] + 72],
-      paddingBottomRight: [pad.bottomRight[0] + 24, pad.bottomRight[1] + 24],
-      animate: motionAllowed(),
-    });
+    showClear(ready.map, entry.marker, latest.current.insets);
   }, [ready, selectedId]);
 
   return <div ref={containerRef} role="region" aria-label={t("board.mapLabel")} className={className ?? "h-full w-full"} />;
+}
+
+// Pans only as far as needed to bring a pin out from under the header and the panels.
+function showClear(map: Leaflet.Map, marker: Leaflet.Marker, insets: ClockMapProps["insets"]) {
+  const pad = insets?.() ?? { topLeft: [24, 24] as [number, number], bottomRight: [24, 24] as [number, number] };
+  // Leave room above the pin for its register, which grows upward from the stem.
+  map.panInside(marker.getLatLng(), {
+    paddingTopLeft: [pad.topLeft[0] + 24, pad.topLeft[1] + 72],
+    paddingBottomRight: [pad.bottomRight[0] + 24, pad.bottomRight[1] + 24],
+    animate: motionAllowed(),
+  });
+}
+
+// Leaflet pans a focused pin onto the map, but knows nothing of what lies over the map. Keyboard only:
+// a press also gives focus, and the map must not move under the finger.
+function showClearOnFocus(map: Leaflet.Map, marker: Leaflet.Marker, insets: () => ClockMapProps["insets"]) {
+  const element = marker.getElement();
+  element?.addEventListener("focus", () => {
+    const covered = insets();
+    if (covered && element.matches(":focus-visible")) showClear(map, marker, covered);
+  });
 }
 
 function paintSelection(entries: Map<string, Entry>, selectedId: string | null) {
