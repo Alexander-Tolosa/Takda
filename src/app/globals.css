@@ -383,7 +383,7 @@
   /* Full-bleed shell for the map screens: a main that fills the viewport, with the header over its top
      edge (map.css, "Header"). vh is the fallback for browsers without dvh. */
   .shell-map {
-    --map-header-h: 3.75rem;
+    --map-header-h: 4rem;
     position: relative;
     display: flex;
     height: 100vh;

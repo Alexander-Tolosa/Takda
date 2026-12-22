@@ -19,7 +19,7 @@ const BASE: Item[] = [
 
 // One look for every menu link: a pill that fills black when current.
 export const navLinkClass = (current: boolean) =>
-  `flex min-h-11 items-center rounded-control px-3 text-[0.9375rem] font-semibold no-underline ${current ? "bg-ink text-surface" : "text-ink hover:bg-tint"}`;
+  `flex min-h-11 items-center rounded-control px-3 text-[0.9375rem] font-semibold no-underline transition-colors duration-150 ${current ? "bg-ink text-surface hover:bg-ink/85" : "text-ink hover:bg-ink/8"}`;
 
 // The last tab is the account: sign in for offices, or the staff dashboard when signed in.
 const accountItem = (role: Role): Item =>

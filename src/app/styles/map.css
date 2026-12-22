@@ -238,7 +238,8 @@
 .map-header[data-lifted]::before {
   inset: 0.375rem var(--lift-x);
   border-color: var(--color-line);
-  border-radius: 1.5rem;
+  /* Half the bar's height, so its ends follow the curve of the pills inside. */
+  border-radius: 1.625rem;
   box-shadow: var(--shadow-lift);
 }
 /* Redrawing the blur on every frame of a drag drops frames on a computer without a graphics chip, so
@@ -259,7 +260,9 @@
   height: 100%;
   align-items: center;
   gap: 0.75rem;
-  padding-inline: 1.25rem;
+  padding-inline-start: 1.25rem;
+  /* The same 3 px that the lifted bar leaves above and below a 44 px pill, past its 1 px border. */
+  padding-inline-end: calc(var(--lift-x) + 4px);
 }
 .map-header-row > * {
   pointer-events: auto;
@@ -333,7 +336,7 @@
     --lift-x: 1rem;
   }
   .map-header-row {
-    padding-inline: 2rem;
+    padding-inline-start: 2rem;
   }
 }
 
