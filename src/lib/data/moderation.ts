@@ -19,6 +19,8 @@ const ModerationReport = z.object({
   report_reason: HideReason.nullable(),
   // Something of the report it joined is hidden, which covers this one as well.
   hidden_with_original: z.boolean(),
+  // A photo was added after the photos were hidden, so it is public.
+  newer_photos: z.boolean(),
 });
 export type ModerationReport = z.infer<typeof ModerationReport>;
 

@@ -7,7 +7,7 @@ import { getT } from "@/lib/i18n/server";
 export const metadata: Metadata = { title: dictionary["privacy.title"] };
 
 const SECTIONS: { title: DictionaryKey; items: DictionaryKey[] }[] = [
-  { title: "privacy.public.title", items: ["privacy.public.1", "privacy.public.2", "privacy.public.3"] },
+  { title: "privacy.public.title", items: ["privacy.public.1", "privacy.public.location", "privacy.public.2", "privacy.public.3"] },
   { title: "privacy.kept.title", items: ["privacy.kept.1", "privacy.kept.2", "privacy.kept.3", "privacy.kept.4"] },
   { title: "privacy.not.title", items: ["privacy.not.1", "privacy.not.2", "privacy.not.3"] },
   { title: "privacy.others.title", items: ["privacy.others.1", "privacy.others.2"] },

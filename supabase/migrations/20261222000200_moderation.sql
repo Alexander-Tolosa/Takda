@@ -315,14 +315,18 @@ create function public.moderation_reports(p_report_id uuid default null)
 returns table (
   id uuid, category public.report_category, note text, barangay_name text, status public.report_status,
   created_at timestamptz, duplicate_of uuid, before_photo text, after_photo text,
-  photos_reason public.hide_reason, report_reason public.hide_reason, hidden_with_original boolean)
+  photos_reason public.hide_reason, report_reason public.hide_reason, hidden_with_original boolean, newer_photos boolean)
 language plpgsql stable security definer set search_path = '' as $$
 begin
   perform public.require_admin();
   return query
     select r.id, r.category, r.note, b.name, r.status, r.created_at, r.duplicate_of, r.before_photo, r.after_photo,
            p.reason, w.reason,
-           exists (select 1 from public.report_hides o where o.report_id = r.duplicate_of)
+           exists (select 1 from public.report_hides o where o.report_id = r.duplicate_of),
+           -- Photos are hidden here, yet one is public: it was added after. Hiding again covers it.
+           p.report_id is not null and exists (
+             select 1 from public.public_reports v
+             where (v.id = r.id or v.duplicate_of = r.id) and coalesce(v.before_photo, v.after_photo) is not null)
     from public.reports r
     join public.barangays b on b.id = r.barangay_id
     left join public.report_hides p on p.report_id = r.id and p.scope = 'photos'

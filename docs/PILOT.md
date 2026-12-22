@@ -7,7 +7,7 @@ What to do before real residents use Takda, and what is still unproven. Written 
 ## 1. Approvals
 
 - [ ] Theodore: the three features added after the freeze (hiding, staff login controls, privacy page).
-- [ ] Alexander: reviews the three `20261222...` migrations, and is told before any `db push`.
+- [ ] Alexander: reviews the four `20261222...` migrations, and is told before any `db push`.
 - [ ] Theodore, Nizon and Deghne: the screens changed in their areas.
 - [ ] The city office or barangays taking part agree, in writing, to answer reports.
 - [ ] Someone who knows the Data Privacy Act of 2012 reviews `/privacy` and this plan. The text is a draft, not legal advice.
@@ -59,12 +59,24 @@ The branches are stacked, so merge them in this order: `docs/claude-md-correctio
 3. Run `npm run seed -- --bucket-only` to add the private bucket. It is safe on a database that has reports.
 4. Give existing real city office accounts the right: `update public.profiles set is_admin = true where id = '<user id>';`. Never the demo city login.
 
-**Rolling back:** redeploy the earlier build in Vercel and leave the migrations in place. Restore everything hidden first, because the old build does not know the new kinds of event.
+**Rolling back:** leave the migrations in place and **leave hidden things hidden**: restoring them would publish private photos again. The old build does not know the new kinds of event and fails on any report that was ever hidden, so run this in the SQL editor first, then redeploy the old build in Vercel:
+
+```sql
+create or replace view public.public_report_events as
+  select id, report_id, kind, from_responder, to_responder, public_note, created_at, hide_reason
+  from public.report_events e
+  where e.kind::text not in ('photos_hidden', 'photos_restored', 'report_hidden', 'report_restored')
+    and not exists (select 1 from public.reports r where r.id = e.report_id and r.withdrawn_at is not null)
+    and not exists (select 1 from public.public_hidden_reports h where h.id = e.report_id);
+```
+
+The old build has no page to hide or restore, so do not stay on it. Before going forward again, run the view from `20261222000200_moderation.sql`.
 
 ## 6. What was found
 
 | Risk | Now |
 | :--- | :--- |
+| New Supabase projects no longer grant the app server its rights by default, so every report would have been refused | Fixed: the grants are written out and tested |
 | Staff logins with a public password on the live database | Off unless `DEMO_LOGINS=on`. **Still open on the hackathon database.** |
 | No way to take down a photo | Built |
 | Anyone could fill the storage: photos were saved before the spam limit was checked | The limit is checked first, and a refused report's photo is removed. Needs the firewall limit too. |

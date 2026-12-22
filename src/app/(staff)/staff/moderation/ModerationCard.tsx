@@ -56,39 +56,42 @@ export async function ModerationCard({ report, t }: { report: ModerationReport; 
         {HideScope.options.map((scope) => {
           const reason = reasons[scope];
           const field = `reason-${scope}-${report.id}`;
-          if (reason) {
-            return (
-              <form key={scope} action={restore} className="space-y-3">
-                <input type="hidden" name="id" value={report.id} />
-                <input type="hidden" name="scope" value={scope} />
-                <p>
-                  <strong>{t(`moderation.${scope}.hidden`)}</strong> {t(`hide.reason.${reason}`)}
-                </p>
-                <SubmitButton className="btn btn-quiet" pendingLabel={t("action.sending")}>
-                  <Eye aria-hidden="true" size={20} />
-                  {t(`moderation.${scope}.restore`)}
-                </SubmitButton>
-              </form>
-            );
-          }
-          if (scope === "photos" && photos.length === 0) return null;
+          const canHide = scope === "photos" ? photos.length > 0 && (!reason || report.newer_photos) : !reason;
           return (
-            <form key={scope} action={hide} className="space-y-3">
-              <input type="hidden" name="id" value={report.id} />
-              <input type="hidden" name="scope" value={scope} />
-              <div>
-                <label htmlFor={field} className="label">{t(`moderation.${scope}.reason`)}</label>
-                <Select id={field} name="reason" defaultValue="" required aria-describedby={`${field}-help`}>
-                  <option value="" disabled>{t("moderation.pickReason")}</option>
-                  {HideReason.options.map((option) => <option key={option} value={option}>{t(`hide.reason.${option}`)}</option>)}
-                </Select>
-                <p id={`${field}-help`} className="help mt-1">{t(`moderation.${scope}.help`)}</p>
-              </div>
-              <SubmitButton className="btn btn-primary" pendingLabel={t("action.sending")}>
-                <EyeOff aria-hidden="true" size={20} />
-                {t(`moderation.${scope}.hide`)}
-              </SubmitButton>
-            </form>
+            <div key={scope} className="space-y-4">
+              {reason ? (
+                <form action={restore} className="space-y-3">
+                  <input type="hidden" name="id" value={report.id} />
+                  <input type="hidden" name="scope" value={scope} />
+                  <p>
+                    <strong>{t(`moderation.${scope}.hidden`)}</strong> {t(`hide.reason.${reason}`)}
+                  </p>
+                  <SubmitButton className="btn btn-quiet" pendingLabel={t("action.sending")}>
+                    <Eye aria-hidden="true" size={20} />
+                    {t(`moderation.${scope}.restore`)}
+                  </SubmitButton>
+                </form>
+              ) : null}
+              {canHide ? (
+                <form action={hide} className="space-y-3">
+                  <input type="hidden" name="id" value={report.id} />
+                  <input type="hidden" name="scope" value={scope} />
+                  {reason ? <Notice tone="warn">{t("moderation.photos.newer")}</Notice> : null}
+                  <div>
+                    <label htmlFor={field} className="label">{t(`moderation.${scope}.reason`)}</label>
+                    <Select id={field} name="reason" defaultValue={reason ?? ""} required aria-describedby={`${field}-help`}>
+                      <option value="" disabled>{t("moderation.pickReason")}</option>
+                      {HideReason.options.map((option) => <option key={option} value={option}>{t(`hide.reason.${option}`)}</option>)}
+                    </Select>
+                    <p id={`${field}-help`} className="help mt-1">{t(`moderation.${scope}.help`)}</p>
+                  </div>
+                  <SubmitButton className="btn btn-primary" pendingLabel={t("action.sending")}>
+                    <EyeOff aria-hidden="true" size={20} />
+                    {t(reason ? "moderation.photos.hideNewer" : `moderation.${scope}.hide`)}
+                  </SubmitButton>
+                </form>
+              ) : null}
+            </div>
           );
         })}
       </div>

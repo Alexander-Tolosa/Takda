@@ -49,6 +49,7 @@ Tables, access rules, forward-only status, photo proof, event history.
 - [Schema migration](../supabase/migrations/20261201000000_schema.sql). Change it with a new migration once it has been applied.
 - A report in the "other" category must have a note: [migration](../supabase/migrations/20261209000000_other_needs_note.sql), [tests](../tests/db/otherNeedsNote.test.ts)
 - Pilot rules: proof must be a stored, unused photo; one original per problem; a phone never confirms its own report: [migration](../supabase/migrations/20261222000000_pilot_hardening.sql)
+- Rights of the app server, for new Supabase projects: [migration](../supabase/migrations/20261222000300_server_grants.sql), [tests](../tests/db/newProject.test.ts)
 - Staff and moderation rules: [event kinds](../supabase/migrations/20261222000100_moderation_kinds.sql), [migration](../supabase/migrations/20261222000200_moderation.sql)
 - [Status rules](../src/lib/rules/status.ts), [default responder](../src/lib/rules/responder.ts)
 - [Input and row types](../src/lib/schemas/report.ts)

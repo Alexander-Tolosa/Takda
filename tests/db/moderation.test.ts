@@ -95,6 +95,20 @@ describe("hiding photos", () => {
     expect(await kinds(id)).toEqual(["filed", "acknowledged", "fixed", "photos_hidden", "photos_restored"]);
   });
 
+  it("offers to hide a newer photo without showing the first one again", async () => {
+    const newer = async (id: string) => (await as<{ newer_photos: boolean }>(admin, "select newer_photos from moderation_reports($1)", [id]))[0].newer_photos;
+    const { id } = await filed();
+    expect(await newer(id)).toBe(false); // nothing hidden yet, so nothing is newer
+    await hide(id, "photos");
+    expect(await newer(id)).toBe(false);
+    await close(id, await storePhoto(db));
+    expect(await newer(id)).toBe(true);
+    await hide(id, "photos");
+    expect(await newer(id)).toBe(false);
+    expect(await shown(id)).toMatchObject({ before_photo: null, after_photo: null });
+    expect(await kinds(id)).not.toContain("photos_restored");
+  });
+
   it("covers the merged reports too, but not one that joins later", async () => {
     const original = await filed();
     const merged = await filed({ at: original.at });

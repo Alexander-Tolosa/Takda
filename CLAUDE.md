@@ -61,6 +61,7 @@ The screens run on Supabase. There is no demo store.
 - "Something else" requires a note through a trigger, not a CHECK, so older reports without one can still be acknowledged and closed.
 - video/ is demo capture tooling with its own package.json, ignored by ESLint. Its scripts drive the live site (video/cast.mjs), so running them can change production data.
 - New report columns: add them to guard_report_update() if they must not change after filing, and append them at the END of the public_reports view.
+- New Supabase projects grant the API roles nothing by default, older ones everything. A migration must both revoke and grant; tests/db/newProject.test.ts covers the new kind.
 - tests/db/harness.ts stubs the parts of Supabase the migrations use. A migration that needs more must extend the stub.
 - Feature files start with `FEATURE: <name> | OWNER: <person> | STATUS: ...`. Every tagged file must be linked in docs/FEATURES.md under a matching section, or npm test fails.
 - Sprint plan: BUILD-GUIDE.md. Design system: DESIGN.md and PRODUCT.md. Tokens: src/app/globals.css. Daily record: DEVLOG.md.
