@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { StaffAccount } from "../auth/staff";
 import type { AuditKind } from "../rules/auditFilter";
 import { defaultResponder } from "../rules/responder";
-import { BoardReport, PublicReportEvent, type ReportStatus, type Responder } from "../schemas/report";
+import { BoardReport, PublicReportEvent, ReportEventKind, type ReportStatus, type Responder } from "../schemas/report";
 import { createPublicClient } from "../supabase/server";
 import { listBoard } from "./publicReports";
 import { readAll } from "./readAll";
@@ -22,6 +22,10 @@ export type ActivityItem = {
   public_note: string | null;
   created_at: string;
 };
+
+// The steps an office takes. Hiding is the administrator's, and a withdrawn report leaves the lists.
+const OfficeEvent = PublicReportEvent.extend({ kind: ReportEventKind.extract(["filed", "merged", "acknowledged", "fixed", "referred"]) });
+type OfficeEvent = z.infer<typeof OfficeEvent>;
 
 const WEEK_MS = 7 * 24 * 3_600_000;
 
@@ -53,7 +57,7 @@ export async function activity(account: StaffAccount, limit = 50): Promise<Activ
   const client = createPublicClient();
   const [eventRows, reportRows, barangays] = await Promise.all([
     readAll("the history", (from, to) =>
-      client.from("public_report_events").select("*", { count: "exact" }).in("kind", ["filed", "merged", "acknowledged", "fixed", "referred"]).order("id").range(from, to),
+      client.from("public_report_events").select("*", { count: "exact" }).in("kind", OfficeEvent.shape.kind.options).order("id").range(from, to),
     ),
     // Every report the office could ever have held, not a list of ids: an address with hundreds of
     // ids in it is refused. Barangay staff only ever hold reports in their own barangay.
@@ -65,8 +69,8 @@ export async function activity(account: StaffAccount, limit = 50): Promise<Activ
     client.from("barangays").select("id, name"),
   ]);
   if (barangays.error) throw new Error(`Could not read the history: ${barangays.error.message}`);
-  const events = z.array(PublicReportEvent).parse(eventRows);
-  const movesByReport = new Map<string, PublicReportEvent[]>();
+  const events = z.array(OfficeEvent).parse(eventRows);
+  const movesByReport = new Map<string, OfficeEvent[]>();
   for (const event of events) {
     if (event.kind !== "referred") continue;
     movesByReport.set(event.report_id, [...(movesByReport.get(event.report_id) ?? []), event]);
@@ -80,8 +84,7 @@ export async function activity(account: StaffAccount, limit = 50): Promise<Activ
   const items: ActivityItem[] = [];
   for (const event of events) {
     const report = reportById.get(event.report_id);
-    // Withdrawn reports leave the office's lists, so they never reach this trail either.
-    if (!report || event.kind === "withdrawn") continue;
+    if (!report) continue;
     const inScope = (holder: Responder) => holds(account, { responder: holder, barangay_id: report.barangay_id });
     const base = {
       id: event.id,

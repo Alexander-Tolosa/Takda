@@ -2,6 +2,12 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Tue, Dec 22 (pilot preparation)
+
+- **Built:** demo logins behind `DEMO_LOGINS`; photos re-encoded without metadata; proof must be a stored photo; long lists read page by page; error pages; a failed send keeps the form; hide and restore for reports and photos; disable and reset for barangay logins; `/privacy`. Five local branches, not merged. Three new migrations, not applied anywhere.
+- **Broke:** a login disabled in the same second it signed in came back to life when enabled again. Found in the browser run, fixed, and now tested. Two random test pins could also land within 30 m and merge.
+- **Decided:** three features after the freeze. They need Theodore's OK, and Alexander reviews the migrations. See `docs/PILOT.md`.
+
 ## Wed, Dec 9 (end-to-end test)
 
 - **Broke:** staff never saw "Still broken" replies, and the server (US East) was far from the database (Mumbai), so staff actions took 4 to 9 seconds.

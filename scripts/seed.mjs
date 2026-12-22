@@ -3,7 +3,7 @@
 // Run once on an empty project: npm run seed. It uses the secret key from .env.local, so it only
 // ever runs on a developer machine. It refuses to run when reports already exist, because the
 // events table is append-only and cannot be cleared through the API.
-// For a pilot: npm run seed -- --bucket-only makes the photo bucket and nothing else, so the
+// For a pilot: npm run seed -- --bucket-only makes the photo buckets and nothing else, so the
 // database never holds the demo logins (their password is public) or sample reports.
 import { createClient } from "@supabase/supabase-js";
 import { readFile } from "node:fs/promises";
@@ -59,14 +59,16 @@ if (!bucketOnly && (existing.count ?? 0) > 0) {
 }
 
 // Storage bucket: public read, only the server writes.
+// The second bucket holds photos of hidden and withdrawn reports and is private.
 const buckets = await admin.storage.listBuckets();
 if (buckets.error) fail("Could not list buckets", buckets.error);
-if (!buckets.data.some((b) => b.name === BUCKET)) {
-  const made = await admin.storage.createBucket(BUCKET, { public: true, fileSizeLimit: 2 * 1024 * 1024, allowedMimeTypes: ["image/jpeg"] });
-  if (made.error) fail("Could not create the photo bucket", made.error);
+for (const [name, isPublic] of [[BUCKET, true], ["hidden-photos", false]]) {
+  if (buckets.data.some((b) => b.name === name)) continue;
+  const made = await admin.storage.createBucket(name, { public: isPublic, fileSizeLimit: 2 * 1024 * 1024, allowedMimeTypes: ["image/jpeg"] });
+  if (made.error) fail(`Could not create the ${name} bucket`, made.error);
 }
 if (bucketOnly) {
-  console.log(`The ${BUCKET} bucket is ready. No logins or reports were added.`);
+  console.log(`The photo buckets are ready. No logins or reports were added.`);
   process.exit(0);
 }
 for (const name of ["before", "after"]) {

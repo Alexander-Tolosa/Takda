@@ -20,6 +20,10 @@ const MESSAGES: Record<string, DictionaryKey> = {
   acknowledged: "flash.acknowledged",
   fixed: "flash.fixed",
   referred: "flash.referred",
+  hidden: "flash.hidden",
+  restored: "flash.restored",
+  photos_moved: "flash.photos_moved",
+  photos_waiting: "flash.photos_waiting",
   "error.not_found": "error.not_found",
   "error.not_held": "error.not_held",
   "error.bad_transition": "error.bad_transition",
@@ -28,6 +32,10 @@ const MESSAGES: Record<string, DictionaryKey> = {
   "error.note_required": "error.note_required",
   "error.same_responder": "error.same_responder",
   "error.fixed": "error.fixed",
+  "error.no_photo": "error.no_photo",
+  "error.not_hidden": "error.not_hidden",
+  "error.not_allowed": "error.not_allowed",
+  "error.reason_required": "error.reason_required",
 };
 
 // An unknown code still shows a sentence, never the raw code from the address.

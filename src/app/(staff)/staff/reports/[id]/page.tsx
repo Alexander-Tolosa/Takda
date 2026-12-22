@@ -118,7 +118,7 @@ export default async function StaffReportPage({
               ) : (
                 <div className="space-y-3">
                   <h3 className="text-xl">{t("action.close.title")}</h3>
-                  <CloseForm id={id} needsBefore={!report.before_photo} />
+                  <CloseForm id={id} needsBefore={!report.before_photo && !report.photos_hidden} />
                 </div>
               )}
 

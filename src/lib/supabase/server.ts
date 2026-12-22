@@ -40,7 +40,7 @@ export function createPublicClient() {
 }
 
 // Service role: skips row level security. Only for filing reports, uploading photos, /me,
-// "Still broken", adding staff accounts and seeding.
+// "Still broken", moving hidden photos, managing staff accounts and seeding.
 // Never import this from a file with "use client".
 export function createAdminClient() {
   return createClient(url(), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });

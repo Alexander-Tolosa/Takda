@@ -168,6 +168,7 @@ The schema is in [`supabase/migrations/`](supabase/migrations/).
 | `profiles` | Staff accounts: the responder each person works for, and their barangay if they are barangay staff. |
 | `reports` | One row per report: category, location, status, responder, filing time, and the hashed device id used only for rate limiting. |
 | `report_events` | Append-only history of every status change and referral. |
+| `report_hides` | Which reports, or their photos, an administrator has hidden, and why. |
 | `public_reports`, `public_report_events` | The only way public pages read data. They leave out the device hash. |
 
 ### Key mechanisms
@@ -184,6 +185,7 @@ The schema is in [`supabase/migrations/`](supabase/migrations/).
 | **Referral** | Changes the responder, requires a public note, writes a `referred` event. The clock is not reset. |
 | **Reused-photo flag** | Each photo gets a 64-bit hash. The database compares it with the photos of every other report, before and after, and sets `photo_reused` when they are 6 bits or fewer apart. It warns staff and never blocks. |
 | **Withdraw** | A resident can withdraw a report only while it is Received and unconfirmed. It sets `withdrawn_at` and logs a `withdrawn` event. Nothing is deleted, and the public views leave the report out. |
+| **Hide** | An administrator hides a report or its photos with a fixed reason. The photo file moves to a private bucket, the reason and the totals are public, and it can be restored. |
 
 ---
 
@@ -238,7 +240,7 @@ cp .env.example .env.local
 Copy-Item .env.example .env.local
 ```
 
-The Supabase and salt values are required. `DEMO_LOGINS` is optional:
+The Supabase and salt values are required. `DEMO_LOGINS` and `PRIVACY_CONTACT` are optional:
 
 | Variable | Used for |
 | :--- | :--- |
@@ -246,6 +248,7 @@ The Supabase and salt values are required. `DEMO_LOGINS` is optional:
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only. Never put it in a `NEXT_PUBLIC_` variable. |
 | `DEVICE_HASH_SALT` | A long random string used to hash device ids for rate limiting. |
 | `DEMO_LOGINS` | `on` shows the demo staff logins on `/signin`. Their password is public, so leave it empty on a site with real reports. |
+| `PRIVACY_CONTACT` | The email or phone number shown on `/privacy` for removal requests. Set it on any site with real reports. |
 
 > Never commit `.env.local`. It is already in `.gitignore`.
 
@@ -291,21 +294,23 @@ npx supabase db push --remote --yes
 npm run seed
 ```
 
-`npm run seed` creates the photo bucket, the seven demo staff logins and the sample reports. The 180 barangays come from the migrations. It refuses to run if reports already exist. Set `DEMO_LOGINS=on` to use the demo logins.
+`npm run seed` creates the two photo buckets (public, and private for hidden photos), the seven demo staff logins and the sample reports. The 180 barangays come from the migrations. It refuses to run if reports already exist. Set `DEMO_LOGINS=on` to use the demo logins.
 
-For a site with real reports, run `npm run seed -- --bucket-only` instead. It creates only the photo bucket: no demo logins, no sample reports.
+For a site with real reports, run `npm run seed -- --bucket-only` instead. It creates only the photo buckets: no demo logins, no sample reports. Read the [pilot checklist](docs/PILOT.md) first.
 
 > Tell Alexander before you run `db push` against production. The files in `supabase/drafts/` are notes and are never applied.
 
 ### Add staff accounts
 
-There is no public sign-up. A city office account adds barangay staff on the **Add staff** page (`/staff/accounts`): type the barangay, enter their email and a temporary password. The demo logins can open the page but cannot create accounts, because their password is public.
+There is no public sign-up. An administrator adds barangay staff on the **Staff accounts** page (`/staff/accounts`): type the barangay, enter their email and a temporary password. The same page disables a login or sets a new temporary password, which signs that login out everywhere. The demo city login can open the page but is not an administrator, because its password is public.
 
-Make the first real city office account by hand. In the Supabase dashboard, add a user with a private password (auto-confirm), then run this in the SQL Editor:
+Administrators can also hide a report or its photos at `/staff/moderation`, with a public reason, and restore them. Nothing is deleted.
+
+Make each administrator by hand; the app can never grant the right. In the Supabase dashboard, add a user with a private password (auto-confirm), then run this in the SQL Editor:
 
 ```sql
-insert into public.profiles (id, responder)
-select id, 'city_office' from auth.users where email = '<that email>';
+insert into public.profiles (id, responder, is_admin)
+select id, 'city_office', true from auth.users where email = '<that email>';
 ```
 
 ### Available scripts
@@ -394,7 +399,7 @@ The database and the server enforce the key rules, so a bug in one screen cannot
 - **Parameterized queries only.** No SQL is built from strings.
 - **Validation at every boundary.** Zod checks each input. The report form rejects pins outside the Iloilo City bounding box. Photos are checked for type and size.
 - **Untrusted text.** Resident notes are shown as plain text, never as HTML.
-- **Photo checks flag, they never block.** A live camera cannot stop someone photographing a screen, so Takda adds a location check, a distance warning and a reused-photo flag for staff. Nobody can delete a report: staff changes are events, and a resident can only withdraw their own unanswered report.
+- **Photo checks flag, they never block.** A live camera cannot stop someone photographing a screen, so Takda adds a location check, a distance warning and a reused-photo flag for staff. Nobody can delete a report: staff changes are events, a resident can only withdraw their own unanswered report, and an administrator can only hide one, with a public reason.
 - **Neutral by design.** Statistics are by category only. Takda never ranks barangays, officials, offices or companies, and never shows response times by responder.
 - **Accessibility.** Mobile first from 320 px, touch targets of at least 44 px, text contrast that meets WCAG AA, and a skip link. A low-signal flow works on slow networks and older school computers.
 

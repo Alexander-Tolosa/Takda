@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { Readout } from "@/components/Readout";
+import { hiddenCounts } from "@/lib/data/moderation";
 import { categoryStats } from "@/lib/data/stats";
 import { getT } from "@/lib/i18n/server";
 import { describeDays } from "@/lib/rules/stats";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: dictionary["stats.title"] };
 // Never sorted by "worst", never by barangay, office or company, and no bars that set rows against each other.
 export default async function StatsPage() {
   const { t } = await getT();
-  const rows = await categoryStats();
+  const [rows, hidden] = await Promise.all([categoryStats(), hiddenCounts()]);
 
   return (
     <div className="space-y-6">
@@ -52,6 +53,7 @@ export default async function StatsPage() {
       )}
 
       <p className="max-w-2xl text-soft">{t("stats.note")}</p>
+      <p className="max-w-2xl text-soft">{t("stats.hidden", hidden)}</p>
     </div>
   );
 }

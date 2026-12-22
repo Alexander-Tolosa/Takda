@@ -15,6 +15,12 @@ export async function addStaff(db: PGlite, responder: string, barangayId: string
   return id;
 }
 
+export async function addAdmin(db: PGlite): Promise<string> {
+  const id = await addStaff(db, "city_office");
+  await db.query("update profiles set is_admin = true where id = $1", [id]);
+  return id;
+}
+
 // Files a report the way the app server will: with the service role.
 export async function fileReport(
   db: PGlite,

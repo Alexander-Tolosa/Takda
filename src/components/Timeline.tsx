@@ -1,5 +1,5 @@
 // FEATURE: report-detail | OWNER: Nizon | STATUS: built
-import { ArrowRightLeft, BadgeCheck, Eye, Inbox, Link2, Undo2, type LucideIcon } from "lucide-react";
+import { ArrowRightLeft, BadgeCheck, Eye, EyeOff, Image as ImageIcon, Inbox, Link2, Undo2, type LucideIcon } from "lucide-react";
 import type { PublicReportEvent } from "@/lib/schemas/report";
 import type { T } from "@/lib/i18n/server";
 
@@ -12,6 +12,10 @@ const ICON: Record<PublicReportEvent["kind"], LucideIcon> = {
   fixed: BadgeCheck,
   // The public views hide withdrawn reports, so this is never shown; the record needs a complete map.
   withdrawn: Undo2,
+  photos_hidden: EyeOff,
+  photos_restored: ImageIcon,
+  report_hidden: EyeOff,
+  report_restored: Undo2,
 };
 
 // The report's history, oldest first. Events are append-only, so this list only ever grows.
@@ -37,6 +41,7 @@ export function Timeline({ events, t }: { events: PublicReportEvent[]; t: T }) {
                   : t(`event.${event.kind}`)}
               </p>
               {/* Public notes are citizen/staff text: rendered as plain text only, never as HTML. */}
+              {event.hide_reason ? <p className="tl-note">{t(`hide.reason.${event.hide_reason}`)}</p> : null}
               {event.public_note ? <p className="tl-note">{event.public_note}</p> : null}
             </div>
           </li>

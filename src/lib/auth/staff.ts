@@ -13,9 +13,11 @@ export type StaffAccount = {
   name: string;
   responder: Responder;
   barangay_id: string | null;
+  // May add and disable barangay logins and hide reports. Set by hand in SQL, never by the app.
+  is_admin: boolean;
 };
 
-const Profile = z.object({ responder: Responder, barangay_id: z.uuid().nullable() });
+const Profile = z.object({ responder: Responder, barangay_id: z.uuid().nullable(), is_admin: z.boolean() });
 
 const OFFICE_NAME: Record<Exclude<Responder, "barangay">, string> = {
   city_office: "City office",
@@ -30,8 +32,9 @@ export async function getStaff(): Promise<StaffAccount | null> {
   // No answer is not "signed out": show the error page, not the sign-in form.
   if (isAuthRetryableFetchError(authError)) throw new Error("Could not reach the sign-in service", { cause: authError });
   if (!auth.user) return null;
-  // Row level security lets a staff member read only their own profile.
-  const { data, error } = await supabase.from("profiles").select("responder, barangay_id").eq("id", auth.user.id).maybeSingle();
+  // Row level security gives a staff member only their own profile, and none at all when the login is
+  // disabled or its password was reset after this sign-in.
+  const { data, error } = await supabase.from("profiles").select("responder, barangay_id, is_admin").eq("id", auth.user.id).maybeSingle();
   if (error) throw new Error(`Could not read the staff profile: ${error.message}`);
   const profile = Profile.safeParse(data);
   if (!profile.success) return null;
@@ -48,6 +51,12 @@ export async function getStaff(): Promise<StaffAccount | null> {
 export async function requireStaff(): Promise<StaffAccount> {
   const staff = await getStaff();
   if (!staff) redirect("/signin");
+  return staff;
+}
+
+export async function requireAdmin(): Promise<StaffAccount> {
+  const staff = await requireStaff();
+  if (!staff.is_admin) redirect("/staff");
   return staff;
 }
 

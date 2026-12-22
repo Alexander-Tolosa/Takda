@@ -25,7 +25,6 @@ export function ErrorMessage({ error, retry, href }: ErrorPageProps & { href: st
           {t("errorpage.leave")}
         </Link>
       </div>
-      <p className="font-semibold">{t("footer.emergency")}</p>
     </div>
   );
 }

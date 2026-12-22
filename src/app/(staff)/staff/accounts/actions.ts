@@ -1,9 +1,13 @@
 // FEATURE: staff-login | OWNER: Alexander | STATUS: built
 "use server";
 
-import { requireStaff } from "@/lib/auth/staff";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireAdmin, requireStaff } from "@/lib/auth/staff";
 import { listBarangays } from "@/lib/data/publicReports";
-import { canCreateStaff, findBarangayByName } from "@/lib/rules/staffAccounts";
+import { setLoginDisabled, setTemporaryPassword } from "@/lib/data/staffAccounts";
+import type { DictionaryKey } from "@/lib/i18n/dictionary";
+import { findBarangayByName } from "@/lib/rules/staffAccounts";
 import { StaffAccountForm } from "@/lib/schemas/staffAccount";
 import { createAdminClient } from "@/lib/supabase/server";
 import { formText } from "../act";
@@ -22,7 +26,7 @@ export async function createStaffAccount(_previous: AccountState, formData: Form
 
   // Checked here too: a disabled button does not stop a hand-made request.
   const staff = await requireStaff();
-  if (!canCreateStaff(staff)) return fail("not_allowed");
+  if (!staff.is_admin) return fail("not_allowed");
 
   const form = StaffAccountForm.safeParse({ ...typed, password: formText(formData, "password") });
   if (!form.success) return fail("invalid");
@@ -52,5 +56,31 @@ export async function createStaffAccount(_previous: AccountState, formData: Form
     if (removed.error) console.error("Could not remove the half-made login", removed.error);
     return fail("failed");
   }
+  revalidatePath("/staff/accounts");
   return { status: "created", email: form.data.email, barangay: barangay.name };
+}
+
+export type LoginChange = { status: "idle" } | { status: "done" | "error"; message: DictionaryKey };
+
+const Change = z.discriminatedUnion("change", [
+  z.object({ change: z.literal("disable"), id: z.uuid() }),
+  z.object({ change: z.literal("enable"), id: z.uuid() }),
+  z.object({ change: z.literal("password"), id: z.uuid(), password: StaffAccountForm.shape.password }),
+]);
+const DONE = { disable: "accounts.done.disable", enable: "accounts.done.enable", password: "accounts.done.password" } as const;
+
+export async function changeStaffLogin(_previous: LoginChange, formData: FormData): Promise<LoginChange> {
+  await requireAdmin();
+  const form = Change.safeParse(Object.fromEntries(formData));
+  if (!form.success) return { status: "error", message: "accounts.error.password" };
+  const wanted = form.data;
+  try {
+    if (wanted.change !== "password") await setLoginDisabled(wanted.id, wanted.change === "disable");
+    else if (!(await setTemporaryPassword(wanted.id, wanted.password))) return { status: "error", message: "accounts.error.password" };
+  } catch (error) {
+    console.error("Could not change a staff login", error);
+    return { status: "error", message: "accounts.error.change" };
+  }
+  revalidatePath("/staff/accounts");
+  return { status: "done", message: DONE[wanted.change] };
 }

@@ -49,6 +49,7 @@ Tables, access rules, forward-only status, photo proof, event history.
 - [Schema migration](../supabase/migrations/20261201000000_schema.sql). Change it with a new migration once it has been applied.
 - A report in the "other" category must have a note: [migration](../supabase/migrations/20261209000000_other_needs_note.sql), [tests](../tests/db/otherNeedsNote.test.ts)
 - Pilot rules: proof must be a stored, unused photo; one original per problem; a phone never confirms its own report: [migration](../supabase/migrations/20261222000000_pilot_hardening.sql)
+- Staff and moderation rules: [event kinds](../supabase/migrations/20261222000100_moderation_kinds.sql), [migration](../supabase/migrations/20261222000200_moderation.sql)
 - [Status rules](../src/lib/rules/status.ts), [default responder](../src/lib/rules/responder.ts)
 - [Input and row types](../src/lib/schemas/report.ts)
 - Tests: [security](../tests/db/security.test.ts), [status and referral](../tests/db/status.test.ts), [SQL and TypeScript match](../tests/db/parity.test.ts)
@@ -130,7 +131,8 @@ A resident sees the reports filed from this phone, found by the scrambled device
 - One sign-in for residents and offices at `/signin`: [page](../src/app/%28auth%29/signin/page.tsx), [form](../src/components/LoginForm.tsx). Demo accounts sign in with one tap. `/staff/login` redirects there: [old address](../src/app/%28staff%29/staff/login/page.tsx).
 - Clients: [server](../src/lib/supabase/server.ts), [browser](../src/lib/supabase/browser.ts). Session refresh: [proxy](../src/proxy.ts). Account lookup and sign-in: [staff auth](../src/lib/auth/staff.ts), [demo accounts](../src/lib/auth/demoAccounts.ts), offered only when `DEMO_LOGINS=on` ([rule](../src/lib/rules/demoLogins.ts), [tests](../src/lib/rules/demoLogins.test.ts)).
 - A login can act only if it has a row in the `profiles` table.
-- The city office adds barangay staff at `/staff/accounts`, picking the barangay by typing: [page](../src/app/%28staff%29/staff/accounts/page.tsx), [form](../src/app/%28staff%29/staff/accounts/AccountForm.tsx), [action](../src/app/%28staff%29/staff/accounts/actions.ts), [input rules](../src/lib/schemas/staffAccount.ts), [who may create](../src/lib/rules/staffAccounts.ts) with [tests](../src/lib/rules/staffAccounts.test.ts). The demo logins can open the page but cannot create.
+- The city office adds barangay staff at `/staff/accounts`, picking the barangay by typing: [page](../src/app/%28staff%29/staff/accounts/page.tsx), [form](../src/app/%28staff%29/staff/accounts/AccountForm.tsx), [action](../src/app/%28staff%29/staff/accounts/actions.ts), [input rules](../src/lib/schemas/staffAccount.ts), [barangay lookup](../src/lib/rules/staffAccounts.ts) with [tests](../src/lib/rules/staffAccounts.test.ts). Only an administrator (`profiles.is_admin`, set by hand in SQL) may create; the demo logins are not administrators.
+- An administrator can disable or enable a barangay login, or set a temporary password, which signs that login out everywhere: [list](../src/app/%28staff%29/staff/accounts/AccountList.tsx), [data](../src/lib/data/staffAccounts.ts). The database function `active_profile` decides who counts as signed in.
 
 ## Staff dashboard `staff-dashboard`
 
@@ -173,6 +175,18 @@ A resident can withdraw a report they filed by mistake: only from the phone that
 - [Migration](../supabase/migrations/20261209000100_withdraw_report.sql), [tests](../tests/db/withdraw.test.ts)
 - [Data access](../src/lib/data/withdraw.ts), [button](../src/components/WithdrawReport.tsx)
 - Action: [reports/[id]/actions.ts](../src/app/%28public%29/reports/%5Bid%5D/actions.ts)
+
+## Hide a report or photo `moderation`
+
+An administrator hides the photos of a report, or the whole report, with a fixed reason, and can restore it. Nothing is deleted, no status or clock changes, and the reason and the totals are public.
+
+- Screen at `/staff/moderation`: [page](../src/app/%28staff%29/staff/moderation/page.tsx), [card](../src/app/%28staff%29/staff/moderation/ModerationCard.tsx), [actions](../src/app/%28staff%29/staff/moderation/actions.ts), [id from a link](../src/lib/rules/reportId.ts) ([tests](../src/lib/rules/reportId.test.ts))
+- [Data](../src/lib/data/moderation.ts), [moving files to the private bucket](../src/lib/photos/hiddenPhotos.ts)
+- Database: [event kinds](../supabase/migrations/20261222000100_moderation_kinds.sql), [migration](../supabase/migrations/20261222000200_moderation.sql), [tests](../tests/db/moderation.test.ts)
+
+## Privacy page `privacy`
+
+- Screen at `/privacy`: [page](../src/app/%28public%29/privacy/page.tsx). The contact comes from `PRIVACY_CONTACT`. It describes what the code stores and shows, so change them together.
 
 ## Barangay filter `barangay-filter`
 

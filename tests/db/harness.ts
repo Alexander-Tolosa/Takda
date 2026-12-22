@@ -18,6 +18,8 @@ const SUPABASE_STUB = `
   create table storage.objects (bucket_id text not null, name text not null, primary key (bucket_id, name));
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  create function auth.jwt() returns jsonb language sql stable as
+    $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
   grant usage on schema public, auth, extensions to anon, authenticated, service_role;
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
@@ -43,9 +45,12 @@ export async function queryAs<Row>(
   sql: string,
   params: unknown[] = [],
   userId = "",
+  signedInAt?: number, // seconds since 1970, as in the token's amr claim
 ): Promise<Row[]> {
   return db.transaction(async (tx) => {
     await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [userId]);
+    const claims = signedInAt === undefined ? {} : { amr: [{ method: "password", timestamp: signedInAt }] };
+    await tx.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify(claims)]);
     await tx.exec(`set local role ${role}`); // role is a fixed union above, never user input
     return (await tx.query<Row>(sql, params)).rows;
   });
