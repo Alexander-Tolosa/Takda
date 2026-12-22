@@ -24,6 +24,7 @@
 }
 /* Without JavaScript nothing would ever take it away. */
 @media (scripting: none) {
+  .loader-status,
   .loader-cover[data-on] {
     display: none;
   }

@@ -13,7 +13,7 @@ const INTRO_WITHIN_MS = 100;
 function useMotion(active: boolean) {
   const drawing = useRef<SVGSVGElement>(null);
   useEffect(() => {
-    if (!active || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!active) return;
     let stop: (() => void) | undefined;
     let left = false;
     const shownAt = performance.now();
@@ -52,23 +52,26 @@ export function LoaderCover({ on, className, style }: { on: boolean; className: 
   const t = useT();
   const drawing = useMotion(on);
   return (
-    <div className={`loader-cover ${className}`} data-on={on ? "" : undefined} style={style}>
-      {/* The words are added and removed, because screen readers announce changes inside a status. */}
-      <span role="status" className="sr-only">
+    <>
+      {/* Outside the cover, which is not displayed between waits: screen readers announce only
+          changes inside a status that was already on the page. */}
+      <span role="status" className="loader-status sr-only">
         {on ? t("common.loading") : null}
       </span>
-      <div className="loader" aria-hidden="true">
-        <svg ref={drawing} viewBox="-10 -4 276 260" width="152" height="143" fill="currentColor">
-          <path className="loader-track" fillRule="evenodd" d={LOGO_PIN} />
-          <path className="loader-line" d={LOGO_OUTLINE} pathLength="1" />
-          <g className="loader-pin">
-            <circle className="loader-face" cx="128" cy="108" r="64" />
-            <path fillRule="evenodd" d={LOGO_PIN} />
-            <Hands />
-          </g>
-        </svg>
-        <span>{t("common.loading")}</span>
+      <div className={`loader-cover ${className}`} data-on={on ? "" : undefined} style={style}>
+        <div className="loader" aria-hidden="true">
+          <svg ref={drawing} viewBox="-10 -4 276 260" width="152" height="143" fill="currentColor">
+            <path className="loader-track" fillRule="evenodd" d={LOGO_PIN} />
+            <path className="loader-line" d={LOGO_OUTLINE} pathLength="1" />
+            <g className="loader-pin">
+              <circle className="loader-face" cx="128" cy="108" r="64" />
+              <path fillRule="evenodd" d={LOGO_PIN} />
+              <Hands />
+            </g>
+          </svg>
+          <span>{t("common.loading")}</span>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

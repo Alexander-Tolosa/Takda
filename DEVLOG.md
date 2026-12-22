@@ -172,6 +172,6 @@ Taken from the team's planning notes, which do not date them.
 
 ## Dec 23
 
-- Built a preloader (after the freeze, for Theodore to confirm): the logo's clock hands swing while a page, a map or a report is loading. One new dependency, GSAP, about 28 KB compressed and fetched after the page is idle.
+- Built a preloader (after the freeze, for Theodore to confirm): the logo's clock hands swing while a page, a map or a report is loading. One new dependency, GSAP, about 28 KB compressed. It is never in a page's first download: the landing page and board fetch it as they start, other pages once idle, and not at all under reduced motion or data saving.
 - Broke and fixed: during a navigation React holds back state changes until the new page is ready, so the 10-second give-up never showed when the server hung. The wait now lives in a small store outside React.
 - Decided: no Next.js `loading.tsx`, because missing reports would answer 200 instead of 404.
