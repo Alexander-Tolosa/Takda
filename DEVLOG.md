@@ -2,6 +2,11 @@
 
 A few lines each working day: what was built, what broke, what was decided. Newest day first. Dates are Philippine time.
 
+## Thu, Dec 24 (README and version)
+
+- **Built:** brought the README up to date with moderation, staff login controls, the privacy page and the current routes. Version is now 0.2.0.
+- **Broke:** the live `/stats` page answers 500. Likely the Dec 22 migrations are not on production; not confirmed.
+
 ## Wed, Dec 23 (board header)
 
 - **Built:** the board's header is frosted like the landing page's, lifts into a floating bar when the map is touched, and carries the longest wait while its big clock is out of sight.
