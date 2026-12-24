@@ -112,7 +112,9 @@ Every report has a responder: **barangay**, **city office**, **electric utility*
 | Withdraw a report | A resident can withdraw a report filed by mistake, from the phone that filed it, while it is still Received and no one else has confirmed it. A phone that only confirmed a report can take its confirmation back. The report leaves the board and the office lists, but the row and its history stay. | Built |
 | Still broken | Someone who filed or confirmed a Fixed report can say the fix did not hold. It adds to a count seen by the public and staff, and does not change the status or clock. | Built |
 | Photo checks | Photos come from the camera only, for residents and for staff closing a report. Filing needs the phone's location, and the pin must be within about 15 m of the phone. Staff see a warning when the photo was taken far from the pin, or when a photo looks like one already used on another report. The warnings never block a report. | Built |
-| Staff accounts | A city office account adds barangay logins. There is no public sign-up. | Built |
+| Staff accounts | An administrator in the city office adds, disables and resets barangay logins. There is no public sign-up. | Built |
+| Hide and restore | An administrator can hide a report or its photos, with a fixed public reason, and restore them. Nothing is deleted. | Built |
+| Privacy page | `/privacy` says what is stored and how to ask for a removal. | Built |
 
 ### Out of scope
 
@@ -165,11 +167,11 @@ The schema is in [`supabase/migrations/`](supabase/migrations/).
 | Table or view | Purpose |
 | :--- | :--- |
 | `barangays` | The 180 barangays of Iloilo City, with district, 2024 population and boundary ([source list](supabase/data/iloilo_city_barangays.csv)). |
-| `profiles` | Staff accounts: the responder each person works for, and their barangay if they are barangay staff. |
-| `reports` | One row per report: category, location, status, responder, filing time, and the hashed device id used only for rate limiting. |
+| `profiles` | Staff accounts: the responder each person works for, their barangay if they are barangay staff, whether they are an administrator, and whether the login is disabled. |
+| `reports` | One row per report: category, location, status, responder, filing time, and the hashed device id. |
 | `report_events` | Append-only history of every status change and referral. |
 | `report_hides` | Which reports, or their photos, an administrator has hidden, and why. |
-| `public_reports`, `public_report_events` | The only way public pages read data. They leave out the device hash. |
+| `public_reports`, `public_report_events`, `public_board`, `public_category_stats`, `public_hidden_reports`, `public_hidden_counts` | What public pages read. They leave out the device hash. |
 
 ### Key mechanisms
 
@@ -204,6 +206,8 @@ Takda runs on one TypeScript codebase and one managed backend, so a five-person 
 | Live updates | Timed page refresh | The public board re-reads every 60 seconds while it is on screen | The public cannot read the reports table, so Realtime is not used. |
 | Validation | [Zod](https://zod.dev/) | Checks every input on the server | Nothing unchecked reaches the database. |
 | Map | [Leaflet](https://leafletjs.com/) with [OpenStreetMap](https://www.openstreetmap.org/) | Pin placement and the board map | Free, no API key, works on low-end devices. |
+| Image processing | [sharp](https://sharp.pixelplumbing.com/) | Strips photo metadata on the server and computes the reused-photo hash | Plain image processing, no AI. |
+| Motion and 3D | [GSAP](https://gsap.com/) and [three.js](https://threejs.org/) | The preloader's clock hands and the landing page's street scene | Kept out of the report flow's logic. |
 | Hosting | [Vercel](https://vercel.com/) | Deploys the main branch | Zero-config for Next.js and matches the `appname.vercel.app` format. |
 | Tests | [Vitest](https://vitest.dev/) with PGlite and PostGIS | Unit tests for rules and schemas, and database tests for the migration | Database rules are tested against a real Postgres in memory. |
 
@@ -263,12 +267,17 @@ Open [http://localhost:3000](http://localhost:3000).
 | Page | Path |
 | :--- | :--- |
 | Landing page | `/` |
-| Public board (live map) | `/board` |
+| Public board (live map; `?view=list` for the list) | `/board` |
 | Report detail | `/reports/<id>` |
 | File a report | `/report` |
 | Stats | `/stats` |
+| My reports (filed from this phone) | `/me` |
+| About | `/about` |
+| Privacy | `/privacy` |
 | Staff sign in | `/signin` |
 | Staff dashboard | `/staff` |
+| Staff map, analytics and audit log | `/staff/map`, `/staff/analytics`, `/staff/audit` |
+| Staff accounts and moderation (administrators) | `/staff/accounts`, `/staff/moderation` |
 
 ### 4. Try the full flow
 
@@ -323,13 +332,17 @@ select id, 'city_office', true from auth.users where email = '<that email>';
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Run `tsc --noEmit` |
 | `npm test` | Run the unit and database tests |
+| `npm run seed` | Create the photo buckets, demo logins and sample reports (empty database only) |
+| `npm run seed -- --bucket-only` | Create only the photo buckets, for a site with real reports |
 
 ### Deploying to Vercel
 
 1. Push the repository to GitHub.
 2. In [Vercel](https://vercel.com/new), import the repository. Next.js is detected automatically.
 3. Under **Settings, Environment Variables**, add the variables from `.env.local`.
-4. Deploy. Every merge to `main` deploys again to [takda-iloilo.vercel.app](https://takda-iloilo.vercel.app).
+4. Apply new migrations (`npx supabase db push`, after telling Alexander) **before** deploying code that needs them.
+5. Set `DEMO_LOGINS=on` on the judging site only.
+6. Deploy. Every merge to `main` deploys again to [takda-iloilo.vercel.app](https://takda-iloilo.vercel.app).
 
 ### Troubleshooting
 
@@ -367,21 +380,26 @@ All responders and reports in the demo are sample data. The utility and office a
 Takda/
 ├── src/
 │   ├── app/
-│   │   ├── (public)/          # Board, report form, report detail, stats
-│   │   └── (staff)/staff/     # Staff login, dashboard, report actions
-│   ├── components/            # Clock, map, pin picker, photo field, nav
+│   │   ├── (landing)/         # Landing page
+│   │   ├── (map)/             # Public board
+│   │   ├── (auth)/            # Staff sign in
+│   │   ├── (public)/          # Report form, report detail, stats, about, my reports, privacy
+│   │   └── (staff)/staff/     # Dashboard, map, analytics, audit, accounts, moderation
+│   ├── components/            # Clock, map, pin picker, photo field, preloader, nav
 │   └── lib/
-│       ├── schemas/           # Zod schemas, the single source of truth for input
-│       ├── rules/             # Pure functions for geo and stats, unit tested
+│       ├── schemas/           # Zod schemas for input
+│       ├── rules/             # Pure business rules, unit tested
 │       ├── i18n/              # Label dictionary (English)
-│       ├── photos/            # Resize, size rules and the photo hash
+│       ├── photos/            # Resize, size rules, metadata cleanup and the photo hash
 │       ├── data/              # Supabase queries
-│       └── supabase/          # Browser and server clients
+│       └── supabase/          # Server clients
 ├── supabase/
 │   ├── migrations/            # Every schema change, as SQL
-│   └── drafts/                # SQL not applied yet
+│   └── drafts/                # Old notes, never applied
 ├── tests/db/                  # Database tests on PGlite with PostGIS
-├── docs/FEATURES.md           # Where each feature lives
+├── scripts/                   # Seed script
+├── video/                     # Demo video capture tooling
+├── docs/                      # FEATURES.md (where each feature lives), PILOT.md (pilot checklist)
 ├── DEVLOG.md                  # What was built, broke and decided
 └── .env.example
 ```
@@ -393,11 +411,12 @@ Takda/
 The database and the server enforce the key rules, so a bug in one screen cannot break them.
 
 - **Row Level Security on every table.** Staff can change only the reports their own responder holds, and barangay staff only in their own barangay.
-- **Anonymous residents.** No names or phone numbers are stored. A hashed device id is kept only for rate limiting and is never shown publicly.
+- **Anonymous residents.** No names or phone numbers are stored. A hashed device id is used for rate limiting and to recognise the phone that filed or confirmed a report (My reports, withdraw, Still broken). It is never shown publicly.
 - **Public pages read views.** They read `public_reports`, never the `reports` table, so the device hash cannot leak.
 - **Secrets stay on the server.** The service role key never reaches the browser.
 - **Parameterized queries only.** No SQL is built from strings.
 - **Validation at every boundary.** Zod checks each input. The report form rejects pins outside the Iloilo City bounding box. Photos are checked for type and size.
+- **Clean photos.** The server re-encodes each photo without its metadata, such as GPS position, and a report can only be closed with a photo that was really uploaded and not used before.
 - **Untrusted text.** Resident notes are shown as plain text, never as HTML.
 - **Photo checks flag, they never block.** A live camera cannot stop someone photographing a screen, so Takda adds a location check, a distance warning and a reused-photo flag for staff. Nobody can delete a report: staff changes are events, a resident can only withdraw their own unanswered report, and an administrator can only hide one, with a public reason.
 - **Neutral by design.** Statistics are by category only. Takda never ranks barangays, officials, offices or companies, and never shows response times by responder.
@@ -419,7 +438,7 @@ Takda has not been piloted, so we make no claims about real-world results. We cl
 
 **Built:** the public and staff screens on Supabase, the database schema and its tests, and the rules, schemas and dictionary with unit tests.
 
-**Not built:** the offline report queue, removing a staff account or resetting its password, and blurring faces or plates in public photos.
+**Not built:** the offline report queue, removing a staff account, and blurring faces or plates in public photos.
 
 **After the hackathon:**
 
@@ -451,6 +470,7 @@ Team **Lrak 5.2**
 - Barangay boundaries: Philippine Standard Geographic Code (3Q 2026), from PSA and NAMRIA data, via [faeldon/philippines-json-maps](https://github.com/faeldon/philippines-json-maps) (MIT).
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL).
 - [Leaflet](https://leafletjs.com/), BSD 2-Clause License.
+- [sharp](https://github.com/lovell/sharp), Apache License 2.0.
 - [three.js](https://threejs.org/), MIT License. Draws the example street on the landing page; every shape is built in code.
 - [GSAP](https://gsap.com/), [standard "no charge" license](https://gsap.com/standard-license) (free to use, not open source). Moves the clock hands of the preloader.
 - [Next.js](https://github.com/vercel/next.js), MIT License.
